@@ -37,12 +37,12 @@ jobs:
       - name: Fetch pinned Khronos Vulkan-Docs registry XML
         run: |
           mkdir -p registry
-          curl -fsSL "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/${VULKAN_DOCS_TAG}/xml/vk.xml" -o registry/vk.xml
-          curl -fsSL "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/${VULKAN_DOCS_TAG}/xml/video.xml" -o registry/video.xml
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/${VULKAN_DOCS_TAG}/xml/vk.xml" -o registry/vk.xml
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/${VULKAN_DOCS_TAG}/xml/video.xml" -o registry/video.xml
 
       - name: Install Blood toolchain
         run: |
-          curl -fsSL https://blood-lang.org/install.sh | sh
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors https://blood-lang.org/install.sh | sh
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
 
       - name: Build and verify portable release binary
