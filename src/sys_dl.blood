@@ -25,11 +25,21 @@ pub extern service CLibMem {
     fn opendir(path: std.ffi.CStr) -> u64 = "opendir"
     fn readdir(dirp: u64) -> u64 = "readdir"
     fn closedir(dirp: u64) -> i32 = "closedir"
+    fn strcmp(a: u64, b: u64) -> i32 = "strcmp"
+}
+
+pub extern service LoaderCacheSys {
+    @c_symbol("blood_vk_icd_cache_ptr")
+    fn cache_ptr_addr() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_vk_icd_cache_mtx")
+    fn cache_mtx_addr() -> std.ffi.Ptr<u8>
+    fn mutex_lock(mtx: u64) -> i32 = "pthread_mutex_lock"
+    fn mutex_unlock(mtx: u64) -> i32 = "pthread_mutex_unlock"
 }
 
 pub fn dl_open(path: str) -> u64 needs { DlSys, std.mem.Arena } fails { VkError } {
     let cpath = try { std.ffi.CStr.from_str(path)? } catch { std.Malformed { .. } => fail VkError.InvalidArg { msg: "invalid library path" } }
-    let h = DlSys.dlopen(cpath, RTLD_NOW | RTLD_LOCAL)
+    let h = DlSys.dlopen(cpath, RTLD_LAZY | RTLD_LOCAL)
     if h == 0u64 {
         let err = DlSys.dlerror()
         let msg = match err {
