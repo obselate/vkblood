@@ -22,9 +22,9 @@ This guide covers repository conventions, layout, common workflows, and pull req
 | `tools/gen_vk/src/c_headers.blood` | Emits standalone Vulkan C/C++ headers under `dist/include/` | Yes |
 | `src/cabi.blood` | `libvulkan.so.1` loader, multi-ICD dispatch, surface unwrapping, layer chaining | Yes |
 | `src/layer_chain.blood` | Standard Linux ICD and layer manifest discovery | Yes |
-| `src/validate.blood` | Epoch-cached core validator, SPIR-V checks, Sync2 hazard tracker, schema hooks | Yes |
+| `src/validate.blood` | Optional Blood-API-only validation subset (~760 checks), SPIR-V checks, Sync2 hazard tracker, schema hooks (not a C ABI VVL replacement) | Yes |
 | `src/spirv.blood` | Blood SPIR-V bytecode reflection | Yes |
-| `src/safe.blood` | Linear handle wrappers (`LinearBuffer`, `LinearImage`, `LinearFence`) | Yes |
+| `src/safe.blood` | Optional Blood-only linear handle wrappers (`LinearBuffer`, `LinearImage`, `LinearFence`) | Yes |
 | `src/wsi_wayland.blood` | Native Wayland client WSI bindings | Yes |
 | `src/c_mem.blood` | Bump-slab `CScratch` allocator for C interop | Yes |
 | `src/layout_tests.blood` | Struct size, alignment, and dispatch layout tests | Yes |

@@ -1,6 +1,12 @@
 # vkblood
 
-A drop-in Linux Vulkan 1.0 to 1.4 loader, runtime validator, and C/C++ header generator written in [Blood](https://github.com/anomalyco/blood).
+A Linux Vulkan 1.0 to 1.4 loader (`libvulkan.so.1`), C/C++ header generator, and optional Blood wrapper written in [Blood](https://github.com/anomalyco/blood).
+
+## Scope
+
+- Linux-only partial Vulkan loader coverage (`x86_64` and `arm64`). Windows, macOS, and Android loaders are not implemented.
+- Matches stock Vulkan GPU frame throughput because both loaders tail-jump directly into the GPU ICD.
+- Does not replace `VK_LAYER_KHRONOS_validation`. C/C++ apps chain the Khronos validation layer through `libvulkan.so.1`, while `src/validate.blood` is an optional ~760-check subset for Blood API callers only.
 
 ## Install or build
 
