@@ -1,0 +1,86 @@
+namespace vkblood.draws
+
+const REPORT_SLOTS: u64 = 128u64
+const REPORT_LIMIT: u64 = 10u64
+
+// VkObjectType of a record, for the message callback.
+fn object_type(kind: u64) -> u32 {
+    match kind {
+        BUFFER => 9u32,
+        BUFFER_VIEW => 13u32,
+        IMAGE => 10u32,
+        VIEW => 14u32,
+        SAMPLER => 21u32,
+        SET_LAYOUT => 20u32,
+        PIPE_LAYOUT => 17u32,
+        SET => 23u32,
+        PIPELINE => 19u32,
+        COMMANDS => 6u32,
+        _ => 0u32,
+    }
+}
+
+// How often a rule was reported before, up to the limit.
+fn times_reported(rule: u64) -> u64 needs { State, std.Unsafe } {
+    let t = State.state().raw() + S_REPORTS * 8u64
+    lock()
+    defer unlock()
+    for i in 0u64..REPORT_SLOTS {
+        let s = (rule + i) & (REPORT_SLOTS - 1u64)
+        if get(t, s * 2u64) != rule && get(t, s * 2u64) != 0u64 { continue }
+        let n = get(t, s * 2u64 + 1u64)
+        set(t, s * 2u64, rule)
+        if n <= REPORT_LIMIT { set(t, s * 2u64 + 1u64, n + 1u64) }
+        return n
+    }
+    0u64
+}
+
+pub const LAYER: str = "VK_LAYER_BLOOD_draws"
+
+// Reports a broken rule about the object of record o: "VUID-<owner>-<rule>: <text>". What has no rule in the
+// specification has LAYER as its owner.
+// It goes to the application's debug messenger when there is one, else to stderr.
+@cold
+pub fn bad(o: u64, owner: str, rule: str, text: str) needs { State, Vk, std.Unsafe } {
+    let id = std.bytes.Bytes.with_capacity(96u64)
+    if owner != LAYER { id.push_str("VUID-") }
+    id.push_str("$owner-$rule")
+    let seen = times_reported(hash_name(id.view_of()) | 1u64)
+    if seen > REPORT_LIMIT { return }
+    let all = std.bytes.Bytes.with_capacity(320u64)
+    all.push_bytes(id.view_of())
+    all.push_str(": $text")
+    if seen == REPORT_LIMIT { all.push_str(" This rule is not reported again.") }
+    send(o, id.view_of(), all.view_of())
+}
+
+fn send(o: u64, id: [u8], text: [u8]) needs { State, Vk, std.Unsafe } {
+    let device = device_of(o)
+    let submit = get(device, D_SUBMIT_MESSAGE)
+    // One block: the id and the text with their zeros, then the two structures.
+    let block = State.calloc(1u64, 512u64 + id.len() + text.len())
+    let object = block + 256u64
+    let (id_at, text_at) = (block + 320u64, block + 321u64 + id.len())
+    let _ = State.copy_in(id_at, id, id.len())
+    let _ = State.copy_in(text_at, text, text.len())
+    if submit != 0u64 {
+        std.ffi.MutPtr.from_raw<vkblood.abi.VkDebugUtilsObjectNameInfoEXT>(object).write(vkblood.abi.VkDebugUtilsObjectNameInfoEXT {
+            objectType: object_type(kind_of(o)),
+            objectHandle: get(o, HANDLE),
+            ..vkblood.abi.VkDebugUtilsObjectNameInfoEXT.zero()
+        })
+        std.ffi.MutPtr.from_raw<vkblood.abi.VkDebugUtilsMessengerCallbackDataEXT>(block).write(vkblood.abi.VkDebugUtilsMessengerCallbackDataEXT {
+            pMessageIdName: id_at,
+            pMessage: text_at,
+            objectCount: if object_type(kind_of(o)) == 0u32 { 0u32 } else { 1u32 },
+            pObjects: object,
+            ..vkblood.abi.VkDebugUtilsMessengerCallbackDataEXT.zero()
+        })
+        Vk.vkSubmitDebugUtilsMessageEXT(submit, get(device, D_INSTANCE), 0x1000u32, 2u32, block)
+    } else {
+        std.ffi.MutPtr.from_raw<u8>(text_at + text.len()).write(10u8)
+        let _ = State.write(2i32, text_at, text.len() + 1u64)
+    }
+    State.free(block)
+}

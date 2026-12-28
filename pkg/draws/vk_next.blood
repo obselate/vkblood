@@ -1,0 +1,1999 @@
+namespace vkblood.draws
+
+// Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk
+
+pub extern service Vk {
+    @indirect
+    fn proc(fp: u64, handle: u64, name: u64) -> u64
+    @indirect
+    fn proc_named(fp: u64, handle: u64, name: std.ffi.CStr) -> u64
+    @indirect
+    fn vkCreateInstance(fp: u64, pCreateInfo: u64, pAllocator: u64, pInstance: u64) -> i32
+    @indirect
+    fn vkDestroyInstance(fp: u64, instance: u64, pAllocator: u64)
+    @indirect
+    fn vkEnumeratePhysicalDevices(fp: u64, instance: u64, pPhysicalDeviceCount: u64, pPhysicalDevices: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceFeatures(fp: u64, physicalDevice: u64, pFeatures: u64)
+    @indirect
+    fn vkGetPhysicalDeviceFormatProperties(fp: u64, physicalDevice: u64, format: u32, pFormatProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceImageFormatProperties(fp: u64, physicalDevice: u64, format: u32, r#type: u32, tiling: u32, usage: u32, flags: u32, pImageFormatProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceProperties(fp: u64, physicalDevice: u64, pProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyProperties(fp: u64, physicalDevice: u64, pQueueFamilyPropertyCount: u64, pQueueFamilyProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceMemoryProperties(fp: u64, physicalDevice: u64, pMemoryProperties: u64)
+    @indirect
+    fn vkCreateDevice(fp: u64, physicalDevice: u64, pCreateInfo: u64, pAllocator: u64, pDevice: u64) -> i32
+    @indirect
+    fn vkDestroyDevice(fp: u64, device: u64, pAllocator: u64)
+    @indirect
+    fn vkEnumerateInstanceExtensionProperties(fp: u64, pLayerName: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkEnumerateDeviceExtensionProperties(fp: u64, physicalDevice: u64, pLayerName: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkEnumerateInstanceLayerProperties(fp: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkEnumerateDeviceLayerProperties(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDeviceQueue(fp: u64, device: u64, queueFamilyIndex: u32, queueIndex: u32, pQueue: u64)
+    @indirect
+    fn vkQueueSubmit(fp: u64, queue: u64, submitCount: u32, pSubmits: u64, fence: u64) -> i32
+    @indirect
+    fn vkQueueWaitIdle(fp: u64, queue: u64) -> i32
+    @indirect
+    fn vkDeviceWaitIdle(fp: u64, device: u64) -> i32
+    @indirect
+    fn vkAllocateMemory(fp: u64, device: u64, pAllocateInfo: u64, pAllocator: u64, pMemory: u64) -> i32
+    @indirect
+    fn vkFreeMemory(fp: u64, device: u64, memory: u64, pAllocator: u64)
+    @indirect
+    fn vkMapMemory(fp: u64, device: u64, memory: u64, offset: u64, size: u64, flags: u32, ppData: u64) -> i32
+    @indirect
+    fn vkUnmapMemory(fp: u64, device: u64, memory: u64)
+    @indirect
+    fn vkFlushMappedMemoryRanges(fp: u64, device: u64, memoryRangeCount: u32, pMemoryRanges: u64) -> i32
+    @indirect
+    fn vkInvalidateMappedMemoryRanges(fp: u64, device: u64, memoryRangeCount: u32, pMemoryRanges: u64) -> i32
+    @indirect
+    fn vkGetDeviceMemoryCommitment(fp: u64, device: u64, memory: u64, pCommittedMemoryInBytes: u64)
+    @indirect
+    fn vkBindBufferMemory(fp: u64, device: u64, buffer: u64, memory: u64, memoryOffset: u64) -> i32
+    @indirect
+    fn vkBindImageMemory(fp: u64, device: u64, image: u64, memory: u64, memoryOffset: u64) -> i32
+    @indirect
+    fn vkGetBufferMemoryRequirements(fp: u64, device: u64, buffer: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetImageMemoryRequirements(fp: u64, device: u64, image: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetImageSparseMemoryRequirements(fp: u64, device: u64, image: u64, pSparseMemoryRequirementCount: u64, pSparseMemoryRequirements: u64)
+    @indirect
+    fn vkGetPhysicalDeviceSparseImageFormatProperties(fp: u64, physicalDevice: u64, format: u32, r#type: u32, samples: u32, usage: u32, tiling: u32, pPropertyCount: u64, pProperties: u64)
+    @indirect
+    fn vkQueueBindSparse(fp: u64, queue: u64, bindInfoCount: u32, pBindInfo: u64, fence: u64) -> i32
+    @indirect
+    fn vkCreateFence(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pFence: u64) -> i32
+    @indirect
+    fn vkDestroyFence(fp: u64, device: u64, fence: u64, pAllocator: u64)
+    @indirect
+    fn vkResetFences(fp: u64, device: u64, fenceCount: u32, pFences: u64) -> i32
+    @indirect
+    fn vkGetFenceStatus(fp: u64, device: u64, fence: u64) -> i32
+    @indirect
+    fn vkWaitForFences(fp: u64, device: u64, fenceCount: u32, pFences: u64, waitAll: u32, timeout: u64) -> i32
+    @indirect
+    fn vkCreateSemaphore(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSemaphore: u64) -> i32
+    @indirect
+    fn vkDestroySemaphore(fp: u64, device: u64, semaphore: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateQueryPool(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pQueryPool: u64) -> i32
+    @indirect
+    fn vkDestroyQueryPool(fp: u64, device: u64, queryPool: u64, pAllocator: u64)
+    @indirect
+    fn vkGetQueryPoolResults(fp: u64, device: u64, queryPool: u64, firstQuery: u32, queryCount: u32, dataSize: u64, pData: u64, stride: u64, flags: u32) -> i32
+    @indirect
+    fn vkCreateBuffer(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pBuffer: u64) -> i32
+    @indirect
+    fn vkDestroyBuffer(fp: u64, device: u64, buffer: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateImage(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pImage: u64) -> i32
+    @indirect
+    fn vkDestroyImage(fp: u64, device: u64, image: u64, pAllocator: u64)
+    @indirect
+    fn vkGetImageSubresourceLayout(fp: u64, device: u64, image: u64, pSubresource: u64, pLayout: u64)
+    @indirect
+    fn vkCreateImageView(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pView: u64) -> i32
+    @indirect
+    fn vkDestroyImageView(fp: u64, device: u64, imageView: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateCommandPool(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pCommandPool: u64) -> i32
+    @indirect
+    fn vkDestroyCommandPool(fp: u64, device: u64, commandPool: u64, pAllocator: u64)
+    @indirect
+    fn vkResetCommandPool(fp: u64, device: u64, commandPool: u64, flags: u32) -> i32
+    @indirect
+    fn vkAllocateCommandBuffers(fp: u64, device: u64, pAllocateInfo: u64, pCommandBuffers: u64) -> i32
+    @indirect
+    fn vkFreeCommandBuffers(fp: u64, device: u64, commandPool: u64, commandBufferCount: u32, pCommandBuffers: u64)
+    @indirect
+    fn vkBeginCommandBuffer(fp: u64, commandBuffer: u64, pBeginInfo: u64) -> i32
+    @indirect
+    fn vkEndCommandBuffer(fp: u64, commandBuffer: u64) -> i32
+    @indirect
+    fn vkResetCommandBuffer(fp: u64, commandBuffer: u64, flags: u32) -> i32
+    @indirect
+    fn vkCmdCopyBuffer(fp: u64, commandBuffer: u64, srcBuffer: u64, dstBuffer: u64, regionCount: u32, pRegions: u64)
+    @indirect
+    fn vkCmdCopyImage(fp: u64, commandBuffer: u64, srcImage: u64, srcImageLayout: u32, dstImage: u64, dstImageLayout: u32, regionCount: u32, pRegions: u64)
+    @indirect
+    fn vkCmdCopyBufferToImage(fp: u64, commandBuffer: u64, srcBuffer: u64, dstImage: u64, dstImageLayout: u32, regionCount: u32, pRegions: u64)
+    @indirect
+    fn vkCmdCopyImageToBuffer(fp: u64, commandBuffer: u64, srcImage: u64, srcImageLayout: u32, dstBuffer: u64, regionCount: u32, pRegions: u64)
+    @indirect
+    fn vkCmdUpdateBuffer(fp: u64, commandBuffer: u64, dstBuffer: u64, dstOffset: u64, dataSize: u64, pData: u64)
+    @indirect
+    fn vkCmdFillBuffer(fp: u64, commandBuffer: u64, dstBuffer: u64, dstOffset: u64, size: u64, data: u32)
+    @indirect
+    fn vkCmdPipelineBarrier(fp: u64, commandBuffer: u64, srcStageMask: u32, dstStageMask: u32, dependencyFlags: u32, memoryBarrierCount: u32, pMemoryBarriers: u64, bufferMemoryBarrierCount: u32, pBufferMemoryBarriers: u64, imageMemoryBarrierCount: u32, pImageMemoryBarriers: u64)
+    @indirect
+    fn vkCmdBeginQuery(fp: u64, commandBuffer: u64, queryPool: u64, query: u32, flags: u32)
+    @indirect
+    fn vkCmdEndQuery(fp: u64, commandBuffer: u64, queryPool: u64, query: u32)
+    @indirect
+    fn vkCmdResetQueryPool(fp: u64, commandBuffer: u64, queryPool: u64, firstQuery: u32, queryCount: u32)
+    @indirect
+    fn vkCmdWriteTimestamp(fp: u64, commandBuffer: u64, pipelineStage: u32, queryPool: u64, query: u32)
+    @indirect
+    fn vkCmdCopyQueryPoolResults(fp: u64, commandBuffer: u64, queryPool: u64, firstQuery: u32, queryCount: u32, dstBuffer: u64, dstOffset: u64, stride: u64, flags: u32)
+    @indirect
+    fn vkCmdExecuteCommands(fp: u64, commandBuffer: u64, commandBufferCount: u32, pCommandBuffers: u64)
+    @indirect
+    fn vkCreateEvent(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pEvent: u64) -> i32
+    @indirect
+    fn vkDestroyEvent(fp: u64, device: u64, event: u64, pAllocator: u64)
+    @indirect
+    fn vkGetEventStatus(fp: u64, device: u64, event: u64) -> i32
+    @indirect
+    fn vkSetEvent(fp: u64, device: u64, event: u64) -> i32
+    @indirect
+    fn vkResetEvent(fp: u64, device: u64, event: u64) -> i32
+    @indirect
+    fn vkCreateBufferView(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pView: u64) -> i32
+    @indirect
+    fn vkDestroyBufferView(fp: u64, device: u64, bufferView: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateShaderModule(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pShaderModule: u64) -> i32
+    @indirect
+    fn vkDestroyShaderModule(fp: u64, device: u64, shaderModule: u64, pAllocator: u64)
+    @indirect
+    fn vkCreatePipelineCache(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pPipelineCache: u64) -> i32
+    @indirect
+    fn vkDestroyPipelineCache(fp: u64, device: u64, pipelineCache: u64, pAllocator: u64)
+    @indirect
+    fn vkGetPipelineCacheData(fp: u64, device: u64, pipelineCache: u64, pDataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkMergePipelineCaches(fp: u64, device: u64, dstCache: u64, srcCacheCount: u32, pSrcCaches: u64) -> i32
+    @indirect
+    fn vkCreateComputePipelines(fp: u64, device: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkDestroyPipeline(fp: u64, device: u64, pipeline: u64, pAllocator: u64)
+    @indirect
+    fn vkCreatePipelineLayout(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pPipelineLayout: u64) -> i32
+    @indirect
+    fn vkDestroyPipelineLayout(fp: u64, device: u64, pipelineLayout: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateSampler(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSampler: u64) -> i32
+    @indirect
+    fn vkDestroySampler(fp: u64, device: u64, sampler: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateDescriptorSetLayout(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSetLayout: u64) -> i32
+    @indirect
+    fn vkDestroyDescriptorSetLayout(fp: u64, device: u64, descriptorSetLayout: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateDescriptorPool(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pDescriptorPool: u64) -> i32
+    @indirect
+    fn vkDestroyDescriptorPool(fp: u64, device: u64, descriptorPool: u64, pAllocator: u64)
+    @indirect
+    fn vkResetDescriptorPool(fp: u64, device: u64, descriptorPool: u64, flags: u32) -> i32
+    @indirect
+    fn vkAllocateDescriptorSets(fp: u64, device: u64, pAllocateInfo: u64, pDescriptorSets: u64) -> i32
+    @indirect
+    fn vkFreeDescriptorSets(fp: u64, device: u64, descriptorPool: u64, descriptorSetCount: u32, pDescriptorSets: u64) -> i32
+    @indirect
+    fn vkUpdateDescriptorSets(fp: u64, device: u64, descriptorWriteCount: u32, pDescriptorWrites: u64, descriptorCopyCount: u32, pDescriptorCopies: u64)
+    @indirect
+    fn vkCmdBindPipeline(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, pipeline: u64)
+    @indirect
+    fn vkCmdBindDescriptorSets(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, layout: u64, firstSet: u32, descriptorSetCount: u32, pDescriptorSets: u64, dynamicOffsetCount: u32, pDynamicOffsets: u64)
+    @indirect
+    fn vkCmdClearColorImage(fp: u64, commandBuffer: u64, image: u64, imageLayout: u32, pColor: u64, rangeCount: u32, pRanges: u64)
+    @indirect
+    fn vkCmdDispatch(fp: u64, commandBuffer: u64, groupCountX: u32, groupCountY: u32, groupCountZ: u32)
+    @indirect
+    fn vkCmdDispatchIndirect(fp: u64, commandBuffer: u64, buffer: u64, offset: u64)
+    @indirect
+    fn vkCmdSetEvent(fp: u64, commandBuffer: u64, event: u64, stageMask: u32)
+    @indirect
+    fn vkCmdResetEvent(fp: u64, commandBuffer: u64, event: u64, stageMask: u32)
+    @indirect
+    fn vkCmdWaitEvents(fp: u64, commandBuffer: u64, eventCount: u32, pEvents: u64, srcStageMask: u32, dstStageMask: u32, memoryBarrierCount: u32, pMemoryBarriers: u64, bufferMemoryBarrierCount: u32, pBufferMemoryBarriers: u64, imageMemoryBarrierCount: u32, pImageMemoryBarriers: u64)
+    @indirect
+    fn vkCmdPushConstants(fp: u64, commandBuffer: u64, layout: u64, stageFlags: u32, offset: u32, size: u32, pValues: u64)
+    @indirect
+    fn vkCreateGraphicsPipelines(fp: u64, device: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkCreateFramebuffer(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pFramebuffer: u64) -> i32
+    @indirect
+    fn vkDestroyFramebuffer(fp: u64, device: u64, framebuffer: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateRenderPass(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pRenderPass: u64) -> i32
+    @indirect
+    fn vkDestroyRenderPass(fp: u64, device: u64, renderPass: u64, pAllocator: u64)
+    @indirect
+    fn vkGetRenderAreaGranularity(fp: u64, device: u64, renderPass: u64, pGranularity: u64)
+    @indirect
+    fn vkCmdSetViewport(fp: u64, commandBuffer: u64, firstViewport: u32, viewportCount: u32, pViewports: u64)
+    @indirect
+    fn vkCmdSetScissor(fp: u64, commandBuffer: u64, firstScissor: u32, scissorCount: u32, pScissors: u64)
+    @indirect
+    fn vkCmdSetLineWidth(fp: u64, commandBuffer: u64, lineWidth: f32)
+    @indirect
+    fn vkCmdSetDepthBias(fp: u64, commandBuffer: u64, depthBiasConstantFactor: f32, depthBiasClamp: f32, depthBiasSlopeFactor: f32)
+    @indirect
+    fn vkCmdSetBlendConstants(fp: u64, commandBuffer: u64, blendConstants: u64)
+    @indirect
+    fn vkCmdSetDepthBounds(fp: u64, commandBuffer: u64, minDepthBounds: f32, maxDepthBounds: f32)
+    @indirect
+    fn vkCmdSetStencilCompareMask(fp: u64, commandBuffer: u64, faceMask: u32, compareMask: u32)
+    @indirect
+    fn vkCmdSetStencilWriteMask(fp: u64, commandBuffer: u64, faceMask: u32, writeMask: u32)
+    @indirect
+    fn vkCmdSetStencilReference(fp: u64, commandBuffer: u64, faceMask: u32, reference: u32)
+    @indirect
+    fn vkCmdBindIndexBuffer(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, indexType: u32)
+    @indirect
+    fn vkCmdBindVertexBuffers(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBuffers: u64, pOffsets: u64)
+    @indirect
+    fn vkCmdDraw(fp: u64, commandBuffer: u64, vertexCount: u32, instanceCount: u32, firstVertex: u32, firstInstance: u32)
+    @indirect
+    fn vkCmdDrawIndexed(fp: u64, commandBuffer: u64, indexCount: u32, instanceCount: u32, firstIndex: u32, vertexOffset: i32, firstInstance: u32)
+    @indirect
+    fn vkCmdDrawIndirect(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, drawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawIndexedIndirect(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, drawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdBlitImage(fp: u64, commandBuffer: u64, srcImage: u64, srcImageLayout: u32, dstImage: u64, dstImageLayout: u32, regionCount: u32, pRegions: u64, filter: u32)
+    @indirect
+    fn vkCmdClearDepthStencilImage(fp: u64, commandBuffer: u64, image: u64, imageLayout: u32, pDepthStencil: u64, rangeCount: u32, pRanges: u64)
+    @indirect
+    fn vkCmdClearAttachments(fp: u64, commandBuffer: u64, attachmentCount: u32, pAttachments: u64, rectCount: u32, pRects: u64)
+    @indirect
+    fn vkCmdResolveImage(fp: u64, commandBuffer: u64, srcImage: u64, srcImageLayout: u32, dstImage: u64, dstImageLayout: u32, regionCount: u32, pRegions: u64)
+    @indirect
+    fn vkCmdBeginRenderPass(fp: u64, commandBuffer: u64, pRenderPassBegin: u64, contents: u32)
+    @indirect
+    fn vkCmdNextSubpass(fp: u64, commandBuffer: u64, contents: u32)
+    @indirect
+    fn vkCmdEndRenderPass(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkEnumerateInstanceVersion(fp: u64, pApiVersion: u64) -> i32
+    @indirect
+    fn vkBindBufferMemory2(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkBindImageMemory2(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkGetDeviceGroupPeerMemoryFeatures(fp: u64, device: u64, heapIndex: u32, localDeviceIndex: u32, remoteDeviceIndex: u32, pPeerMemoryFeatures: u64)
+    @indirect
+    fn vkCmdSetDeviceMask(fp: u64, commandBuffer: u64, deviceMask: u32)
+    @indirect
+    fn vkEnumeratePhysicalDeviceGroups(fp: u64, instance: u64, pPhysicalDeviceGroupCount: u64, pPhysicalDeviceGroupProperties: u64) -> i32
+    @indirect
+    fn vkGetImageMemoryRequirements2(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetBufferMemoryRequirements2(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetImageSparseMemoryRequirements2(fp: u64, device: u64, pInfo: u64, pSparseMemoryRequirementCount: u64, pSparseMemoryRequirements: u64)
+    @indirect
+    fn vkGetPhysicalDeviceFeatures2(fp: u64, physicalDevice: u64, pFeatures: u64)
+    @indirect
+    fn vkGetPhysicalDeviceProperties2(fp: u64, physicalDevice: u64, pProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceFormatProperties2(fp: u64, physicalDevice: u64, format: u32, pFormatProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceImageFormatProperties2(fp: u64, physicalDevice: u64, pImageFormatInfo: u64, pImageFormatProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyProperties2(fp: u64, physicalDevice: u64, pQueueFamilyPropertyCount: u64, pQueueFamilyProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceMemoryProperties2(fp: u64, physicalDevice: u64, pMemoryProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceSparseImageFormatProperties2(fp: u64, physicalDevice: u64, pFormatInfo: u64, pPropertyCount: u64, pProperties: u64)
+    @indirect
+    fn vkTrimCommandPool(fp: u64, device: u64, commandPool: u64, flags: u32)
+    @indirect
+    fn vkGetDeviceQueue2(fp: u64, device: u64, pQueueInfo: u64, pQueue: u64)
+    @indirect
+    fn vkGetPhysicalDeviceExternalBufferProperties(fp: u64, physicalDevice: u64, pExternalBufferInfo: u64, pExternalBufferProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceExternalFenceProperties(fp: u64, physicalDevice: u64, pExternalFenceInfo: u64, pExternalFenceProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceExternalSemaphoreProperties(fp: u64, physicalDevice: u64, pExternalSemaphoreInfo: u64, pExternalSemaphoreProperties: u64)
+    @indirect
+    fn vkCmdDispatchBase(fp: u64, commandBuffer: u64, baseGroupX: u32, baseGroupY: u32, baseGroupZ: u32, groupCountX: u32, groupCountY: u32, groupCountZ: u32)
+    @indirect
+    fn vkCreateDescriptorUpdateTemplate(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pDescriptorUpdateTemplate: u64) -> i32
+    @indirect
+    fn vkDestroyDescriptorUpdateTemplate(fp: u64, device: u64, descriptorUpdateTemplate: u64, pAllocator: u64)
+    @indirect
+    fn vkUpdateDescriptorSetWithTemplate(fp: u64, device: u64, descriptorSet: u64, descriptorUpdateTemplate: u64, pData: u64)
+    @indirect
+    fn vkGetDescriptorSetLayoutSupport(fp: u64, device: u64, pCreateInfo: u64, pSupport: u64)
+    @indirect
+    fn vkCreateSamplerYcbcrConversion(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pYcbcrConversion: u64) -> i32
+    @indirect
+    fn vkDestroySamplerYcbcrConversion(fp: u64, device: u64, ycbcrConversion: u64, pAllocator: u64)
+    @indirect
+    fn vkResetQueryPool(fp: u64, device: u64, queryPool: u64, firstQuery: u32, queryCount: u32)
+    @indirect
+    fn vkGetSemaphoreCounterValue(fp: u64, device: u64, semaphore: u64, pValue: u64) -> i32
+    @indirect
+    fn vkWaitSemaphores(fp: u64, device: u64, pWaitInfo: u64, timeout: u64) -> i32
+    @indirect
+    fn vkSignalSemaphore(fp: u64, device: u64, pSignalInfo: u64) -> i32
+    @indirect
+    fn vkGetBufferDeviceAddress(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkGetBufferOpaqueCaptureAddress(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkGetDeviceMemoryOpaqueCaptureAddress(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkCmdDrawIndirectCount(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawIndexedIndirectCount(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkCreateRenderPass2(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pRenderPass: u64) -> i32
+    @indirect
+    fn vkCmdBeginRenderPass2(fp: u64, commandBuffer: u64, pRenderPassBegin: u64, pSubpassBeginInfo: u64)
+    @indirect
+    fn vkCmdNextSubpass2(fp: u64, commandBuffer: u64, pSubpassBeginInfo: u64, pSubpassEndInfo: u64)
+    @indirect
+    fn vkCmdEndRenderPass2(fp: u64, commandBuffer: u64, pSubpassEndInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceToolProperties(fp: u64, physicalDevice: u64, pToolCount: u64, pToolProperties: u64) -> i32
+    @indirect
+    fn vkCreatePrivateDataSlot(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pPrivateDataSlot: u64) -> i32
+    @indirect
+    fn vkDestroyPrivateDataSlot(fp: u64, device: u64, privateDataSlot: u64, pAllocator: u64)
+    @indirect
+    fn vkSetPrivateData(fp: u64, device: u64, objectType: u32, objectHandle: u64, privateDataSlot: u64, data: u64) -> i32
+    @indirect
+    fn vkGetPrivateData(fp: u64, device: u64, objectType: u32, objectHandle: u64, privateDataSlot: u64, pData: u64)
+    @indirect
+    fn vkCmdPipelineBarrier2(fp: u64, commandBuffer: u64, pDependencyInfo: u64)
+    @indirect
+    fn vkCmdWriteTimestamp2(fp: u64, commandBuffer: u64, stage: u64, queryPool: u64, query: u32)
+    @indirect
+    fn vkQueueSubmit2(fp: u64, queue: u64, submitCount: u32, pSubmits: u64, fence: u64) -> i32
+    @indirect
+    fn vkCmdCopyBuffer2(fp: u64, commandBuffer: u64, pCopyBufferInfo: u64)
+    @indirect
+    fn vkCmdCopyImage2(fp: u64, commandBuffer: u64, pCopyImageInfo: u64)
+    @indirect
+    fn vkCmdCopyBufferToImage2(fp: u64, commandBuffer: u64, pCopyBufferToImageInfo: u64)
+    @indirect
+    fn vkCmdCopyImageToBuffer2(fp: u64, commandBuffer: u64, pCopyImageToBufferInfo: u64)
+    @indirect
+    fn vkGetDeviceBufferMemoryRequirements(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetDeviceImageMemoryRequirements(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetDeviceImageSparseMemoryRequirements(fp: u64, device: u64, pInfo: u64, pSparseMemoryRequirementCount: u64, pSparseMemoryRequirements: u64)
+    @indirect
+    fn vkCmdSetEvent2(fp: u64, commandBuffer: u64, event: u64, pDependencyInfo: u64)
+    @indirect
+    fn vkCmdResetEvent2(fp: u64, commandBuffer: u64, event: u64, stageMask: u64)
+    @indirect
+    fn vkCmdWaitEvents2(fp: u64, commandBuffer: u64, eventCount: u32, pEvents: u64, pDependencyInfos: u64)
+    @indirect
+    fn vkCmdBlitImage2(fp: u64, commandBuffer: u64, pBlitImageInfo: u64)
+    @indirect
+    fn vkCmdResolveImage2(fp: u64, commandBuffer: u64, pResolveImageInfo: u64)
+    @indirect
+    fn vkCmdBeginRendering(fp: u64, commandBuffer: u64, pRenderingInfo: u64)
+    @indirect
+    fn vkCmdEndRendering(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkCmdSetCullMode(fp: u64, commandBuffer: u64, cullMode: u32)
+    @indirect
+    fn vkCmdSetFrontFace(fp: u64, commandBuffer: u64, frontFace: u32)
+    @indirect
+    fn vkCmdSetPrimitiveTopology(fp: u64, commandBuffer: u64, primitiveTopology: u32)
+    @indirect
+    fn vkCmdSetViewportWithCount(fp: u64, commandBuffer: u64, viewportCount: u32, pViewports: u64)
+    @indirect
+    fn vkCmdSetScissorWithCount(fp: u64, commandBuffer: u64, scissorCount: u32, pScissors: u64)
+    @indirect
+    fn vkCmdBindVertexBuffers2(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBuffers: u64, pOffsets: u64, pSizes: u64, pStrides: u64)
+    @indirect
+    fn vkCmdSetDepthTestEnable(fp: u64, commandBuffer: u64, depthTestEnable: u32)
+    @indirect
+    fn vkCmdSetDepthWriteEnable(fp: u64, commandBuffer: u64, depthWriteEnable: u32)
+    @indirect
+    fn vkCmdSetDepthCompareOp(fp: u64, commandBuffer: u64, depthCompareOp: u32)
+    @indirect
+    fn vkCmdSetDepthBoundsTestEnable(fp: u64, commandBuffer: u64, depthBoundsTestEnable: u32)
+    @indirect
+    fn vkCmdSetStencilTestEnable(fp: u64, commandBuffer: u64, stencilTestEnable: u32)
+    @indirect
+    fn vkCmdSetStencilOp(fp: u64, commandBuffer: u64, faceMask: u32, failOp: u32, passOp: u32, depthFailOp: u32, compareOp: u32)
+    @indirect
+    fn vkCmdSetRasterizerDiscardEnable(fp: u64, commandBuffer: u64, rasterizerDiscardEnable: u32)
+    @indirect
+    fn vkCmdSetDepthBiasEnable(fp: u64, commandBuffer: u64, depthBiasEnable: u32)
+    @indirect
+    fn vkCmdSetPrimitiveRestartEnable(fp: u64, commandBuffer: u64, primitiveRestartEnable: u32)
+    @indirect
+    fn vkMapMemory2(fp: u64, device: u64, pMemoryMapInfo: u64, ppData: u64) -> i32
+    @indirect
+    fn vkUnmapMemory2(fp: u64, device: u64, pMemoryUnmapInfo: u64) -> i32
+    @indirect
+    fn vkGetDeviceImageSubresourceLayout(fp: u64, device: u64, pInfo: u64, pLayout: u64)
+    @indirect
+    fn vkGetImageSubresourceLayout2(fp: u64, device: u64, image: u64, pSubresource: u64, pLayout: u64)
+    @indirect
+    fn vkCopyMemoryToImage(fp: u64, device: u64, pCopyMemoryToImageInfo: u64) -> i32
+    @indirect
+    fn vkCopyImageToMemory(fp: u64, device: u64, pCopyImageToMemoryInfo: u64) -> i32
+    @indirect
+    fn vkCopyImageToImage(fp: u64, device: u64, pCopyImageToImageInfo: u64) -> i32
+    @indirect
+    fn vkTransitionImageLayout(fp: u64, device: u64, transitionCount: u32, pTransitions: u64) -> i32
+    @indirect
+    fn vkCmdPushDescriptorSet(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, layout: u64, set: u32, descriptorWriteCount: u32, pDescriptorWrites: u64)
+    @indirect
+    fn vkCmdPushDescriptorSetWithTemplate(fp: u64, commandBuffer: u64, descriptorUpdateTemplate: u64, layout: u64, set: u32, pData: u64)
+    @indirect
+    fn vkCmdBindDescriptorSets2(fp: u64, commandBuffer: u64, pBindDescriptorSetsInfo: u64)
+    @indirect
+    fn vkCmdPushConstants2(fp: u64, commandBuffer: u64, pPushConstantsInfo: u64)
+    @indirect
+    fn vkCmdPushDescriptorSet2(fp: u64, commandBuffer: u64, pPushDescriptorSetInfo: u64)
+    @indirect
+    fn vkCmdPushDescriptorSetWithTemplate2(fp: u64, commandBuffer: u64, pPushDescriptorSetWithTemplateInfo: u64)
+    @indirect
+    fn vkCmdSetLineStipple(fp: u64, commandBuffer: u64, lineStippleFactor: u32, lineStipplePattern: u16)
+    @indirect
+    fn vkCmdBindIndexBuffer2(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, size: u64, indexType: u32)
+    @indirect
+    fn vkGetRenderingAreaGranularity(fp: u64, device: u64, pRenderingAreaInfo: u64, pGranularity: u64)
+    @indirect
+    fn vkCmdSetRenderingAttachmentLocations(fp: u64, commandBuffer: u64, pLocationInfo: u64)
+    @indirect
+    fn vkCmdSetRenderingInputAttachmentIndices(fp: u64, commandBuffer: u64, pInputAttachmentIndexInfo: u64)
+    @indirect
+    fn vkDestroySurfaceKHR(fp: u64, instance: u64, surface: u64, pAllocator: u64)
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceSupportKHR(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, surface: u64, pSupported: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceCapabilitiesKHR(fp: u64, physicalDevice: u64, surface: u64, pSurfaceCapabilities: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceFormatsKHR(fp: u64, physicalDevice: u64, surface: u64, pSurfaceFormatCount: u64, pSurfaceFormats: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSurfacePresentModesKHR(fp: u64, physicalDevice: u64, surface: u64, pPresentModeCount: u64, pPresentModes: u64) -> i32
+    @indirect
+    fn vkCreateSwapchainKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSwapchain: u64) -> i32
+    @indirect
+    fn vkDestroySwapchainKHR(fp: u64, device: u64, swapchain: u64, pAllocator: u64)
+    @indirect
+    fn vkGetSwapchainImagesKHR(fp: u64, device: u64, swapchain: u64, pSwapchainImageCount: u64, pSwapchainImages: u64) -> i32
+    @indirect
+    fn vkAcquireNextImageKHR(fp: u64, device: u64, swapchain: u64, timeout: u64, semaphore: u64, fence: u64, pImageIndex: u64) -> i32
+    @indirect
+    fn vkQueuePresentKHR(fp: u64, queue: u64, pPresentInfo: u64) -> i32
+    @indirect
+    fn vkGetDeviceGroupPresentCapabilitiesKHR(fp: u64, device: u64, pDeviceGroupPresentCapabilities: u64) -> i32
+    @indirect
+    fn vkGetDeviceGroupSurfacePresentModesKHR(fp: u64, device: u64, surface: u64, pModes: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDevicePresentRectanglesKHR(fp: u64, physicalDevice: u64, surface: u64, pRectCount: u64, pRects: u64) -> i32
+    @indirect
+    fn vkAcquireNextImage2KHR(fp: u64, device: u64, pAcquireInfo: u64, pImageIndex: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceDisplayPropertiesKHR(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceDisplayPlanePropertiesKHR(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDisplayPlaneSupportedDisplaysKHR(fp: u64, physicalDevice: u64, planeIndex: u32, pDisplayCount: u64, pDisplays: u64) -> i32
+    @indirect
+    fn vkGetDisplayModePropertiesKHR(fp: u64, physicalDevice: u64, display: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkCreateDisplayModeKHR(fp: u64, physicalDevice: u64, display: u64, pCreateInfo: u64, pAllocator: u64, pMode: u64) -> i32
+    @indirect
+    fn vkGetDisplayPlaneCapabilitiesKHR(fp: u64, physicalDevice: u64, mode: u64, planeIndex: u32, pCapabilities: u64) -> i32
+    @indirect
+    fn vkCreateDisplayPlaneSurfaceKHR(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
+    @indirect
+    fn vkCreateSharedSwapchainsKHR(fp: u64, device: u64, swapchainCount: u32, pCreateInfos: u64, pAllocator: u64, pSwapchains: u64) -> i32
+    @indirect
+    fn vkCreateXlibSurfaceKHR(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceXlibPresentationSupportKHR(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, dpy: u64, visualID: u64) -> u32
+    @indirect
+    fn vkCreateXcbSurfaceKHR(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceXcbPresentationSupportKHR(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, connection: u64, visual_id: u32) -> u32
+    @indirect
+    fn vkCreateWaylandSurfaceKHR(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceWaylandPresentationSupportKHR(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, display: u64) -> u32
+    @indirect
+    fn vkCreateDebugReportCallbackEXT(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pCallback: u64) -> i32
+    @indirect
+    fn vkDestroyDebugReportCallbackEXT(fp: u64, instance: u64, callback: u64, pAllocator: u64)
+    @indirect
+    fn vkDebugReportMessageEXT(fp: u64, instance: u64, flags: u32, objectType: u32, r#object: u64, location: u64, messageCode: i32, pLayerPrefix: u64, pMessage: u64)
+    @indirect
+    fn vkDebugMarkerSetObjectTagEXT(fp: u64, device: u64, pTagInfo: u64) -> i32
+    @indirect
+    fn vkDebugMarkerSetObjectNameEXT(fp: u64, device: u64, pNameInfo: u64) -> i32
+    @indirect
+    fn vkCmdDebugMarkerBeginEXT(fp: u64, commandBuffer: u64, pMarkerInfo: u64)
+    @indirect
+    fn vkCmdDebugMarkerEndEXT(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkCmdDebugMarkerInsertEXT(fp: u64, commandBuffer: u64, pMarkerInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceVideoCapabilitiesKHR(fp: u64, physicalDevice: u64, pVideoProfile: u64, pCapabilities: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceVideoFormatPropertiesKHR(fp: u64, physicalDevice: u64, pVideoFormatInfo: u64, pVideoFormatPropertyCount: u64, pVideoFormatProperties: u64) -> i32
+    @indirect
+    fn vkCreateVideoSessionKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pVideoSession: u64) -> i32
+    @indirect
+    fn vkDestroyVideoSessionKHR(fp: u64, device: u64, videoSession: u64, pAllocator: u64)
+    @indirect
+    fn vkGetVideoSessionMemoryRequirementsKHR(fp: u64, device: u64, videoSession: u64, pMemoryRequirementsCount: u64, pMemoryRequirements: u64) -> i32
+    @indirect
+    fn vkBindVideoSessionMemoryKHR(fp: u64, device: u64, videoSession: u64, bindSessionMemoryInfoCount: u32, pBindSessionMemoryInfos: u64) -> i32
+    @indirect
+    fn vkCreateVideoSessionParametersKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pVideoSessionParameters: u64) -> i32
+    @indirect
+    fn vkUpdateVideoSessionParametersKHR(fp: u64, device: u64, videoSessionParameters: u64, pUpdateInfo: u64) -> i32
+    @indirect
+    fn vkDestroyVideoSessionParametersKHR(fp: u64, device: u64, videoSessionParameters: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdBeginVideoCodingKHR(fp: u64, commandBuffer: u64, pBeginInfo: u64)
+    @indirect
+    fn vkCmdEndVideoCodingKHR(fp: u64, commandBuffer: u64, pEndCodingInfo: u64)
+    @indirect
+    fn vkCmdControlVideoCodingKHR(fp: u64, commandBuffer: u64, pCodingControlInfo: u64)
+    @indirect
+    fn vkCmdDecodeVideoKHR(fp: u64, commandBuffer: u64, pDecodeInfo: u64)
+    @indirect
+    fn vkCmdBindTransformFeedbackBuffersEXT(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBuffers: u64, pOffsets: u64, pSizes: u64)
+    @indirect
+    fn vkCmdBeginTransformFeedbackEXT(fp: u64, commandBuffer: u64, firstCounterBuffer: u32, counterBufferCount: u32, pCounterBuffers: u64, pCounterBufferOffsets: u64)
+    @indirect
+    fn vkCmdEndTransformFeedbackEXT(fp: u64, commandBuffer: u64, firstCounterBuffer: u32, counterBufferCount: u32, pCounterBuffers: u64, pCounterBufferOffsets: u64)
+    @indirect
+    fn vkCmdBeginQueryIndexedEXT(fp: u64, commandBuffer: u64, queryPool: u64, query: u32, flags: u32, index: u32)
+    @indirect
+    fn vkCmdEndQueryIndexedEXT(fp: u64, commandBuffer: u64, queryPool: u64, query: u32, index: u32)
+    @indirect
+    fn vkCmdDrawIndirectByteCountEXT(fp: u64, commandBuffer: u64, instanceCount: u32, firstInstance: u32, counterBuffer: u64, counterBufferOffset: u64, counterOffset: u32, vertexStride: u32)
+    @indirect
+    fn vkCreateCuModuleNVX(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pModule: u64) -> i32
+    @indirect
+    fn vkCreateCuFunctionNVX(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pFunction: u64) -> i32
+    @indirect
+    fn vkDestroyCuModuleNVX(fp: u64, device: u64, module: u64, pAllocator: u64)
+    @indirect
+    fn vkDestroyCuFunctionNVX(fp: u64, device: u64, function: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdCuLaunchKernelNVX(fp: u64, commandBuffer: u64, pLaunchInfo: u64)
+    @indirect
+    fn vkGetImageViewHandleNVX(fp: u64, device: u64, pInfo: u64) -> u32
+    @indirect
+    fn vkGetImageViewHandle64NVX(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkGetImageViewAddressNVX(fp: u64, device: u64, imageView: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDeviceCombinedImageSamplerIndexNVX(fp: u64, device: u64, imageViewIndex: u64, samplerIndex: u64) -> u64
+    @indirect
+    fn vkGetShaderInfoAMD(fp: u64, device: u64, pipeline: u64, shaderStage: u32, infoType: u32, pInfoSize: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceExternalImageFormatPropertiesNV(fp: u64, physicalDevice: u64, format: u32, r#type: u32, tiling: u32, usage: u32, flags: u32, externalHandleType: u32, pExternalImageFormatProperties: u64) -> i32
+    @indirect
+    fn vkGetMemoryFdKHR(fp: u64, device: u64, pGetFdInfo: u64, pFd: u64) -> i32
+    @indirect
+    fn vkGetMemoryFdPropertiesKHR(fp: u64, device: u64, handleType: u32, fd: i32, pMemoryFdProperties: u64) -> i32
+    @indirect
+    fn vkImportSemaphoreFdKHR(fp: u64, device: u64, pImportSemaphoreFdInfo: u64) -> i32
+    @indirect
+    fn vkGetSemaphoreFdKHR(fp: u64, device: u64, pGetFdInfo: u64, pFd: u64) -> i32
+    @indirect
+    fn vkCmdBeginConditionalRenderingEXT(fp: u64, commandBuffer: u64, pConditionalRenderingBegin: u64)
+    @indirect
+    fn vkCmdEndConditionalRenderingEXT(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkCmdSetViewportWScalingNV(fp: u64, commandBuffer: u64, firstViewport: u32, viewportCount: u32, pViewportWScalings: u64)
+    @indirect
+    fn vkReleaseDisplayEXT(fp: u64, physicalDevice: u64, display: u64) -> i32
+    @indirect
+    fn vkAcquireXlibDisplayEXT(fp: u64, physicalDevice: u64, dpy: u64, display: u64) -> i32
+    @indirect
+    fn vkGetRandROutputDisplayEXT(fp: u64, physicalDevice: u64, dpy: u64, rrOutput: u64, pDisplay: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceCapabilities2EXT(fp: u64, physicalDevice: u64, surface: u64, pSurfaceCapabilities: u64) -> i32
+    @indirect
+    fn vkDisplayPowerControlEXT(fp: u64, device: u64, display: u64, pDisplayPowerInfo: u64) -> i32
+    @indirect
+    fn vkRegisterDeviceEventEXT(fp: u64, device: u64, pDeviceEventInfo: u64, pAllocator: u64, pFence: u64) -> i32
+    @indirect
+    fn vkRegisterDisplayEventEXT(fp: u64, device: u64, display: u64, pDisplayEventInfo: u64, pAllocator: u64, pFence: u64) -> i32
+    @indirect
+    fn vkGetSwapchainCounterEXT(fp: u64, device: u64, swapchain: u64, counter: u32, pCounterValue: u64) -> i32
+    @indirect
+    fn vkGetRefreshCycleDurationGOOGLE(fp: u64, device: u64, swapchain: u64, pDisplayTimingProperties: u64) -> i32
+    @indirect
+    fn vkGetPastPresentationTimingGOOGLE(fp: u64, device: u64, swapchain: u64, pPresentationTimingCount: u64, pPresentationTimings: u64) -> i32
+    @indirect
+    fn vkCmdSetDiscardRectangleEXT(fp: u64, commandBuffer: u64, firstDiscardRectangle: u32, discardRectangleCount: u32, pDiscardRectangles: u64)
+    @indirect
+    fn vkCmdSetDiscardRectangleEnableEXT(fp: u64, commandBuffer: u64, discardRectangleEnable: u32)
+    @indirect
+    fn vkCmdSetDiscardRectangleModeEXT(fp: u64, commandBuffer: u64, discardRectangleMode: u32)
+    @indirect
+    fn vkSetHdrMetadataEXT(fp: u64, device: u64, swapchainCount: u32, pSwapchains: u64, pMetadata: u64)
+    @indirect
+    fn vkGetSwapchainStatusKHR(fp: u64, device: u64, swapchain: u64) -> i32
+    @indirect
+    fn vkImportFenceFdKHR(fp: u64, device: u64, pImportFenceFdInfo: u64) -> i32
+    @indirect
+    fn vkGetFenceFdKHR(fp: u64, device: u64, pGetFdInfo: u64, pFd: u64) -> i32
+    @indirect
+    fn vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, pCounterCount: u64, pCounters: u64, pCounterDescriptions: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR(fp: u64, physicalDevice: u64, pPerformanceQueryCreateInfo: u64, pNumPasses: u64)
+    @indirect
+    fn vkAcquireProfilingLockKHR(fp: u64, device: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkReleaseProfilingLockKHR(fp: u64, device: u64)
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceCapabilities2KHR(fp: u64, physicalDevice: u64, pSurfaceInfo: u64, pSurfaceCapabilities: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceFormats2KHR(fp: u64, physicalDevice: u64, pSurfaceInfo: u64, pSurfaceFormatCount: u64, pSurfaceFormats: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceDisplayProperties2KHR(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceDisplayPlaneProperties2KHR(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDisplayModeProperties2KHR(fp: u64, physicalDevice: u64, display: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDisplayPlaneCapabilities2KHR(fp: u64, physicalDevice: u64, pDisplayPlaneInfo: u64, pCapabilities: u64) -> i32
+    @indirect
+    fn vkSetDebugUtilsObjectNameEXT(fp: u64, device: u64, pNameInfo: u64) -> i32
+    @indirect
+    fn vkSetDebugUtilsObjectTagEXT(fp: u64, device: u64, pTagInfo: u64) -> i32
+    @indirect
+    fn vkQueueBeginDebugUtilsLabelEXT(fp: u64, queue: u64, pLabelInfo: u64)
+    @indirect
+    fn vkQueueEndDebugUtilsLabelEXT(fp: u64, queue: u64)
+    @indirect
+    fn vkQueueInsertDebugUtilsLabelEXT(fp: u64, queue: u64, pLabelInfo: u64)
+    @indirect
+    fn vkCmdBeginDebugUtilsLabelEXT(fp: u64, commandBuffer: u64, pLabelInfo: u64)
+    @indirect
+    fn vkCmdEndDebugUtilsLabelEXT(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkCmdInsertDebugUtilsLabelEXT(fp: u64, commandBuffer: u64, pLabelInfo: u64)
+    @indirect
+    fn vkCreateDebugUtilsMessengerEXT(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pMessenger: u64) -> i32
+    @indirect
+    fn vkDestroyDebugUtilsMessengerEXT(fp: u64, instance: u64, messenger: u64, pAllocator: u64)
+    @indirect
+    fn vkSubmitDebugUtilsMessageEXT(fp: u64, instance: u64, messageSeverity: u32, messageTypes: u32, pCallbackData: u64)
+    @indirect
+    fn vkCreateGpaSessionAMD(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pGpaSession: u64) -> i32
+    @indirect
+    fn vkDestroyGpaSessionAMD(fp: u64, device: u64, gpaSession: u64, pAllocator: u64)
+    @indirect
+    fn vkSetGpaDeviceClockModeAMD(fp: u64, device: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkGetGpaDeviceClockInfoAMD(fp: u64, device: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCmdBeginGpaSessionAMD(fp: u64, commandBuffer: u64, gpaSession: u64) -> i32
+    @indirect
+    fn vkCmdEndGpaSessionAMD(fp: u64, commandBuffer: u64, gpaSession: u64) -> i32
+    @indirect
+    fn vkCmdBeginGpaSampleAMD(fp: u64, commandBuffer: u64, gpaSession: u64, pGpaSampleBeginInfo: u64, pSampleID: u64) -> i32
+    @indirect
+    fn vkCmdEndGpaSampleAMD(fp: u64, commandBuffer: u64, gpaSession: u64, sampleID: u32)
+    @indirect
+    fn vkGetGpaSessionStatusAMD(fp: u64, device: u64, gpaSession: u64) -> i32
+    @indirect
+    fn vkGetGpaSessionResultsAMD(fp: u64, device: u64, gpaSession: u64, sampleID: u32, pSizeInBytes: u64, pData: u64) -> i32
+    @indirect
+    fn vkResetGpaSessionAMD(fp: u64, device: u64, gpaSession: u64) -> i32
+    @indirect
+    fn vkCmdCopyGpaSessionResultsAMD(fp: u64, commandBuffer: u64, gpaSession: u64)
+    @indirect
+    fn vkCreateExecutionGraphPipelinesAMDX(fp: u64, device: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkGetExecutionGraphPipelineScratchSizeAMDX(fp: u64, device: u64, executionGraph: u64, pSizeInfo: u64) -> i32
+    @indirect
+    fn vkGetExecutionGraphPipelineNodeIndexAMDX(fp: u64, device: u64, executionGraph: u64, pNodeInfo: u64, pNodeIndex: u64) -> i32
+    @indirect
+    fn vkCmdInitializeGraphScratchMemoryAMDX(fp: u64, commandBuffer: u64, executionGraph: u64, scratch: u64, scratchSize: u64)
+    @indirect
+    fn vkCmdDispatchGraphAMDX(fp: u64, commandBuffer: u64, scratch: u64, scratchSize: u64, pCountInfo: u64)
+    @indirect
+    fn vkCmdDispatchGraphIndirectAMDX(fp: u64, commandBuffer: u64, scratch: u64, scratchSize: u64, pCountInfo: u64)
+    @indirect
+    fn vkCmdDispatchGraphIndirectCountAMDX(fp: u64, commandBuffer: u64, scratch: u64, scratchSize: u64, countInfo: u64)
+    @indirect
+    fn vkWriteSamplerDescriptorsEXT(fp: u64, device: u64, samplerCount: u32, pSamplers: u64, pDescriptors: u64) -> i32
+    @indirect
+    fn vkWriteResourceDescriptorsEXT(fp: u64, device: u64, resourceCount: u32, pResources: u64, pDescriptors: u64) -> i32
+    @indirect
+    fn vkCmdBindSamplerHeapEXT(fp: u64, commandBuffer: u64, pBindInfo: u64)
+    @indirect
+    fn vkCmdBindResourceHeapEXT(fp: u64, commandBuffer: u64, pBindInfo: u64)
+    @indirect
+    fn vkCmdPushDataEXT(fp: u64, commandBuffer: u64, pPushDataInfo: u64)
+    @indirect
+    fn vkGetImageOpaqueCaptureDataEXT(fp: u64, device: u64, imageCount: u32, pImages: u64, pDatas: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceDescriptorSizeEXT(fp: u64, physicalDevice: u64, descriptorType: u32) -> u64
+    @indirect
+    fn vkRegisterCustomBorderColorEXT(fp: u64, device: u64, pBorderColor: u64, requestIndex: u32, pIndex: u64) -> i32
+    @indirect
+    fn vkUnregisterCustomBorderColorEXT(fp: u64, device: u64, index: u32)
+    @indirect
+    fn vkGetTensorOpaqueCaptureDataARM(fp: u64, device: u64, tensorCount: u32, pTensors: u64, pDatas: u64) -> i32
+    @indirect
+    fn vkCmdSetSampleLocationsEXT(fp: u64, commandBuffer: u64, pSampleLocationsInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceMultisamplePropertiesEXT(fp: u64, physicalDevice: u64, samples: u32, pMultisampleProperties: u64)
+    @indirect
+    fn vkCreateAccelerationStructureKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pAccelerationStructure: u64) -> i32
+    @indirect
+    fn vkDestroyAccelerationStructureKHR(fp: u64, device: u64, accelerationStructure: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdBuildAccelerationStructuresKHR(fp: u64, commandBuffer: u64, infoCount: u32, pInfos: u64, ppBuildRangeInfos: u64)
+    @indirect
+    fn vkCmdBuildAccelerationStructuresIndirectKHR(fp: u64, commandBuffer: u64, infoCount: u32, pInfos: u64, pIndirectDeviceAddresses: u64, pIndirectStrides: u64, ppMaxPrimitiveCounts: u64)
+    @indirect
+    fn vkBuildAccelerationStructuresKHR(fp: u64, device: u64, deferredOperation: u64, infoCount: u32, pInfos: u64, ppBuildRangeInfos: u64) -> i32
+    @indirect
+    fn vkCopyAccelerationStructureKHR(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCopyAccelerationStructureToMemoryKHR(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCopyMemoryToAccelerationStructureKHR(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkWriteAccelerationStructuresPropertiesKHR(fp: u64, device: u64, accelerationStructureCount: u32, pAccelerationStructures: u64, queryType: u32, dataSize: u64, pData: u64, stride: u64) -> i32
+    @indirect
+    fn vkCmdCopyAccelerationStructureKHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdCopyAccelerationStructureToMemoryKHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryToAccelerationStructureKHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkGetAccelerationStructureDeviceAddressKHR(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkCmdWriteAccelerationStructuresPropertiesKHR(fp: u64, commandBuffer: u64, accelerationStructureCount: u32, pAccelerationStructures: u64, queryType: u32, queryPool: u64, firstQuery: u32)
+    @indirect
+    fn vkGetDeviceAccelerationStructureCompatibilityKHR(fp: u64, device: u64, pVersionInfo: u64, pCompatibility: u64)
+    @indirect
+    fn vkGetAccelerationStructureBuildSizesKHR(fp: u64, device: u64, buildType: u32, pBuildInfo: u64, pMaxPrimitiveCounts: u64, pSizeInfo: u64)
+    @indirect
+    fn vkCmdTraceRaysKHR(fp: u64, commandBuffer: u64, pRaygenShaderBindingTable: u64, pMissShaderBindingTable: u64, pHitShaderBindingTable: u64, pCallableShaderBindingTable: u64, width: u32, height: u32, depth: u32)
+    @indirect
+    fn vkCreateRayTracingPipelinesKHR(fp: u64, device: u64, deferredOperation: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkGetRayTracingShaderGroupHandlesKHR(fp: u64, device: u64, pipeline: u64, firstGroup: u32, groupCount: u32, dataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetRayTracingCaptureReplayShaderGroupHandlesKHR(fp: u64, device: u64, pipeline: u64, firstGroup: u32, groupCount: u32, dataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdTraceRaysIndirectKHR(fp: u64, commandBuffer: u64, pRaygenShaderBindingTable: u64, pMissShaderBindingTable: u64, pHitShaderBindingTable: u64, pCallableShaderBindingTable: u64, indirectDeviceAddress: u64)
+    @indirect
+    fn vkGetRayTracingShaderGroupStackSizeKHR(fp: u64, device: u64, pipeline: u64, group: u32, groupShader: u32) -> u64
+    @indirect
+    fn vkCmdSetRayTracingPipelineStackSizeKHR(fp: u64, commandBuffer: u64, pipelineStackSize: u32)
+    @indirect
+    fn vkGetImageDrmFormatModifierPropertiesEXT(fp: u64, device: u64, image: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkCreateValidationCacheEXT(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pValidationCache: u64) -> i32
+    @indirect
+    fn vkDestroyValidationCacheEXT(fp: u64, device: u64, validationCache: u64, pAllocator: u64)
+    @indirect
+    fn vkMergeValidationCachesEXT(fp: u64, device: u64, dstCache: u64, srcCacheCount: u32, pSrcCaches: u64) -> i32
+    @indirect
+    fn vkGetValidationCacheDataEXT(fp: u64, device: u64, validationCache: u64, pDataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdBindShadingRateImageNV(fp: u64, commandBuffer: u64, imageView: u64, imageLayout: u32)
+    @indirect
+    fn vkCmdSetViewportShadingRatePaletteNV(fp: u64, commandBuffer: u64, firstViewport: u32, viewportCount: u32, pShadingRatePalettes: u64)
+    @indirect
+    fn vkCmdSetCoarseSampleOrderNV(fp: u64, commandBuffer: u64, sampleOrderType: u32, customSampleOrderCount: u32, pCustomSampleOrders: u64)
+    @indirect
+    fn vkCreateAccelerationStructureNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pAccelerationStructure: u64) -> i32
+    @indirect
+    fn vkDestroyAccelerationStructureNV(fp: u64, device: u64, accelerationStructure: u64, pAllocator: u64)
+    @indirect
+    fn vkGetAccelerationStructureMemoryRequirementsNV(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkBindAccelerationStructureMemoryNV(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkCmdBuildAccelerationStructureNV(fp: u64, commandBuffer: u64, pInfo: u64, instanceData: u64, instanceOffset: u64, update: u32, dst: u64, src: u64, scratch: u64, scratchOffset: u64)
+    @indirect
+    fn vkCmdCopyAccelerationStructureNV(fp: u64, commandBuffer: u64, dst: u64, src: u64, mode: u32)
+    @indirect
+    fn vkCmdTraceRaysNV(fp: u64, commandBuffer: u64, raygenShaderBindingTableBuffer: u64, raygenShaderBindingOffset: u64, missShaderBindingTableBuffer: u64, missShaderBindingOffset: u64, missShaderBindingStride: u64, hitShaderBindingTableBuffer: u64, hitShaderBindingOffset: u64, hitShaderBindingStride: u64, callableShaderBindingTableBuffer: u64, callableShaderBindingOffset: u64, callableShaderBindingStride: u64, width: u32, height: u32, depth: u32)
+    @indirect
+    fn vkCreateRayTracingPipelinesNV(fp: u64, device: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkGetAccelerationStructureHandleNV(fp: u64, device: u64, accelerationStructure: u64, dataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdWriteAccelerationStructuresPropertiesNV(fp: u64, commandBuffer: u64, accelerationStructureCount: u32, pAccelerationStructures: u64, queryType: u32, queryPool: u64, firstQuery: u32)
+    @indirect
+    fn vkCompileDeferredNV(fp: u64, device: u64, pipeline: u64, shader: u32) -> i32
+    @indirect
+    fn vkGetMemoryHostPointerPropertiesEXT(fp: u64, device: u64, handleType: u32, pHostPointer: u64, pMemoryHostPointerProperties: u64) -> i32
+    @indirect
+    fn vkCmdWriteBufferMarkerAMD(fp: u64, commandBuffer: u64, pipelineStage: u32, dstBuffer: u64, dstOffset: u64, marker: u32)
+    @indirect
+    fn vkCmdWriteBufferMarker2AMD(fp: u64, commandBuffer: u64, stage: u64, dstBuffer: u64, dstOffset: u64, marker: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksNV(fp: u64, commandBuffer: u64, taskCount: u32, firstTask: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirectNV(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, drawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirectCountNV(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdSetExclusiveScissorEnableNV(fp: u64, commandBuffer: u64, firstExclusiveScissor: u32, exclusiveScissorCount: u32, pExclusiveScissorEnables: u64)
+    @indirect
+    fn vkCmdSetExclusiveScissorNV(fp: u64, commandBuffer: u64, firstExclusiveScissor: u32, exclusiveScissorCount: u32, pExclusiveScissors: u64)
+    @indirect
+    fn vkCmdSetCheckpointNV(fp: u64, commandBuffer: u64, pCheckpointMarker: u64)
+    @indirect
+    fn vkGetQueueCheckpointDataNV(fp: u64, queue: u64, pCheckpointDataCount: u64, pCheckpointData: u64)
+    @indirect
+    fn vkGetQueueCheckpointData2NV(fp: u64, queue: u64, pCheckpointDataCount: u64, pCheckpointData: u64)
+    @indirect
+    fn vkSetSwapchainPresentTimingQueueSizeEXT(fp: u64, device: u64, swapchain: u64, size: u32) -> i32
+    @indirect
+    fn vkGetSwapchainTimingPropertiesEXT(fp: u64, device: u64, swapchain: u64, pSwapchainTimingProperties: u64, pSwapchainTimingPropertiesCounter: u64) -> i32
+    @indirect
+    fn vkGetSwapchainTimeDomainPropertiesEXT(fp: u64, device: u64, swapchain: u64, pSwapchainTimeDomainProperties: u64, pTimeDomainsCounter: u64) -> i32
+    @indirect
+    fn vkGetPastPresentationTimingEXT(fp: u64, device: u64, pPastPresentationTimingInfo: u64, pPastPresentationTimingProperties: u64) -> i32
+    @indirect
+    fn vkInitializePerformanceApiINTEL(fp: u64, device: u64, pInitializeInfo: u64) -> i32
+    @indirect
+    fn vkUninitializePerformanceApiINTEL(fp: u64, device: u64)
+    @indirect
+    fn vkCmdSetPerformanceMarkerINTEL(fp: u64, commandBuffer: u64, pMarkerInfo: u64) -> i32
+    @indirect
+    fn vkCmdSetPerformanceStreamMarkerINTEL(fp: u64, commandBuffer: u64, pMarkerInfo: u64) -> i32
+    @indirect
+    fn vkCmdSetPerformanceOverrideINTEL(fp: u64, commandBuffer: u64, pOverrideInfo: u64) -> i32
+    @indirect
+    fn vkAcquirePerformanceConfigurationINTEL(fp: u64, device: u64, pAcquireInfo: u64, pConfiguration: u64) -> i32
+    @indirect
+    fn vkReleasePerformanceConfigurationINTEL(fp: u64, device: u64, configuration: u64) -> i32
+    @indirect
+    fn vkQueueSetPerformanceConfigurationINTEL(fp: u64, queue: u64, configuration: u64) -> i32
+    @indirect
+    fn vkGetPerformanceParameterINTEL(fp: u64, device: u64, parameter: u32, pValue: u64) -> i32
+    @indirect
+    fn vkSetLocalDimmingAMD(fp: u64, device: u64, swapChain: u64, localDimmingEnable: u32)
+    @indirect
+    fn vkGetPhysicalDeviceFragmentShadingRatesKHR(fp: u64, physicalDevice: u64, pFragmentShadingRateCount: u64, pFragmentShadingRates: u64) -> i32
+    @indirect
+    fn vkCmdSetFragmentShadingRateKHR(fp: u64, commandBuffer: u64, pFragmentSize: u64, combinerOps: u64)
+    @indirect
+    fn vkWaitForPresentKHR(fp: u64, device: u64, swapchain: u64, presentId: u64, timeout: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceCooperativeMatrixPropertiesNV(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV(fp: u64, physicalDevice: u64, pCombinationCount: u64, pCombinations: u64) -> i32
+    @indirect
+    fn vkCreateHeadlessSurfaceEXT(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
+    @indirect
+    fn vkCreateDeferredOperationKHR(fp: u64, device: u64, pAllocator: u64, pDeferredOperation: u64) -> i32
+    @indirect
+    fn vkDestroyDeferredOperationKHR(fp: u64, device: u64, operation: u64, pAllocator: u64)
+    @indirect
+    fn vkGetDeferredOperationMaxConcurrencyKHR(fp: u64, device: u64, operation: u64) -> u32
+    @indirect
+    fn vkGetDeferredOperationResultKHR(fp: u64, device: u64, operation: u64) -> i32
+    @indirect
+    fn vkDeferredOperationJoinKHR(fp: u64, device: u64, operation: u64) -> i32
+    @indirect
+    fn vkGetPipelineExecutablePropertiesKHR(fp: u64, device: u64, pPipelineInfo: u64, pExecutableCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetPipelineExecutableStatisticsKHR(fp: u64, device: u64, pExecutableInfo: u64, pStatisticCount: u64, pStatistics: u64) -> i32
+    @indirect
+    fn vkGetPipelineExecutableInternalRepresentationsKHR(fp: u64, device: u64, pExecutableInfo: u64, pInternalRepresentationCount: u64, pInternalRepresentations: u64) -> i32
+    @indirect
+    fn vkGetGeneratedCommandsMemoryRequirementsNV(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkCmdPreprocessGeneratedCommandsNV(fp: u64, commandBuffer: u64, pGeneratedCommandsInfo: u64)
+    @indirect
+    fn vkCmdExecuteGeneratedCommandsNV(fp: u64, commandBuffer: u64, isPreprocessed: u32, pGeneratedCommandsInfo: u64)
+    @indirect
+    fn vkCmdBindPipelineShaderGroupNV(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, pipeline: u64, groupIndex: u32)
+    @indirect
+    fn vkCreateIndirectCommandsLayoutNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pIndirectCommandsLayout: u64) -> i32
+    @indirect
+    fn vkDestroyIndirectCommandsLayoutNV(fp: u64, device: u64, indirectCommandsLayout: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdSetDepthBias2EXT(fp: u64, commandBuffer: u64, pDepthBiasInfo: u64)
+    @indirect
+    fn vkAcquireDrmDisplayEXT(fp: u64, physicalDevice: u64, drmFd: i32, display: u64) -> i32
+    @indirect
+    fn vkGetDrmDisplayEXT(fp: u64, physicalDevice: u64, drmFd: i32, connectorId: u32, display: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR(fp: u64, physicalDevice: u64, pQualityLevelInfo: u64, pQualityLevelProperties: u64) -> i32
+    @indirect
+    fn vkGetEncodedVideoSessionParametersKHR(fp: u64, device: u64, pVideoSessionParametersInfo: u64, pFeedbackInfo: u64, pDataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdEncodeVideoKHR(fp: u64, commandBuffer: u64, pEncodeInfo: u64)
+    @indirect
+    fn vkQueueSetPerfHintQCOM(fp: u64, queue: u64, pPerfHintInfo: u64) -> i32
+    @indirect
+    fn vkCreateCudaModuleNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pModule: u64) -> i32
+    @indirect
+    fn vkGetCudaModuleCacheNV(fp: u64, device: u64, module: u64, pCacheSize: u64, pCacheData: u64) -> i32
+    @indirect
+    fn vkCreateCudaFunctionNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pFunction: u64) -> i32
+    @indirect
+    fn vkDestroyCudaModuleNV(fp: u64, device: u64, module: u64, pAllocator: u64)
+    @indirect
+    fn vkDestroyCudaFunctionNV(fp: u64, device: u64, function: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdCudaLaunchKernelNV(fp: u64, commandBuffer: u64, pLaunchInfo: u64)
+    @indirect
+    fn vkCmdDispatchTileQCOM(fp: u64, commandBuffer: u64, pDispatchTileInfo: u64)
+    @indirect
+    fn vkCmdBeginPerTileExecutionQCOM(fp: u64, commandBuffer: u64, pPerTileBeginInfo: u64)
+    @indirect
+    fn vkCmdEndPerTileExecutionQCOM(fp: u64, commandBuffer: u64, pPerTileEndInfo: u64)
+    @indirect
+    fn vkSetLatencySleepModeLegacyNV(fp: u64, device: u64, lowLatencyMode: u32, lowLatencyBoost: u32, minimumIntervalUs: u32)
+    @indirect
+    fn vkLatencySleepLegacyNV(fp: u64, device: u64, signalSemaphore: u64, value: u64)
+    @indirect
+    fn vkSetLatencyMarkerLegacyNV(fp: u64, device: u64, frameID: u64, marker: u32)
+    @indirect
+    fn vkGetLatencyTimingsLegacyNV(fp: u64, device: u64, pTimings: u64)
+    @indirect
+    fn vkQueueNotifyOutOfBandLegacyNV(fp: u64, queue: u64, queueType: u32)
+    @indirect
+    fn vkGetSleepStatusLegacyNV(fp: u64, device: u64, pLowLatencyMode: u64)
+    @indirect
+    fn vkShutdownLatencyDeviceLegacyNV(fp: u64, device: u64)
+    @indirect
+    fn vkGetDescriptorSetLayoutSizeEXT(fp: u64, device: u64, layout: u64, pLayoutSizeInBytes: u64)
+    @indirect
+    fn vkGetDescriptorSetLayoutBindingOffsetEXT(fp: u64, device: u64, layout: u64, binding: u32, pOffset: u64)
+    @indirect
+    fn vkGetDescriptorEXT(fp: u64, device: u64, pDescriptorInfo: u64, dataSize: u64, pDescriptor: u64)
+    @indirect
+    fn vkCmdBindDescriptorBuffersEXT(fp: u64, commandBuffer: u64, bufferCount: u32, pBindingInfos: u64)
+    @indirect
+    fn vkCmdSetDescriptorBufferOffsetsEXT(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, layout: u64, firstSet: u32, setCount: u32, pBufferIndices: u64, pOffsets: u64)
+    @indirect
+    fn vkCmdBindDescriptorBufferEmbeddedSamplersEXT(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, layout: u64, set: u32)
+    @indirect
+    fn vkGetBufferOpaqueCaptureDescriptorDataEXT(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetImageOpaqueCaptureDescriptorDataEXT(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetImageViewOpaqueCaptureDescriptorDataEXT(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetSamplerOpaqueCaptureDescriptorDataEXT(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdBindIndexBuffer3KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdBindVertexBuffers3KHR(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBindingInfos: u64)
+    @indirect
+    fn vkCmdDrawIndirect2KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdDrawIndexedIndirect2KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdDispatchIndirect2KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryKHR(fp: u64, commandBuffer: u64, pCopyMemoryInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryToImageKHR(fp: u64, commandBuffer: u64, pCopyMemoryInfo: u64)
+    @indirect
+    fn vkCmdCopyImageToMemoryKHR(fp: u64, commandBuffer: u64, pCopyMemoryInfo: u64)
+    @indirect
+    fn vkCmdUpdateMemoryKHR(fp: u64, commandBuffer: u64, pDstRange: u64, dstFlags: u32, dataSize: u64, pData: u64)
+    @indirect
+    fn vkCmdFillMemoryKHR(fp: u64, commandBuffer: u64, pDstRange: u64, dstFlags: u32, data: u32)
+    @indirect
+    fn vkCmdCopyQueryPoolResultsToMemoryKHR(fp: u64, commandBuffer: u64, queryPool: u64, firstQuery: u32, queryCount: u32, pDstRange: u64, dstFlags: u32, queryResultFlags: u32)
+    @indirect
+    fn vkCmdDrawIndirectCount2KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdDrawIndexedIndirectCount2KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdBeginConditionalRendering2EXT(fp: u64, commandBuffer: u64, pConditionalRenderingBegin: u64)
+    @indirect
+    fn vkCmdBindTransformFeedbackBuffers2EXT(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBindingInfos: u64)
+    @indirect
+    fn vkCmdBeginTransformFeedback2EXT(fp: u64, commandBuffer: u64, firstCounterRange: u32, counterRangeCount: u32, pCounterInfos: u64)
+    @indirect
+    fn vkCmdEndTransformFeedback2EXT(fp: u64, commandBuffer: u64, firstCounterRange: u32, counterRangeCount: u32, pCounterInfos: u64)
+    @indirect
+    fn vkCmdDrawIndirectByteCount2EXT(fp: u64, commandBuffer: u64, instanceCount: u32, firstInstance: u32, pCounterInfo: u64, counterOffset: u32, vertexStride: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirect2EXT(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirectCount2EXT(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdWriteMarkerToMemoryAMD(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCreateAccelerationStructure2KHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pAccelerationStructure: u64) -> i32
+    @indirect
+    fn vkCmdSetFragmentShadingRateEnumNV(fp: u64, commandBuffer: u64, shadingRate: u32, combinerOps: u64)
+    @indirect
+    fn vkCmdDrawMeshTasksEXT(fp: u64, commandBuffer: u64, groupCountX: u32, groupCountY: u32, groupCountZ: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirectEXT(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, drawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirectCountEXT(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkGetDeviceFaultInfoEXT(fp: u64, device: u64, pFaultCounts: u64, pFaultInfo: u64) -> i32
+    @indirect
+    fn vkCmdSetVertexInputEXT(fp: u64, commandBuffer: u64, vertexBindingDescriptionCount: u32, pVertexBindingDescriptions: u64, vertexAttributeDescriptionCount: u32, pVertexAttributeDescriptions: u64)
+    @indirect
+    fn vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI(fp: u64, device: u64, renderpass: u64, pMaxWorkgroupSize: u64) -> i32
+    @indirect
+    fn vkCmdSubpassShadingHUAWEI(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkCmdBindInvocationMaskHUAWEI(fp: u64, commandBuffer: u64, imageView: u64, imageLayout: u32)
+    @indirect
+    fn vkGetMemoryRemoteAddressNV(fp: u64, device: u64, pMemoryGetRemoteAddressInfo: u64, pAddress: u64) -> i32
+    @indirect
+    fn vkGetPipelinePropertiesEXT(fp: u64, device: u64, pPipelineInfo: u64, pPipelineProperties: u64) -> i32
+    @indirect
+    fn vkCmdSetPatchControlPointsEXT(fp: u64, commandBuffer: u64, patchControlPoints: u32)
+    @indirect
+    fn vkCmdSetLogicOpEXT(fp: u64, commandBuffer: u64, logicOp: u32)
+    @indirect
+    fn vkCmdSetColorWriteEnableEXT(fp: u64, commandBuffer: u64, attachmentCount: u32, pColorWriteEnables: u64)
+    @indirect
+    fn vkCmdTraceRaysIndirect2KHR(fp: u64, commandBuffer: u64, indirectDeviceAddress: u64)
+    @indirect
+    fn vkCmdDrawMultiEXT(fp: u64, commandBuffer: u64, drawCount: u32, pVertexInfo: u64, instanceCount: u32, firstInstance: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawMultiIndexedEXT(fp: u64, commandBuffer: u64, drawCount: u32, pIndexInfo: u64, instanceCount: u32, firstInstance: u32, stride: u32, pVertexOffset: u64)
+    @indirect
+    fn vkCreateMicromapEXT(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pMicromap: u64) -> i32
+    @indirect
+    fn vkDestroyMicromapEXT(fp: u64, device: u64, micromap: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdBuildMicromapsEXT(fp: u64, commandBuffer: u64, infoCount: u32, pInfos: u64)
+    @indirect
+    fn vkBuildMicromapsEXT(fp: u64, device: u64, deferredOperation: u64, infoCount: u32, pInfos: u64) -> i32
+    @indirect
+    fn vkCopyMicromapEXT(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCopyMicromapToMemoryEXT(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCopyMemoryToMicromapEXT(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkWriteMicromapsPropertiesEXT(fp: u64, device: u64, micromapCount: u32, pMicromaps: u64, queryType: u32, dataSize: u64, pData: u64, stride: u64) -> i32
+    @indirect
+    fn vkCmdCopyMicromapEXT(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdCopyMicromapToMemoryEXT(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryToMicromapEXT(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdWriteMicromapsPropertiesEXT(fp: u64, commandBuffer: u64, micromapCount: u32, pMicromaps: u64, queryType: u32, queryPool: u64, firstQuery: u32)
+    @indirect
+    fn vkGetDeviceMicromapCompatibilityEXT(fp: u64, device: u64, pVersionInfo: u64, pCompatibility: u64)
+    @indirect
+    fn vkGetMicromapBuildSizesEXT(fp: u64, device: u64, buildType: u32, pBuildInfo: u64, pSizeInfo: u64)
+    @indirect
+    fn vkCmdDrawClusterHUAWEI(fp: u64, commandBuffer: u64, groupCountX: u32, groupCountY: u32, groupCountZ: u32)
+    @indirect
+    fn vkCmdDrawClusterIndirectHUAWEI(fp: u64, commandBuffer: u64, buffer: u64, offset: u64)
+    @indirect
+    fn vkSetDeviceMemoryPriorityEXT(fp: u64, device: u64, memory: u64, priority: f32)
+    @indirect
+    fn vkCmdSetDispatchParametersARM(fp: u64, commandBuffer: u64, pDispatchParameters: u64)
+    @indirect
+    fn vkGetDescriptorSetLayoutHostMappingInfoVALVE(fp: u64, device: u64, pBindingReference: u64, pHostMapping: u64)
+    @indirect
+    fn vkGetDescriptorSetHostMappingVALVE(fp: u64, device: u64, descriptorSet: u64, ppData: u64)
+    @indirect
+    fn vkCmdCopyMemoryIndirectNV(fp: u64, commandBuffer: u64, copyBufferAddress: u64, copyCount: u32, stride: u32)
+    @indirect
+    fn vkCmdCopyMemoryToImageIndirectNV(fp: u64, commandBuffer: u64, copyBufferAddress: u64, copyCount: u32, stride: u32, dstImage: u64, dstImageLayout: u32, pImageSubresources: u64)
+    @indirect
+    fn vkCmdDecompressMemoryNV(fp: u64, commandBuffer: u64, decompressRegionCount: u32, pDecompressMemoryRegions: u64)
+    @indirect
+    fn vkCmdDecompressMemoryIndirectCountNV(fp: u64, commandBuffer: u64, indirectCommandsAddress: u64, indirectCommandsCountAddress: u64, stride: u32)
+    @indirect
+    fn vkGetPipelineIndirectMemoryRequirementsNV(fp: u64, device: u64, pCreateInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkCmdUpdatePipelineIndirectBufferNV(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, pipeline: u64)
+    @indirect
+    fn vkGetPipelineIndirectDeviceAddressNV(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkCmdSetDepthClampEnableEXT(fp: u64, commandBuffer: u64, depthClampEnable: u32)
+    @indirect
+    fn vkCmdSetPolygonModeEXT(fp: u64, commandBuffer: u64, polygonMode: u32)
+    @indirect
+    fn vkCmdSetRasterizationSamplesEXT(fp: u64, commandBuffer: u64, rasterizationSamples: u32)
+    @indirect
+    fn vkCmdSetSampleMaskEXT(fp: u64, commandBuffer: u64, samples: u32, pSampleMask: u64)
+    @indirect
+    fn vkCmdSetAlphaToCoverageEnableEXT(fp: u64, commandBuffer: u64, alphaToCoverageEnable: u32)
+    @indirect
+    fn vkCmdSetAlphaToOneEnableEXT(fp: u64, commandBuffer: u64, alphaToOneEnable: u32)
+    @indirect
+    fn vkCmdSetLogicOpEnableEXT(fp: u64, commandBuffer: u64, logicOpEnable: u32)
+    @indirect
+    fn vkCmdSetColorBlendEnableEXT(fp: u64, commandBuffer: u64, firstAttachment: u32, attachmentCount: u32, pColorBlendEnables: u64)
+    @indirect
+    fn vkCmdSetColorBlendEquationEXT(fp: u64, commandBuffer: u64, firstAttachment: u32, attachmentCount: u32, pColorBlendEquations: u64)
+    @indirect
+    fn vkCmdSetColorWriteMaskEXT(fp: u64, commandBuffer: u64, firstAttachment: u32, attachmentCount: u32, pColorWriteMasks: u64)
+    @indirect
+    fn vkCmdSetTessellationDomainOriginEXT(fp: u64, commandBuffer: u64, domainOrigin: u32)
+    @indirect
+    fn vkCmdSetRasterizationStreamEXT(fp: u64, commandBuffer: u64, rasterizationStream: u32)
+    @indirect
+    fn vkCmdSetConservativeRasterizationModeEXT(fp: u64, commandBuffer: u64, conservativeRasterizationMode: u32)
+    @indirect
+    fn vkCmdSetExtraPrimitiveOverestimationSizeEXT(fp: u64, commandBuffer: u64, extraPrimitiveOverestimationSize: f32)
+    @indirect
+    fn vkCmdSetDepthClipEnableEXT(fp: u64, commandBuffer: u64, depthClipEnable: u32)
+    @indirect
+    fn vkCmdSetSampleLocationsEnableEXT(fp: u64, commandBuffer: u64, sampleLocationsEnable: u32)
+    @indirect
+    fn vkCmdSetColorBlendAdvancedEXT(fp: u64, commandBuffer: u64, firstAttachment: u32, attachmentCount: u32, pColorBlendAdvanced: u64)
+    @indirect
+    fn vkCmdSetProvokingVertexModeEXT(fp: u64, commandBuffer: u64, provokingVertexMode: u32)
+    @indirect
+    fn vkCmdSetLineRasterizationModeEXT(fp: u64, commandBuffer: u64, lineRasterizationMode: u32)
+    @indirect
+    fn vkCmdSetLineStippleEnableEXT(fp: u64, commandBuffer: u64, stippledLineEnable: u32)
+    @indirect
+    fn vkCmdSetDepthClipNegativeOneToOneEXT(fp: u64, commandBuffer: u64, negativeOneToOne: u32)
+    @indirect
+    fn vkCmdSetViewportWScalingEnableNV(fp: u64, commandBuffer: u64, viewportWScalingEnable: u32)
+    @indirect
+    fn vkCmdSetViewportSwizzleNV(fp: u64, commandBuffer: u64, firstViewport: u32, viewportCount: u32, pViewportSwizzles: u64)
+    @indirect
+    fn vkCmdSetCoverageToColorEnableNV(fp: u64, commandBuffer: u64, coverageToColorEnable: u32)
+    @indirect
+    fn vkCmdSetCoverageToColorLocationNV(fp: u64, commandBuffer: u64, coverageToColorLocation: u32)
+    @indirect
+    fn vkCmdSetCoverageModulationModeNV(fp: u64, commandBuffer: u64, coverageModulationMode: u32)
+    @indirect
+    fn vkCmdSetCoverageModulationTableEnableNV(fp: u64, commandBuffer: u64, coverageModulationTableEnable: u32)
+    @indirect
+    fn vkCmdSetCoverageModulationTableNV(fp: u64, commandBuffer: u64, coverageModulationTableCount: u32, pCoverageModulationTable: u64)
+    @indirect
+    fn vkCmdSetShadingRateImageEnableNV(fp: u64, commandBuffer: u64, shadingRateImageEnable: u32)
+    @indirect
+    fn vkCmdSetRepresentativeFragmentTestEnableNV(fp: u64, commandBuffer: u64, representativeFragmentTestEnable: u32)
+    @indirect
+    fn vkCmdSetCoverageReductionModeNV(fp: u64, commandBuffer: u64, coverageReductionMode: u32)
+    @indirect
+    fn vkCreateTensorARM(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pTensor: u64) -> i32
+    @indirect
+    fn vkDestroyTensorARM(fp: u64, device: u64, tensor: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateTensorViewARM(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pView: u64) -> i32
+    @indirect
+    fn vkDestroyTensorViewARM(fp: u64, device: u64, tensorView: u64, pAllocator: u64)
+    @indirect
+    fn vkGetTensorMemoryRequirementsARM(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkBindTensorMemoryARM(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkGetDeviceTensorMemoryRequirementsARM(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkCmdCopyTensorARM(fp: u64, commandBuffer: u64, pCopyTensorInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceExternalTensorPropertiesARM(fp: u64, physicalDevice: u64, pExternalTensorInfo: u64, pExternalTensorProperties: u64)
+    @indirect
+    fn vkGetTensorOpaqueCaptureDescriptorDataARM(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetTensorViewOpaqueCaptureDescriptorDataARM(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetShaderModuleIdentifierEXT(fp: u64, device: u64, shaderModule: u64, pIdentifier: u64)
+    @indirect
+    fn vkGetShaderModuleCreateInfoIdentifierEXT(fp: u64, device: u64, pCreateInfo: u64, pIdentifier: u64)
+    @indirect
+    fn vkGetPhysicalDeviceOpticalFlowImageFormatsNV(fp: u64, physicalDevice: u64, pOpticalFlowImageFormatInfo: u64, pFormatCount: u64, pImageFormatProperties: u64) -> i32
+    @indirect
+    fn vkCreateOpticalFlowSessionNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSession: u64) -> i32
+    @indirect
+    fn vkDestroyOpticalFlowSessionNV(fp: u64, device: u64, session: u64, pAllocator: u64)
+    @indirect
+    fn vkBindOpticalFlowSessionImageNV(fp: u64, device: u64, session: u64, bindingPoint: u32, r#view: u64, layout: u32) -> i32
+    @indirect
+    fn vkCmdOpticalFlowExecuteNV(fp: u64, commandBuffer: u64, session: u64, pExecuteInfo: u64)
+    @indirect
+    fn vkAntiLagUpdateAMD(fp: u64, device: u64, pData: u64)
+    @indirect
+    fn vkWaitForPresent2KHR(fp: u64, device: u64, swapchain: u64, pPresentWait2Info: u64) -> i32
+    @indirect
+    fn vkCreateShadersEXT(fp: u64, device: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pShaders: u64) -> i32
+    @indirect
+    fn vkDestroyShaderEXT(fp: u64, device: u64, shader: u64, pAllocator: u64)
+    @indirect
+    fn vkGetShaderBinaryDataEXT(fp: u64, device: u64, shader: u64, pDataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdBindShadersEXT(fp: u64, commandBuffer: u64, stageCount: u32, pStages: u64, pShaders: u64)
+    @indirect
+    fn vkCmdSetDepthClampRangeEXT(fp: u64, commandBuffer: u64, depthClampMode: u32, pDepthClampRange: u64)
+    @indirect
+    fn vkCreatePipelineBinariesKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pBinaries: u64) -> i32
+    @indirect
+    fn vkDestroyPipelineBinaryKHR(fp: u64, device: u64, pipelineBinary: u64, pAllocator: u64)
+    @indirect
+    fn vkGetPipelineKeyKHR(fp: u64, device: u64, pPipelineCreateInfo: u64, pPipelineKey: u64) -> i32
+    @indirect
+    fn vkGetPipelineBinaryDataKHR(fp: u64, device: u64, pInfo: u64, pPipelineBinaryKey: u64, pPipelineBinaryDataSize: u64, pPipelineBinaryData: u64) -> i32
+    @indirect
+    fn vkReleaseCapturedPipelineDataKHR(fp: u64, device: u64, pInfo: u64, pAllocator: u64) -> i32
+    @indirect
+    fn vkGetFramebufferTilePropertiesQCOM(fp: u64, device: u64, framebuffer: u64, pPropertiesCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDynamicRenderingTilePropertiesQCOM(fp: u64, device: u64, pRenderingInfo: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkReleaseSwapchainImagesKHR(fp: u64, device: u64, pReleaseInfo: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceCooperativeVectorPropertiesNV(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkConvertCooperativeVectorMatrixNV(fp: u64, device: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCmdConvertCooperativeVectorMatrixNV(fp: u64, commandBuffer: u64, infoCount: u32, pInfos: u64)
+    @indirect
+    fn vkSetLatencySleepModeNV(fp: u64, device: u64, swapchain: u64, pSleepModeInfo: u64) -> i32
+    @indirect
+    fn vkLatencySleepNV(fp: u64, device: u64, swapchain: u64, pSleepInfo: u64) -> i32
+    @indirect
+    fn vkSetLatencyMarkerNV(fp: u64, device: u64, swapchain: u64, pLatencyMarkerInfo: u64)
+    @indirect
+    fn vkGetLatencyTimingsNV(fp: u64, device: u64, swapchain: u64, pLatencyMarkerInfo: u64)
+    @indirect
+    fn vkQueueNotifyOutOfBandNV(fp: u64, queue: u64, pQueueTypeInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkCreateDataGraphPipelinesARM(fp: u64, device: u64, deferredOperation: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkCreateDataGraphPipelineSessionARM(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSession: u64) -> i32
+    @indirect
+    fn vkGetDataGraphPipelineSessionBindPointRequirementsARM(fp: u64, device: u64, pInfo: u64, pBindPointRequirementCount: u64, pBindPointRequirements: u64) -> i32
+    @indirect
+    fn vkGetDataGraphPipelineSessionMemoryRequirementsARM(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkBindDataGraphPipelineSessionMemoryARM(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkDestroyDataGraphPipelineSessionARM(fp: u64, device: u64, session: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdDispatchDataGraphARM(fp: u64, commandBuffer: u64, session: u64, pInfo: u64)
+    @indirect
+    fn vkGetDataGraphPipelineAvailablePropertiesARM(fp: u64, device: u64, pPipelineInfo: u64, pPropertiesCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDataGraphPipelinePropertiesARM(fp: u64, device: u64, pPipelineInfo: u64, propertiesCount: u32, pProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, pQueueFamilyDataGraphPropertyCount: u64, pQueueFamilyDataGraphProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM(fp: u64, physicalDevice: u64, pQueueFamilyDataGraphProcessingEngineInfo: u64, pQueueFamilyDataGraphProcessingEngineProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, pQueueFamilyDataGraphProperties: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkCmdSetAttachmentFeedbackLoopEnableEXT(fp: u64, commandBuffer: u64, aspectMask: u32)
+    @indirect
+    fn vkGetPhysicalDeviceCalibrateableTimeDomainsKHR(fp: u64, physicalDevice: u64, pTimeDomainCount: u64, pTimeDomains: u64) -> i32
+    @indirect
+    fn vkGetCalibratedTimestampsKHR(fp: u64, device: u64, timestampCount: u32, pTimestampInfos: u64, pTimestamps: u64, pMaxDeviation: u64) -> i32
+    @indirect
+    fn vkCmdSetDescriptorBufferOffsets2EXT(fp: u64, commandBuffer: u64, pSetDescriptorBufferOffsetsInfo: u64)
+    @indirect
+    fn vkCmdBindDescriptorBufferEmbeddedSamplers2EXT(fp: u64, commandBuffer: u64, pBindDescriptorBufferEmbeddedSamplersInfo: u64)
+    @indirect
+    fn vkCmdBindTileMemoryQCOM(fp: u64, commandBuffer: u64, pTileMemoryBindInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryIndirectKHR(fp: u64, commandBuffer: u64, pCopyMemoryIndirectInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryToImageIndirectKHR(fp: u64, commandBuffer: u64, pCopyMemoryToImageIndirectInfo: u64)
+    @indirect
+    fn vkCmdDecompressMemoryEXT(fp: u64, commandBuffer: u64, pDecompressMemoryInfoEXT: u64)
+    @indirect
+    fn vkCmdDecompressMemoryIndirectCountEXT(fp: u64, commandBuffer: u64, decompressionMethod: u64, indirectCommandsAddress: u64, indirectCommandsCountAddress: u64, maxDecompressionCount: u32, stride: u32)
+    @indirect
+    fn vkCreateExternalComputeQueueNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pExternalQueue: u64) -> i32
+    @indirect
+    fn vkDestroyExternalComputeQueueNV(fp: u64, device: u64, externalQueue: u64, pAllocator: u64)
+    @indirect
+    fn vkGetExternalComputeQueueDataNV(fp: u64, externalQueue: u64, params: u64, pData: u64)
+    @indirect
+    fn vkGetClusterAccelerationStructureBuildSizesNV(fp: u64, device: u64, pInfo: u64, pSizeInfo: u64)
+    @indirect
+    fn vkCmdBuildClusterAccelerationStructureIndirectNV(fp: u64, commandBuffer: u64, pCommandInfos: u64)
+    @indirect
+    fn vkGetPartitionedAccelerationStructuresBuildSizesNV(fp: u64, device: u64, pInfo: u64, pSizeInfo: u64)
+    @indirect
+    fn vkCmdBuildPartitionedAccelerationStructuresNV(fp: u64, commandBuffer: u64, pBuildInfo: u64)
+    @indirect
+    fn vkGetGeneratedCommandsMemoryRequirementsEXT(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkCmdPreprocessGeneratedCommandsEXT(fp: u64, commandBuffer: u64, pGeneratedCommandsInfo: u64, stateCommandBuffer: u64)
+    @indirect
+    fn vkCmdExecuteGeneratedCommandsEXT(fp: u64, commandBuffer: u64, isPreprocessed: u32, pGeneratedCommandsInfo: u64)
+    @indirect
+    fn vkCreateIndirectCommandsLayoutEXT(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pIndirectCommandsLayout: u64) -> i32
+    @indirect
+    fn vkDestroyIndirectCommandsLayoutEXT(fp: u64, device: u64, indirectCommandsLayout: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateIndirectExecutionSetEXT(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pIndirectExecutionSet: u64) -> i32
+    @indirect
+    fn vkDestroyIndirectExecutionSetEXT(fp: u64, device: u64, indirectExecutionSet: u64, pAllocator: u64)
+    @indirect
+    fn vkUpdateIndirectExecutionSetPipelineEXT(fp: u64, device: u64, indirectExecutionSet: u64, executionSetWriteCount: u32, pExecutionSetWrites: u64)
+    @indirect
+    fn vkUpdateIndirectExecutionSetShaderEXT(fp: u64, device: u64, indirectExecutionSet: u64, executionSetWriteCount: u32, pExecutionSetWrites: u64)
+    @indirect
+    fn vkGetDeviceFaultReportsKHR(fp: u64, device: u64, timeout: u64, pFaultCounts: u64, pFaultInfo: u64) -> i32
+    @indirect
+    fn vkGetDeviceFaultDebugInfoKHR(fp: u64, device: u64, pDebugInfo: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, pCounterCount: u64, pCounters: u64, pCounterDescriptions: u64) -> i32
+    @indirect
+    fn vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM(fp: u64, physicalDevice: u64, pDescriptionCount: u64, pDescriptions: u64) -> i32
+    @indirect
+    fn vkCreateShaderInstrumentationARM(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pInstrumentation: u64) -> i32
+    @indirect
+    fn vkDestroyShaderInstrumentationARM(fp: u64, device: u64, instrumentation: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdBeginShaderInstrumentationARM(fp: u64, commandBuffer: u64, instrumentation: u64)
+    @indirect
+    fn vkCmdEndShaderInstrumentationARM(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkGetShaderInstrumentationValuesARM(fp: u64, device: u64, instrumentation: u64, pMetricBlockCount: u64, pMetricValues: u64, flags: u32) -> i32
+    @indirect
+    fn vkClearShaderInstrumentationMetricsARM(fp: u64, device: u64, instrumentation: u64)
+    @indirect
+    fn vkCmdBeginCustomResolveEXT(fp: u64, commandBuffer: u64, pBeginCustomResolveInfo: u64)
+    @indirect
+    fn vkCmdEndRendering2KHR(fp: u64, commandBuffer: u64, pRenderingEndInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, pQueueFamilyDataGraphProperties: u64, pOpticalFlowImageFormatInfo: u64, pFormatCount: u64, pImageFormatProperties: u64) -> i32
+    @indirect
+    fn vkCmdSetComputeOccupancyPriorityNV(fp: u64, commandBuffer: u64, pParameters: u64)
+    @indirect
+    fn vkGetPhysicalDeviceCooperativeMatrixProperties2EXT(fp: u64, physicalDevice: u64, pCooperativeMatrixInfo: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkCmdSetPrimitiveRestartIndexEXT(fp: u64, commandBuffer: u64, primitiveRestartIndex: u32)
+}
+
+pub extern service Hooks {
+    @c_symbol("draws_vkDestroyDevice")
+    fn vkDestroyDevice() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateBuffer")
+    fn vkCreateBuffer() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyBuffer")
+    fn vkDestroyBuffer() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkBindBufferMemory")
+    fn vkBindBufferMemory() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkBindBufferMemory2")
+    fn vkBindBufferMemory2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateBufferView")
+    fn vkCreateBufferView() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyBufferView")
+    fn vkDestroyBufferView() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateImage")
+    fn vkCreateImage() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyImage")
+    fn vkDestroyImage() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateImageView")
+    fn vkCreateImageView() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyImageView")
+    fn vkDestroyImageView() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkTransitionImageLayout")
+    fn vkTransitionImageLayout() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateSwapchainKHR")
+    fn vkCreateSwapchainKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroySwapchainKHR")
+    fn vkDestroySwapchainKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkGetSwapchainImagesKHR")
+    fn vkGetSwapchainImagesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateSampler")
+    fn vkCreateSampler() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroySampler")
+    fn vkDestroySampler() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateDescriptorSetLayout")
+    fn vkCreateDescriptorSetLayout() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyDescriptorSetLayout")
+    fn vkDestroyDescriptorSetLayout() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreatePipelineLayout")
+    fn vkCreatePipelineLayout() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyPipelineLayout")
+    fn vkDestroyPipelineLayout() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateDescriptorPool")
+    fn vkCreateDescriptorPool() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyDescriptorPool")
+    fn vkDestroyDescriptorPool() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkResetDescriptorPool")
+    fn vkResetDescriptorPool() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkAllocateDescriptorSets")
+    fn vkAllocateDescriptorSets() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkFreeDescriptorSets")
+    fn vkFreeDescriptorSets() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkUpdateDescriptorSets")
+    fn vkUpdateDescriptorSets() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateDescriptorUpdateTemplate")
+    fn vkCreateDescriptorUpdateTemplate() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyDescriptorUpdateTemplate")
+    fn vkDestroyDescriptorUpdateTemplate() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkUpdateDescriptorSetWithTemplate")
+    fn vkUpdateDescriptorSetWithTemplate() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateShaderModule")
+    fn vkCreateShaderModule() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyShaderModule")
+    fn vkDestroyShaderModule() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateGraphicsPipelines")
+    fn vkCreateGraphicsPipelines() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateComputePipelines")
+    fn vkCreateComputePipelines() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyPipeline")
+    fn vkDestroyPipeline() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateRenderPass")
+    fn vkCreateRenderPass() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateRenderPass2")
+    fn vkCreateRenderPass2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyRenderPass")
+    fn vkDestroyRenderPass() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateFramebuffer")
+    fn vkCreateFramebuffer() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyFramebuffer")
+    fn vkDestroyFramebuffer() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCreateCommandPool")
+    fn vkCreateCommandPool() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkDestroyCommandPool")
+    fn vkDestroyCommandPool() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkResetCommandPool")
+    fn vkResetCommandPool() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkAllocateCommandBuffers")
+    fn vkAllocateCommandBuffers() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkFreeCommandBuffers")
+    fn vkFreeCommandBuffers() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkBeginCommandBuffer")
+    fn vkBeginCommandBuffer() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkEndCommandBuffer")
+    fn vkEndCommandBuffer() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkResetCommandBuffer")
+    fn vkResetCommandBuffer() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdPipelineBarrier")
+    fn vkCmdPipelineBarrier() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdPipelineBarrier2")
+    fn vkCmdPipelineBarrier2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdWaitEvents")
+    fn vkCmdWaitEvents() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdWaitEvents2")
+    fn vkCmdWaitEvents2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBeginRendering")
+    fn vkCmdBeginRendering() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdEndRendering")
+    fn vkCmdEndRendering() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdEndRendering2KHR")
+    fn vkCmdEndRendering2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBeginRenderPass")
+    fn vkCmdBeginRenderPass() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBeginRenderPass2")
+    fn vkCmdBeginRenderPass2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdEndRenderPass")
+    fn vkCmdEndRenderPass() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdEndRenderPass2")
+    fn vkCmdEndRenderPass2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdExecuteCommands")
+    fn vkCmdExecuteCommands() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdSetViewport")
+    fn vkCmdSetViewport() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdSetScissor")
+    fn vkCmdSetScissor() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdSetViewportWithCount")
+    fn vkCmdSetViewportWithCount() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdSetScissorWithCount")
+    fn vkCmdSetScissorWithCount() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBindPipeline")
+    fn vkCmdBindPipeline() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBindShadersEXT")
+    fn vkCmdBindShadersEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBindDescriptorSets")
+    fn vkCmdBindDescriptorSets() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBindDescriptorSets2")
+    fn vkCmdBindDescriptorSets2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdPushDescriptorSet")
+    fn vkCmdPushDescriptorSet() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdPushDescriptorSet2")
+    fn vkCmdPushDescriptorSet2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdPushDescriptorSetWithTemplate")
+    fn vkCmdPushDescriptorSetWithTemplate() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdPushDescriptorSetWithTemplate2")
+    fn vkCmdPushDescriptorSetWithTemplate2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdPushConstants")
+    fn vkCmdPushConstants() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdPushConstants2")
+    fn vkCmdPushConstants2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBindVertexBuffers")
+    fn vkCmdBindVertexBuffers() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBindVertexBuffers2")
+    fn vkCmdBindVertexBuffers2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBindIndexBuffer")
+    fn vkCmdBindIndexBuffer() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdBindIndexBuffer2")
+    fn vkCmdBindIndexBuffer2() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdDraw")
+    fn vkCmdDraw() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdDrawIndexed")
+    fn vkCmdDrawIndexed() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdDrawIndirect")
+    fn vkCmdDrawIndirect() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdDrawIndexedIndirect")
+    fn vkCmdDrawIndexedIndirect() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdDrawIndirectCount")
+    fn vkCmdDrawIndirectCount() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdDrawIndexedIndirectCount")
+    fn vkCmdDrawIndexedIndirectCount() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdDispatch")
+    fn vkCmdDispatch() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdDispatchBase")
+    fn vkCmdDispatchBase() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkCmdDispatchIndirect")
+    fn vkCmdDispatchIndirect() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkQueueSubmit")
+    fn vkQueueSubmit() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_vkQueueSubmit2")
+    fn vkQueueSubmit2() -> std.ffi.Ptr<u8>
+}
+
+pub const N_vkDestroyDevice: u64 = 0u64
+pub const N_vkCreateBuffer: u64 = 1u64
+pub const N_vkDestroyBuffer: u64 = 2u64
+pub const N_vkBindBufferMemory: u64 = 3u64
+pub const N_vkBindBufferMemory2: u64 = 4u64
+pub const N_vkCreateBufferView: u64 = 5u64
+pub const N_vkDestroyBufferView: u64 = 6u64
+pub const N_vkCreateImage: u64 = 7u64
+pub const N_vkDestroyImage: u64 = 8u64
+pub const N_vkCreateImageView: u64 = 9u64
+pub const N_vkDestroyImageView: u64 = 10u64
+pub const N_vkTransitionImageLayout: u64 = 11u64
+pub const N_vkCreateSwapchainKHR: u64 = 12u64
+pub const N_vkDestroySwapchainKHR: u64 = 13u64
+pub const N_vkGetSwapchainImagesKHR: u64 = 14u64
+pub const N_vkCreateSampler: u64 = 15u64
+pub const N_vkDestroySampler: u64 = 16u64
+pub const N_vkCreateDescriptorSetLayout: u64 = 17u64
+pub const N_vkDestroyDescriptorSetLayout: u64 = 18u64
+pub const N_vkCreatePipelineLayout: u64 = 19u64
+pub const N_vkDestroyPipelineLayout: u64 = 20u64
+pub const N_vkCreateDescriptorPool: u64 = 21u64
+pub const N_vkDestroyDescriptorPool: u64 = 22u64
+pub const N_vkResetDescriptorPool: u64 = 23u64
+pub const N_vkAllocateDescriptorSets: u64 = 24u64
+pub const N_vkFreeDescriptorSets: u64 = 25u64
+pub const N_vkUpdateDescriptorSets: u64 = 26u64
+pub const N_vkCreateDescriptorUpdateTemplate: u64 = 27u64
+pub const N_vkDestroyDescriptorUpdateTemplate: u64 = 28u64
+pub const N_vkUpdateDescriptorSetWithTemplate: u64 = 29u64
+pub const N_vkCreateShaderModule: u64 = 30u64
+pub const N_vkDestroyShaderModule: u64 = 31u64
+pub const N_vkCreateGraphicsPipelines: u64 = 32u64
+pub const N_vkCreateComputePipelines: u64 = 33u64
+pub const N_vkDestroyPipeline: u64 = 34u64
+pub const N_vkCreateRenderPass: u64 = 35u64
+pub const N_vkCreateRenderPass2: u64 = 36u64
+pub const N_vkDestroyRenderPass: u64 = 37u64
+pub const N_vkCreateFramebuffer: u64 = 38u64
+pub const N_vkDestroyFramebuffer: u64 = 39u64
+pub const N_vkCreateCommandPool: u64 = 40u64
+pub const N_vkDestroyCommandPool: u64 = 41u64
+pub const N_vkResetCommandPool: u64 = 42u64
+pub const N_vkAllocateCommandBuffers: u64 = 43u64
+pub const N_vkFreeCommandBuffers: u64 = 44u64
+pub const N_vkBeginCommandBuffer: u64 = 45u64
+pub const N_vkEndCommandBuffer: u64 = 46u64
+pub const N_vkResetCommandBuffer: u64 = 47u64
+pub const N_vkCmdPipelineBarrier: u64 = 48u64
+pub const N_vkCmdPipelineBarrier2: u64 = 49u64
+pub const N_vkCmdWaitEvents: u64 = 50u64
+pub const N_vkCmdWaitEvents2: u64 = 51u64
+pub const N_vkCmdBeginRendering: u64 = 52u64
+pub const N_vkCmdEndRendering: u64 = 53u64
+pub const N_vkCmdEndRendering2KHR: u64 = 54u64
+pub const N_vkCmdBeginRenderPass: u64 = 55u64
+pub const N_vkCmdBeginRenderPass2: u64 = 56u64
+pub const N_vkCmdEndRenderPass: u64 = 57u64
+pub const N_vkCmdEndRenderPass2: u64 = 58u64
+pub const N_vkCmdExecuteCommands: u64 = 59u64
+pub const N_vkCmdSetViewport: u64 = 60u64
+pub const N_vkCmdSetScissor: u64 = 61u64
+pub const N_vkCmdSetViewportWithCount: u64 = 62u64
+pub const N_vkCmdSetScissorWithCount: u64 = 63u64
+pub const N_vkCmdBindPipeline: u64 = 64u64
+pub const N_vkCmdBindShadersEXT: u64 = 65u64
+pub const N_vkCmdBindDescriptorSets: u64 = 66u64
+pub const N_vkCmdBindDescriptorSets2: u64 = 67u64
+pub const N_vkCmdPushDescriptorSet: u64 = 68u64
+pub const N_vkCmdPushDescriptorSet2: u64 = 69u64
+pub const N_vkCmdPushDescriptorSetWithTemplate: u64 = 70u64
+pub const N_vkCmdPushDescriptorSetWithTemplate2: u64 = 71u64
+pub const N_vkCmdPushConstants: u64 = 72u64
+pub const N_vkCmdPushConstants2: u64 = 73u64
+pub const N_vkCmdBindVertexBuffers: u64 = 74u64
+pub const N_vkCmdBindVertexBuffers2: u64 = 75u64
+pub const N_vkCmdBindIndexBuffer: u64 = 76u64
+pub const N_vkCmdBindIndexBuffer2: u64 = 77u64
+pub const N_vkCmdDraw: u64 = 78u64
+pub const N_vkCmdDrawIndexed: u64 = 79u64
+pub const N_vkCmdDrawIndirect: u64 = 80u64
+pub const N_vkCmdDrawIndexedIndirect: u64 = 81u64
+pub const N_vkCmdDrawIndirectCount: u64 = 82u64
+pub const N_vkCmdDrawIndexedIndirectCount: u64 = 83u64
+pub const N_vkCmdDispatch: u64 = 84u64
+pub const N_vkCmdDispatchBase: u64 = 85u64
+pub const N_vkCmdDispatchIndirect: u64 = 86u64
+pub const N_vkQueueSubmit: u64 = 87u64
+pub const N_vkQueueSubmit2: u64 = 88u64
+pub const HOOK_COUNT: u64 = 89u64
+
+// The slot of an intercepted command, or HOOK_COUNT.
+pub fn hook_slot(name: u64) -> u64 needs { State } {
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyDevice")) == 0i32 { return 0u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateBuffer")) == 0i32 { return 1u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyBuffer")) == 0i32 { return 2u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkBindBufferMemory")) == 0i32 { return 3u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkBindBufferMemory2")) == 0i32 { return 4u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkBindBufferMemory2KHR")) == 0i32 { return 4u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateBufferView")) == 0i32 { return 5u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyBufferView")) == 0i32 { return 6u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateImage")) == 0i32 { return 7u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyImage")) == 0i32 { return 8u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateImageView")) == 0i32 { return 9u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyImageView")) == 0i32 { return 10u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkTransitionImageLayout")) == 0i32 { return 11u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkTransitionImageLayoutEXT")) == 0i32 { return 11u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateSwapchainKHR")) == 0i32 { return 12u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroySwapchainKHR")) == 0i32 { return 13u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkGetSwapchainImagesKHR")) == 0i32 { return 14u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateSampler")) == 0i32 { return 15u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroySampler")) == 0i32 { return 16u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateDescriptorSetLayout")) == 0i32 { return 17u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyDescriptorSetLayout")) == 0i32 { return 18u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreatePipelineLayout")) == 0i32 { return 19u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyPipelineLayout")) == 0i32 { return 20u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateDescriptorPool")) == 0i32 { return 21u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyDescriptorPool")) == 0i32 { return 22u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkResetDescriptorPool")) == 0i32 { return 23u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkAllocateDescriptorSets")) == 0i32 { return 24u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkFreeDescriptorSets")) == 0i32 { return 25u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkUpdateDescriptorSets")) == 0i32 { return 26u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateDescriptorUpdateTemplate")) == 0i32 { return 27u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateDescriptorUpdateTemplateKHR")) == 0i32 { return 27u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyDescriptorUpdateTemplate")) == 0i32 { return 28u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyDescriptorUpdateTemplateKHR")) == 0i32 { return 28u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkUpdateDescriptorSetWithTemplate")) == 0i32 { return 29u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkUpdateDescriptorSetWithTemplateKHR")) == 0i32 { return 29u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateShaderModule")) == 0i32 { return 30u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyShaderModule")) == 0i32 { return 31u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateGraphicsPipelines")) == 0i32 { return 32u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateComputePipelines")) == 0i32 { return 33u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyPipeline")) == 0i32 { return 34u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateRenderPass")) == 0i32 { return 35u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateRenderPass2")) == 0i32 { return 36u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateRenderPass2KHR")) == 0i32 { return 36u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyRenderPass")) == 0i32 { return 37u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateFramebuffer")) == 0i32 { return 38u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyFramebuffer")) == 0i32 { return 39u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateCommandPool")) == 0i32 { return 40u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyCommandPool")) == 0i32 { return 41u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkResetCommandPool")) == 0i32 { return 42u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkAllocateCommandBuffers")) == 0i32 { return 43u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkFreeCommandBuffers")) == 0i32 { return 44u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkBeginCommandBuffer")) == 0i32 { return 45u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkEndCommandBuffer")) == 0i32 { return 46u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkResetCommandBuffer")) == 0i32 { return 47u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPipelineBarrier")) == 0i32 { return 48u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPipelineBarrier2")) == 0i32 { return 49u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPipelineBarrier2KHR")) == 0i32 { return 49u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdWaitEvents")) == 0i32 { return 50u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdWaitEvents2")) == 0i32 { return 51u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdWaitEvents2KHR")) == 0i32 { return 51u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBeginRendering")) == 0i32 { return 52u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBeginRenderingKHR")) == 0i32 { return 52u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdEndRendering")) == 0i32 { return 53u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdEndRenderingKHR")) == 0i32 { return 53u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdEndRendering2KHR")) == 0i32 { return 54u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdEndRendering2EXT")) == 0i32 { return 54u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBeginRenderPass")) == 0i32 { return 55u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBeginRenderPass2")) == 0i32 { return 56u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBeginRenderPass2KHR")) == 0i32 { return 56u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdEndRenderPass")) == 0i32 { return 57u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdEndRenderPass2")) == 0i32 { return 58u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdEndRenderPass2KHR")) == 0i32 { return 58u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdExecuteCommands")) == 0i32 { return 59u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdSetViewport")) == 0i32 { return 60u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdSetScissor")) == 0i32 { return 61u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdSetViewportWithCount")) == 0i32 { return 62u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdSetViewportWithCountEXT")) == 0i32 { return 62u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdSetScissorWithCount")) == 0i32 { return 63u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdSetScissorWithCountEXT")) == 0i32 { return 63u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindPipeline")) == 0i32 { return 64u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindShadersEXT")) == 0i32 { return 65u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindDescriptorSets")) == 0i32 { return 66u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindDescriptorSets2")) == 0i32 { return 67u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindDescriptorSets2KHR")) == 0i32 { return 67u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushDescriptorSet")) == 0i32 { return 68u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushDescriptorSetKHR")) == 0i32 { return 68u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushDescriptorSet2")) == 0i32 { return 69u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushDescriptorSet2KHR")) == 0i32 { return 69u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushDescriptorSetWithTemplate")) == 0i32 { return 70u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushDescriptorSetWithTemplateKHR")) == 0i32 { return 70u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushDescriptorSetWithTemplate2")) == 0i32 { return 71u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushDescriptorSetWithTemplate2KHR")) == 0i32 { return 71u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushConstants")) == 0i32 { return 72u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushConstants2")) == 0i32 { return 73u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdPushConstants2KHR")) == 0i32 { return 73u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindVertexBuffers")) == 0i32 { return 74u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindVertexBuffers2")) == 0i32 { return 75u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindVertexBuffers2EXT")) == 0i32 { return 75u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindIndexBuffer")) == 0i32 { return 76u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindIndexBuffer2")) == 0i32 { return 77u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdBindIndexBuffer2KHR")) == 0i32 { return 77u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDraw")) == 0i32 { return 78u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDrawIndexed")) == 0i32 { return 79u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDrawIndirect")) == 0i32 { return 80u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDrawIndexedIndirect")) == 0i32 { return 81u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDrawIndirectCount")) == 0i32 { return 82u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDrawIndirectCountKHR")) == 0i32 { return 82u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDrawIndirectCountAMD")) == 0i32 { return 82u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDrawIndexedIndirectCount")) == 0i32 { return 83u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDrawIndexedIndirectCountKHR")) == 0i32 { return 83u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDrawIndexedIndirectCountAMD")) == 0i32 { return 83u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDispatch")) == 0i32 { return 84u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDispatchBase")) == 0i32 { return 85u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDispatchBaseKHR")) == 0i32 { return 85u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkCmdDispatchIndirect")) == 0i32 { return 86u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkQueueSubmit")) == 0i32 { return 87u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkQueueSubmit2")) == 0i32 { return 88u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkQueueSubmit2KHR")) == 0i32 { return 88u64 }
+    HOOK_COUNT
+}
+
+pub fn hook_address(slot: u64) -> u64 needs { Hooks } {
+    match slot {
+        0u64 => Hooks.vkDestroyDevice().raw(),
+        1u64 => Hooks.vkCreateBuffer().raw(),
+        2u64 => Hooks.vkDestroyBuffer().raw(),
+        3u64 => Hooks.vkBindBufferMemory().raw(),
+        4u64 => Hooks.vkBindBufferMemory2().raw(),
+        5u64 => Hooks.vkCreateBufferView().raw(),
+        6u64 => Hooks.vkDestroyBufferView().raw(),
+        7u64 => Hooks.vkCreateImage().raw(),
+        8u64 => Hooks.vkDestroyImage().raw(),
+        9u64 => Hooks.vkCreateImageView().raw(),
+        10u64 => Hooks.vkDestroyImageView().raw(),
+        11u64 => Hooks.vkTransitionImageLayout().raw(),
+        12u64 => Hooks.vkCreateSwapchainKHR().raw(),
+        13u64 => Hooks.vkDestroySwapchainKHR().raw(),
+        14u64 => Hooks.vkGetSwapchainImagesKHR().raw(),
+        15u64 => Hooks.vkCreateSampler().raw(),
+        16u64 => Hooks.vkDestroySampler().raw(),
+        17u64 => Hooks.vkCreateDescriptorSetLayout().raw(),
+        18u64 => Hooks.vkDestroyDescriptorSetLayout().raw(),
+        19u64 => Hooks.vkCreatePipelineLayout().raw(),
+        20u64 => Hooks.vkDestroyPipelineLayout().raw(),
+        21u64 => Hooks.vkCreateDescriptorPool().raw(),
+        22u64 => Hooks.vkDestroyDescriptorPool().raw(),
+        23u64 => Hooks.vkResetDescriptorPool().raw(),
+        24u64 => Hooks.vkAllocateDescriptorSets().raw(),
+        25u64 => Hooks.vkFreeDescriptorSets().raw(),
+        26u64 => Hooks.vkUpdateDescriptorSets().raw(),
+        27u64 => Hooks.vkCreateDescriptorUpdateTemplate().raw(),
+        28u64 => Hooks.vkDestroyDescriptorUpdateTemplate().raw(),
+        29u64 => Hooks.vkUpdateDescriptorSetWithTemplate().raw(),
+        30u64 => Hooks.vkCreateShaderModule().raw(),
+        31u64 => Hooks.vkDestroyShaderModule().raw(),
+        32u64 => Hooks.vkCreateGraphicsPipelines().raw(),
+        33u64 => Hooks.vkCreateComputePipelines().raw(),
+        34u64 => Hooks.vkDestroyPipeline().raw(),
+        35u64 => Hooks.vkCreateRenderPass().raw(),
+        36u64 => Hooks.vkCreateRenderPass2().raw(),
+        37u64 => Hooks.vkDestroyRenderPass().raw(),
+        38u64 => Hooks.vkCreateFramebuffer().raw(),
+        39u64 => Hooks.vkDestroyFramebuffer().raw(),
+        40u64 => Hooks.vkCreateCommandPool().raw(),
+        41u64 => Hooks.vkDestroyCommandPool().raw(),
+        42u64 => Hooks.vkResetCommandPool().raw(),
+        43u64 => Hooks.vkAllocateCommandBuffers().raw(),
+        44u64 => Hooks.vkFreeCommandBuffers().raw(),
+        45u64 => Hooks.vkBeginCommandBuffer().raw(),
+        46u64 => Hooks.vkEndCommandBuffer().raw(),
+        47u64 => Hooks.vkResetCommandBuffer().raw(),
+        48u64 => Hooks.vkCmdPipelineBarrier().raw(),
+        49u64 => Hooks.vkCmdPipelineBarrier2().raw(),
+        50u64 => Hooks.vkCmdWaitEvents().raw(),
+        51u64 => Hooks.vkCmdWaitEvents2().raw(),
+        52u64 => Hooks.vkCmdBeginRendering().raw(),
+        53u64 => Hooks.vkCmdEndRendering().raw(),
+        54u64 => Hooks.vkCmdEndRendering2KHR().raw(),
+        55u64 => Hooks.vkCmdBeginRenderPass().raw(),
+        56u64 => Hooks.vkCmdBeginRenderPass2().raw(),
+        57u64 => Hooks.vkCmdEndRenderPass().raw(),
+        58u64 => Hooks.vkCmdEndRenderPass2().raw(),
+        59u64 => Hooks.vkCmdExecuteCommands().raw(),
+        60u64 => Hooks.vkCmdSetViewport().raw(),
+        61u64 => Hooks.vkCmdSetScissor().raw(),
+        62u64 => Hooks.vkCmdSetViewportWithCount().raw(),
+        63u64 => Hooks.vkCmdSetScissorWithCount().raw(),
+        64u64 => Hooks.vkCmdBindPipeline().raw(),
+        65u64 => Hooks.vkCmdBindShadersEXT().raw(),
+        66u64 => Hooks.vkCmdBindDescriptorSets().raw(),
+        67u64 => Hooks.vkCmdBindDescriptorSets2().raw(),
+        68u64 => Hooks.vkCmdPushDescriptorSet().raw(),
+        69u64 => Hooks.vkCmdPushDescriptorSet2().raw(),
+        70u64 => Hooks.vkCmdPushDescriptorSetWithTemplate().raw(),
+        71u64 => Hooks.vkCmdPushDescriptorSetWithTemplate2().raw(),
+        72u64 => Hooks.vkCmdPushConstants().raw(),
+        73u64 => Hooks.vkCmdPushConstants2().raw(),
+        74u64 => Hooks.vkCmdBindVertexBuffers().raw(),
+        75u64 => Hooks.vkCmdBindVertexBuffers2().raw(),
+        76u64 => Hooks.vkCmdBindIndexBuffer().raw(),
+        77u64 => Hooks.vkCmdBindIndexBuffer2().raw(),
+        78u64 => Hooks.vkCmdDraw().raw(),
+        79u64 => Hooks.vkCmdDrawIndexed().raw(),
+        80u64 => Hooks.vkCmdDrawIndirect().raw(),
+        81u64 => Hooks.vkCmdDrawIndexedIndirect().raw(),
+        82u64 => Hooks.vkCmdDrawIndirectCount().raw(),
+        83u64 => Hooks.vkCmdDrawIndexedIndirectCount().raw(),
+        84u64 => Hooks.vkCmdDispatch().raw(),
+        85u64 => Hooks.vkCmdDispatchBase().raw(),
+        86u64 => Hooks.vkCmdDispatchIndirect().raw(),
+        87u64 => Hooks.vkQueueSubmit().raw(),
+        88u64 => Hooks.vkQueueSubmit2().raw(),
+        _ => 0u64,
+    }
+}
+
+pub fn load_next(table: u64, gdpa: u64, device: u64) needs { Vk, std.Unsafe } {
+    set(table, 0u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyDevice")))
+    set(table, 1u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateBuffer")))
+    set(table, 2u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyBuffer")))
+    set(table, 3u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkBindBufferMemory")))
+    set(table, 4u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkBindBufferMemory2")))
+    if get(table, 4u64) == 0u64 { set(table, 4u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkBindBufferMemory2KHR"))) }
+    set(table, 5u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateBufferView")))
+    set(table, 6u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyBufferView")))
+    set(table, 7u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateImage")))
+    set(table, 8u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyImage")))
+    set(table, 9u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateImageView")))
+    set(table, 10u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyImageView")))
+    set(table, 11u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkTransitionImageLayout")))
+    if get(table, 11u64) == 0u64 { set(table, 11u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkTransitionImageLayoutEXT"))) }
+    set(table, 12u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateSwapchainKHR")))
+    set(table, 13u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroySwapchainKHR")))
+    set(table, 14u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkGetSwapchainImagesKHR")))
+    set(table, 15u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateSampler")))
+    set(table, 16u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroySampler")))
+    set(table, 17u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateDescriptorSetLayout")))
+    set(table, 18u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyDescriptorSetLayout")))
+    set(table, 19u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreatePipelineLayout")))
+    set(table, 20u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyPipelineLayout")))
+    set(table, 21u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateDescriptorPool")))
+    set(table, 22u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyDescriptorPool")))
+    set(table, 23u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkResetDescriptorPool")))
+    set(table, 24u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkAllocateDescriptorSets")))
+    set(table, 25u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkFreeDescriptorSets")))
+    set(table, 26u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkUpdateDescriptorSets")))
+    set(table, 27u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateDescriptorUpdateTemplate")))
+    if get(table, 27u64) == 0u64 { set(table, 27u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateDescriptorUpdateTemplateKHR"))) }
+    set(table, 28u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyDescriptorUpdateTemplate")))
+    if get(table, 28u64) == 0u64 { set(table, 28u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyDescriptorUpdateTemplateKHR"))) }
+    set(table, 29u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkUpdateDescriptorSetWithTemplate")))
+    if get(table, 29u64) == 0u64 { set(table, 29u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkUpdateDescriptorSetWithTemplateKHR"))) }
+    set(table, 30u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateShaderModule")))
+    set(table, 31u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyShaderModule")))
+    set(table, 32u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateGraphicsPipelines")))
+    set(table, 33u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateComputePipelines")))
+    set(table, 34u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyPipeline")))
+    set(table, 35u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateRenderPass")))
+    set(table, 36u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateRenderPass2")))
+    if get(table, 36u64) == 0u64 { set(table, 36u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateRenderPass2KHR"))) }
+    set(table, 37u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyRenderPass")))
+    set(table, 38u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateFramebuffer")))
+    set(table, 39u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyFramebuffer")))
+    set(table, 40u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCreateCommandPool")))
+    set(table, 41u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkDestroyCommandPool")))
+    set(table, 42u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkResetCommandPool")))
+    set(table, 43u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkAllocateCommandBuffers")))
+    set(table, 44u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkFreeCommandBuffers")))
+    set(table, 45u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkBeginCommandBuffer")))
+    set(table, 46u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkEndCommandBuffer")))
+    set(table, 47u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkResetCommandBuffer")))
+    set(table, 48u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPipelineBarrier")))
+    set(table, 49u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPipelineBarrier2")))
+    if get(table, 49u64) == 0u64 { set(table, 49u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPipelineBarrier2KHR"))) }
+    set(table, 50u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdWaitEvents")))
+    set(table, 51u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdWaitEvents2")))
+    if get(table, 51u64) == 0u64 { set(table, 51u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdWaitEvents2KHR"))) }
+    set(table, 52u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBeginRendering")))
+    if get(table, 52u64) == 0u64 { set(table, 52u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBeginRenderingKHR"))) }
+    set(table, 53u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdEndRendering")))
+    if get(table, 53u64) == 0u64 { set(table, 53u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdEndRenderingKHR"))) }
+    set(table, 54u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdEndRendering2KHR")))
+    if get(table, 54u64) == 0u64 { set(table, 54u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdEndRendering2EXT"))) }
+    set(table, 55u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBeginRenderPass")))
+    set(table, 56u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBeginRenderPass2")))
+    if get(table, 56u64) == 0u64 { set(table, 56u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBeginRenderPass2KHR"))) }
+    set(table, 57u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdEndRenderPass")))
+    set(table, 58u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdEndRenderPass2")))
+    if get(table, 58u64) == 0u64 { set(table, 58u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdEndRenderPass2KHR"))) }
+    set(table, 59u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdExecuteCommands")))
+    set(table, 60u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdSetViewport")))
+    set(table, 61u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdSetScissor")))
+    set(table, 62u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdSetViewportWithCount")))
+    if get(table, 62u64) == 0u64 { set(table, 62u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdSetViewportWithCountEXT"))) }
+    set(table, 63u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdSetScissorWithCount")))
+    if get(table, 63u64) == 0u64 { set(table, 63u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdSetScissorWithCountEXT"))) }
+    set(table, 64u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindPipeline")))
+    set(table, 65u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindShadersEXT")))
+    set(table, 66u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindDescriptorSets")))
+    set(table, 67u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindDescriptorSets2")))
+    if get(table, 67u64) == 0u64 { set(table, 67u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindDescriptorSets2KHR"))) }
+    set(table, 68u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSet")))
+    if get(table, 68u64) == 0u64 { set(table, 68u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSetKHR"))) }
+    set(table, 69u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSet2")))
+    if get(table, 69u64) == 0u64 { set(table, 69u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSet2KHR"))) }
+    set(table, 70u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSetWithTemplate")))
+    if get(table, 70u64) == 0u64 { set(table, 70u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSetWithTemplateKHR"))) }
+    set(table, 71u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSetWithTemplate2")))
+    if get(table, 71u64) == 0u64 { set(table, 71u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSetWithTemplate2KHR"))) }
+    set(table, 72u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushConstants")))
+    set(table, 73u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushConstants2")))
+    if get(table, 73u64) == 0u64 { set(table, 73u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdPushConstants2KHR"))) }
+    set(table, 74u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindVertexBuffers")))
+    set(table, 75u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindVertexBuffers2")))
+    if get(table, 75u64) == 0u64 { set(table, 75u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindVertexBuffers2EXT"))) }
+    set(table, 76u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindIndexBuffer")))
+    set(table, 77u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindIndexBuffer2")))
+    if get(table, 77u64) == 0u64 { set(table, 77u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdBindIndexBuffer2KHR"))) }
+    set(table, 78u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDraw")))
+    set(table, 79u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndexed")))
+    set(table, 80u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndirect")))
+    set(table, 81u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndexedIndirect")))
+    set(table, 82u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndirectCount")))
+    if get(table, 82u64) == 0u64 { set(table, 82u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndirectCountKHR"))) }
+    if get(table, 82u64) == 0u64 { set(table, 82u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndirectCountAMD"))) }
+    set(table, 83u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndexedIndirectCount")))
+    if get(table, 83u64) == 0u64 { set(table, 83u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndexedIndirectCountKHR"))) }
+    if get(table, 83u64) == 0u64 { set(table, 83u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndexedIndirectCountAMD"))) }
+    set(table, 84u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDispatch")))
+    set(table, 85u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDispatchBase")))
+    if get(table, 85u64) == 0u64 { set(table, 85u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDispatchBaseKHR"))) }
+    set(table, 86u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkCmdDispatchIndirect")))
+    set(table, 87u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkQueueSubmit")))
+    set(table, 88u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkQueueSubmit2")))
+    if get(table, 88u64) == 0u64 { set(table, 88u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static("vkQueueSubmit2KHR"))) }
+}

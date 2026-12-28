@@ -304,6 +304,62 @@ priv fn task_build(root: str, blood_bin: str) needs { std.sys.Fs, std.sys.Proces
     ver.push_str("set(PACKAGE_VERSION_COMPATIBLE TRUE)\n")
     ver.push_str("set(PACKAGE_VERSION_EXACT TRUE)\n")
     fs_write_text(std.path.join(root, "dist/share/cmake/VulkanHeaders/VulkanHeadersConfigVersion.cmake"), ver.finish())?
+    build_draw_layer(root, blood_bin, vk_version)?
+}
+
+priv fn build_draw_layer(root: str, blood_bin: str, vk_version: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { XFail } {
+    let dir = std.path.join(root, "pkg/draws")
+    let b_args: [str] = ["build", "vkblood.draws", "--emit", "staticlib", "--release", "--opt", "3", "--lto", "full", "-o", "$root/libblood_draws_core.a"]
+    run_inherit(blood_bin, b_args, dir, .None)?
+    let manifests = std.path.join(root, "dist/share/vulkan/explicit_layer.d")
+    fs_mkdir_all(manifests)?
+    let gcc_args: [str] = [
+        "-shared", "-fPIC", "-O3",
+        "-o", "$root/dist/lib/libVkLayer_blood_draws.so",
+        "state.S",
+        "-Wl,--whole-archive", "$root/libblood_draws_core.a", "-Wl,--no-whole-archive",
+        "-Wl,--version-script=exports.map",
+        "-Wl,-Bsymbolic", "-Wl,-z,defs", "-lpthread", "-lm",
+    ]
+    run_inherit("gcc", gcc_args, dir, .None)?
+    let manifest = std.text.Builder.with_capacity(320u64)
+    manifest.push_str(r#"{"file_format_version": "1.2.0", "layer": {"name": "VK_LAYER_BLOOD_draws", "type": "GLOBAL", "#)
+    manifest.push_str(r#""library_path": "../../../lib/libVkLayer_blood_draws.so", "api_version": ""#)
+    manifest.push_str(vk_version)
+    manifest.push_str(r#"", "implementation_version": "1", "description": "Checks draws and dispatches"}}"#)
+    manifest.push_str("\n")
+    fs_write_text(std.path.join(manifests, "VkLayer_blood_draws.json"), manifest.finish())?
+}
+
+// Runs the fault proof on llvmpipe under dist/'s loader and layer. Each case must report its own rule and nothing else.
+priv fn prove_draw_layer(root: str, blood_bin: str, move lvp_icd: str, tmp_work: str) needs { std.sys.Env, std.sys.Process, std.sys.Stdio } fails { XFail } {
+    let bin = std.path.join(tmp_work, "draws_proof")
+    let b_args: [str] = ["build", "-o", bin.clone()]
+    run_inherit(blood_bin, b_args, std.path.join(root, "pkg/draws_proof"), .None)?
+    let ov: [(str, str)] = [
+        ("LD_LIBRARY_PATH", "$root/dist/lib"),
+        ("VK_DRIVER_FILES", lvp_icd),
+        ("VK_LAYER_PATH", "$root/dist/share/vulkan/explicit_layer.d"),
+        ("VK_LOADER_LAYERS_DISABLE", "~implicit~"),
+        ("VK_INSTANCE_LAYERS", "VK_LAYER_BLOOD_draws"),
+    ]
+    let env = build_env(ov)
+    let none: [str] = []
+    let out = run_capture_merged(bin, none, root, .Some(move env), 60_000_000_000u64)?
+    let cases = 0u64
+    let (want, got) = ("", "")
+    for line in std.text.split("${out.stdout}\ncase: end", "\n") {
+        if std.text.starts_with(line, "case: ") {
+            if want != got { fail XFail { msg: "draw layer reported '$got' where '$want' was expected:\n${out.stdout}" } }
+            want = std.text.replace(line, "case: ", "")
+            got = ""
+            cases += 1u64
+        } else if std.text.starts_with(line, "VUID-") || std.text.starts_with(line, "VK_LAYER_BLOOD_draws") {
+            got = "$got${std.text.split(line, ": ")[0]}"
+        }
+    }
+    if out.timed_out || !exit_is_zero(out.status) || cases < 3u64 { fail XFail { msg: "draw layer proof failed (${exit_label(out.status)}):\n${out.stdout}" } }
+    println("PASS: draw layer reported the expected rule in ${cases - 1u64} of ${cases - 1u64} cases")
 }
 
 priv fn task_test(root: str, blood_bin: str, extra: [str]) needs { std.sys.Process } fails { XFail } {
@@ -334,6 +390,7 @@ priv fn task_clean(root: str) needs { std.sys.Fs } fails { XFail } {
         "tools/gen_vk_bin",
         "libblood_vulkan_core.a",
         "libblood_vulkan.so",
+        "libblood_draws_core.a",
         "vk_bench_blood",
         "vk_bench_blood_pgo_gen",
         "vk_bench.profdata",
@@ -561,6 +618,9 @@ priv fn task_check(root: str, blood_bin: str) needs { std.sys.Env, std.sys.Fs, s
     let abi_test_args: [str] = ["test"]
     run_inherit(blood_bin, abi_check_args, abi_pkg_dir, .None)?
     run_inherit(blood_bin, abi_test_args, abi_pkg_dir, .None)?
+    let draws_pkg_dir = std.path.join(root, "pkg/draws")
+    run_inherit(blood_bin, abi_check_args, draws_pkg_dir, .None)?
+    run_inherit(blood_bin, abi_test_args, draws_pkg_dir, .None)?
 
     let tmp_work = "${std.sys.temp_dir()}/blood_vulkan_xtask_${std.sys.Process.pid()}"
     fs_remove_tree(tmp_work)?
@@ -628,7 +688,13 @@ priv fn task_check(root: str, blood_bin: str) needs { std.sys.Env, std.sys.Fs, s
         }
     }
 
-    println("=== Gate 7: Optional mount-isolated clean-room check ===")
+    println("=== Gate 7: Draw layer fault proof ===")
+    match find_lvp_icd() {
+        .Some(lvp_icd) => prove_draw_layer(root, blood_bin, move lvp_icd, tmp_work)?,
+        .None => println("SKIP: llvmpipe ICD not found"),
+    }
+
+    println("=== Gate 8: Optional mount-isolated clean-room check ===")
     let can_unshare = if find_in_path("unshare") is .Some(unsh) && path_exists("/usr/include/vulkan") {
         let probe: [str] = ["-rm", "true"]
         match (try { run_capture_merged(unsh, probe, root, .None, 0u64)? }) {
@@ -668,7 +734,7 @@ priv fn print_usage() needs { std.sys.Stdio } {
     println("usage: blood run tools/xtask.blood -- <command> [args...]")
     println("commands:")
     println("  gen [args...]   rebuild generator and regenerate Blood/asm/header outputs")
-    println("  build           build libvulkan.so.1 and stage dist/")
+    println("  build           build libvulkan.so.1 and the draw layer, and stage dist/")
     println("  test [args...]  run Blood unit and live ICD tests")
     println("  bench           build and run GPU benchmark and 24-case fault proof")
     println("  check           run all verification gates locally and in CI")

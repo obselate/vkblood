@@ -1,0 +1,245 @@
+namespace vkblood.draws
+
+// The checks a draw or dispatch needs. Each group runs again only after something it depends on changed.
+
+fn check_attachments(c: u64, p: u64, command: str) -> bool needs { State, Vk, std.Unsafe } {
+    let (a, b) = (p + G_ATTACHMENTS * 8u64, c + C_ATTACHMENTS * 8u64)
+    if get(a, A_COUNT) == A_UNKNOWN || get(b, A_COUNT) == A_UNKNOWN { return true }
+    let ok = true
+    if get(device_of(c), X_UNUSED_ATTACHMENTS) == 0u64 {
+        if get(a, A_COUNT) != get(b, A_COUNT) {
+            bad(p, command, "colorAttachmentCount-06179", "the pipeline was made for another number of color attachments.")
+            return false
+        }
+        for i in 0u64..std.num.min(get(a, A_COUNT), 8u64) {
+            let (want, have) = (get(a, A_FORMAT + i), get(b, A_FORMAT + i))
+            if want == have { continue }
+            bad(p, command, if have == 0u64 { "dynamicRenderingUnusedAttachments-08912" } else { "dynamicRenderingUnusedAttachments-08910" }, "the pipeline was made for another color attachment format.")
+            ok = false
+        }
+        if get(a, A_DEPTH) != get(b, A_DEPTH) {
+            bad(p, command, if get(b, A_DEPTH) == 0u64 { "dynamicRenderingUnusedAttachments-08913" } else { "dynamicRenderingUnusedAttachments-08914" }, "the pipeline was made for another depth attachment format.")
+            ok = false
+        }
+        if get(a, A_STENCIL) != get(b, A_STENCIL) {
+            bad(p, command, if get(b, A_STENCIL) == 0u64 { "dynamicRenderingUnusedAttachments-08916" } else { "dynamicRenderingUnusedAttachments-08917" }, "the pipeline was made for another stencil attachment format.")
+            ok = false
+        }
+    }
+    if get(a, A_VIEWS) != get(b, A_VIEWS) {
+        bad(p, command, "viewMask-06178", "the pipeline was made for another view mask.")
+        ok = false
+    }
+    if get(a, A_SAMPLES) != get(b, A_SAMPLES) && get(a, A_SAMPLES) != 0u64 && get(b, A_SAMPLES) != 0u64 && get(device_of(c), X_MIXED_SAMPLES) == 0u64 {
+        bad(p, command, "multisampledRenderToSingleSampled-07285", "the pipeline was made for another sample count than the attachments have.")
+        ok = false
+    }
+    ok
+}
+
+// A descriptor the shaders read must be written, and what it points at must still exist and be in the layout it names.
+fn check_descriptor(c: u64, s: u64, slot: u64, kind: u64, command: str) -> bool needs { State, Vk, std.Unsafe } {
+    let state = get(slot, D_STATE)
+    if state & WRITTEN == 0u64 {
+        bad(s, command, "None-08114", "a descriptor the shaders use was never written.")
+        return false
+    }
+    let (o, sampler) = (get(slot, D_OBJECT), get(slot, D_SAMPLER))
+    if sampler != 0u64 && !alive(sampler, get(slot, D_SAMPLER_GEN)) {
+        bad(s, command, "None-08114", "a descriptor the shaders use has a destroyed sampler.")
+        return false
+    }
+    if sampler != 0u64 { let _ = refer(c, sampler) }
+    if o == 0u64 { return true }
+    if !alive(o, get(slot, D_GEN)) || (kind_of(o) != BUFFER && !alive(get(o, V_OBJECT), get(o, V_GEN))) {
+        bad(s, command, "None-08114", "a descriptor the shaders use points at a destroyed object.")
+        return false
+    }
+    let _ = refer(c, o)
+    if kind_of(o) == BUFFER_VIEW { let _ = refer(c, get(o, V_OBJECT)) }
+    if !is_image_type(kind) { return true }
+    if use_layout(c, get(o, V_OBJECT), view_part(o), state & 0xFFFFFFFFu64) { return true }
+    bad(get(o, V_OBJECT), command, "imageLayout-00344", "the image is not in the layout its descriptor names.")
+    false
+}
+
+fn check_sets(c: u64, p: u64, point: u64, command: str) -> bool needs { State, Vk, std.Unsafe } {
+    let ok = true
+    for i in 0u64..get(p, G_USED) {
+        let u = p + (G_LIST + i * 4u64) * 8u64
+        let (what, slot) = (get(u, 0u64), get(u, 1u64))
+        let place = c + set_place(point, what & 0xFFFFFFFFu64) * 8u64
+        let s = get(place, 0u64)
+        if s == 0u64 || get(place, 2u64) != get(u, 2u64) {
+            bad(p, command, "None-08600", "a set the pipeline uses is not bound, or was bound with an incompatible layout.")
+            return false
+        }
+        if s == PUSHED { continue }
+        if !alive(s, get(place, 1u64)) {
+            bad(c, command, "commandBuffer-recording", "a bound descriptor set was updated or freed, so the command buffer is invalid.")
+            return false
+        }
+        if slot == NO_SLOT { continue }
+        for k in 0u64..get(u, 3u64) { if !check_descriptor(c, s, slot_at(s, slot + k), what >> 32u64, command) { ok = false } }
+    }
+    ok
+}
+
+fn check_push(c: u64, p: u64, command: str) -> bool needs { State, Vk, std.Unsafe } {
+    let used = get(p, G_PUSH)
+    if used == 0u64 || (without(used, get(c, C_PUSH)) == 0u64 && get(c, C_PUSH_ID) == get(p, G_PUSH_ID)) { return true }
+    bad(p, command, "None-08601", "the shaders read push constants that were not pushed with a compatible layout.")
+    false
+}
+
+fn check_dynamic(c: u64, p: u64, command: str) needs { State, Vk, std.Unsafe } {
+    let missing = without(get(p, G_DYNAMIC), get(c, C_DYNAMIC))
+    if missing == 0u64 || missing == DYN_ANY { return }
+    if missing & DYN_VIEWPORT != 0u64 { bad(c, command, "None-07831", "vkCmdSetViewport was not called.") }
+    if missing & DYN_SCISSOR != 0u64 { bad(c, command, "None-07832", "vkCmdSetScissor was not called.") }
+    if missing & DYN_VIEWPORT_COUNT != 0u64 { bad(c, command, "viewportCount-03417", "vkCmdSetViewportWithCount was not called.") }
+    if missing & DYN_SCISSOR_COUNT != 0u64 { bad(c, command, "scissorCount-03418", "vkCmdSetScissorWithCount was not called.") }
+}
+
+fn check_bound(c: u64, point: u64, command: str) needs { State, Vk, std.Unsafe } {
+    let p = get(c, C_PIPE + point)
+    if p == 0u64 {
+        bad(c, command, "None-08606", "no pipeline is bound.")
+        return
+    }
+    if p == SHADERS { return }
+    if !alive(p, get(c, C_PIPE_GEN + point)) {
+        bad(c, command, "commandBuffer-recording", "the bound pipeline was destroyed, so the command buffer is invalid.")
+        return
+    }
+    if point == 0u64 {
+        check_dynamic(c, p, command)
+        if without(get(p, G_VERTEX), get(c, C_VERTEX)) != 0u64 { bad(p, command, "None-04007", "a vertex binding the shader reads has no buffer.") }
+    }
+    let dirty = get(c, C_DIRTY + point)
+    let now = epoch()
+    if dirty == 0u64 && get(c, C_EPOCH + point) == now { return }
+    let left = 0u64
+    if point == 0u64 && dirty & (DIRTY_PIPE | DIRTY_ATTACHMENTS) != 0u64 && get(c, C_INSIDE) != 0u64 && !check_attachments(c, p, command) { left |= DIRTY_ATTACHMENTS }
+    if (dirty & (DIRTY_PIPE | DIRTY_SETS) != 0u64 || get(c, C_EPOCH + point) != now) && !check_sets(c, p, point, command) { left |= DIRTY_SETS }
+    if dirty & (DIRTY_PIPE | DIRTY_PUSH) != 0u64 && !check_push(c, p, command) { left |= DIRTY_PUSH }
+    set(c, C_DIRTY + point, left)
+    set(c, C_EPOCH + point, now)
+}
+
+fn check_draw(c: u64, command: str) needs { State, Vk, std.Unsafe } {
+    check_recording(c, command, QUEUE_GRAPHICS)
+    if get(c, C_INSIDE) == 0u64 { bad(c, command, "renderpass", "the draw is outside a render pass.") }
+    check_bound(c, 0u64, command)
+}
+
+fn check_dispatch(c: u64, command: str) needs { State, Vk, std.Unsafe } {
+    check_recording(c, command, QUEUE_COMPUTE)
+    if get(c, C_INSIDE) != 0u64 { bad(c, command, "None-10672", "the dispatch is inside a render pass.") }
+    check_bound(c, 1u64, command)
+}
+
+fn check_index(c: u64, command: str) needs { State, Vk, std.Unsafe } {
+    if get(c, C_INDEX_SIZE) == 0u64 { bad(c, command, "None-07312", "no index buffer is bound.") }
+}
+
+// The buffer of an indirect draw or dispatch.
+fn check_indirect(c: u64, command: str, buffer: u64, offset: u64) needs { State, Vk, std.Unsafe } {
+    let b = find(buffer, BUFFER, device_of(c))
+    if b == 0u64 {
+        bad(c, command, "buffer-parameter", "the indirect buffer does not exist.")
+        return
+    }
+    let _ = refer(c, b)
+    if get(b, B_USAGE) & 0x100u64 == 0u64 { bad(b, command, "buffer-02709", "the buffer was made without VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT.") }
+    if get(b, B_BOUND) == 0u64 { bad(b, command, "buffer-02708", "the buffer has no memory.") }
+    if offset & 3u64 != 0u64 { bad(b, command, "offset-02710", "the offset is not a multiple of 4.") }
+}
+
+fn check_count(c: u64, command: str, buffer: u64, offset: u64) needs { State, Vk, std.Unsafe } {
+    let b = find(buffer, BUFFER, device_of(c))
+    if b == 0u64 {
+        bad(c, command, "countBuffer-parameter", "the count buffer does not exist.")
+        return
+    }
+    let _ = refer(c, b)
+    if get(b, B_USAGE) & 0x100u64 == 0u64 { bad(b, command, "countBuffer-02715", "the buffer was made without VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT.") }
+    if get(b, B_BOUND) == 0u64 { bad(b, command, "countBuffer-02714", "the buffer has no memory.") }
+    if offset & 3u64 != 0u64 { bad(b, command, "countBufferOffset-02716", "the offset is not a multiple of 4.") }
+}
+
+@c_fn("draws_vkCmdDraw")
+pub fn cmd_draw(cb: u64, vertices: u32, instances: u32, first: u32, first_instance: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_draw(c, "vkCmdDraw")
+    Vk.vkCmdDraw(pass(c, N_vkCmdDraw), cb, vertices, instances, first, first_instance)
+} } } }
+
+@c_fn("draws_vkCmdDrawIndexed")
+pub fn cmd_draw_indexed(cb: u64, count: u32, instances: u32, first: u32, base: i32, first_instance: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_draw(c, "vkCmdDrawIndexed")
+    check_index(c, "vkCmdDrawIndexed")
+    if (first.to_u64() + count.to_u64()) * get(c, C_INDEX_SIZE) > get(c, C_INDEX_BYTES) && get(c, C_INDEX_SIZE) != 0u64 && get(device_of(c), X_ROBUST_BUFFERS) == 0u64 {
+        bad(c, "vkCmdDrawIndexed", "robustBufferAccess2-08798", "the draw reads past the end of the index buffer.")
+    }
+    Vk.vkCmdDrawIndexed(pass(c, N_vkCmdDrawIndexed), cb, count, instances, first, base, first_instance)
+} } } }
+
+@c_fn("draws_vkCmdDrawIndirect")
+pub fn cmd_draw_indirect(cb: u64, buffer: u64, offset: u64, count: u32, stride: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_draw(c, "vkCmdDrawIndirect")
+    check_indirect(c, "vkCmdDrawIndirect", buffer, offset)
+    Vk.vkCmdDrawIndirect(pass(c, N_vkCmdDrawIndirect), cb, buffer, offset, count, stride)
+} } } }
+
+@c_fn("draws_vkCmdDrawIndexedIndirect")
+pub fn cmd_draw_indexed_indirect(cb: u64, buffer: u64, offset: u64, count: u32, stride: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_draw(c, "vkCmdDrawIndexedIndirect")
+    check_index(c, "vkCmdDrawIndexedIndirect")
+    check_indirect(c, "vkCmdDrawIndexedIndirect", buffer, offset)
+    Vk.vkCmdDrawIndexedIndirect(pass(c, N_vkCmdDrawIndexedIndirect), cb, buffer, offset, count, stride)
+} } } }
+
+@c_fn("draws_vkCmdDrawIndirectCount")
+pub fn cmd_draw_indirect_count(cb: u64, buffer: u64, offset: u64, count_buffer: u64, count_offset: u64, most: u32, stride: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_draw(c, "vkCmdDrawIndirectCount")
+    check_indirect(c, "vkCmdDrawIndirectCount", buffer, offset)
+    check_count(c, "vkCmdDrawIndirectCount", count_buffer, count_offset)
+    Vk.vkCmdDrawIndirectCount(pass(c, N_vkCmdDrawIndirectCount), cb, buffer, offset, count_buffer, count_offset, most, stride)
+} } } }
+
+@c_fn("draws_vkCmdDrawIndexedIndirectCount")
+pub fn cmd_draw_indexed_indirect_count(cb: u64, buffer: u64, offset: u64, count_buffer: u64, count_offset: u64, most: u32, stride: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_draw(c, "vkCmdDrawIndexedIndirectCount")
+    check_index(c, "vkCmdDrawIndexedIndirectCount")
+    check_indirect(c, "vkCmdDrawIndexedIndirectCount", buffer, offset)
+    check_count(c, "vkCmdDrawIndexedIndirectCount", count_buffer, count_offset)
+    Vk.vkCmdDrawIndexedIndirectCount(pass(c, N_vkCmdDrawIndexedIndirectCount), cb, buffer, offset, count_buffer, count_offset, most, stride)
+} } } }
+
+@c_fn("draws_vkCmdDispatch")
+pub fn cmd_dispatch(cb: u64, x: u32, y: u32, z: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_dispatch(c, "vkCmdDispatch")
+    Vk.vkCmdDispatch(pass(c, N_vkCmdDispatch), cb, x, y, z)
+} } } }
+
+@c_fn("draws_vkCmdDispatchBase")
+pub fn cmd_dispatch_base(cb: u64, bx: u32, by: u32, bz: u32, x: u32, y: u32, z: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_dispatch(c, "vkCmdDispatchBase")
+    Vk.vkCmdDispatchBase(pass(c, N_vkCmdDispatchBase), cb, bx, by, bz, x, y, z)
+} } } }
+
+@c_fn("draws_vkCmdDispatchIndirect")
+pub fn cmd_dispatch_indirect(cb: u64, buffer: u64, offset: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_dispatch(c, "vkCmdDispatchIndirect")
+    check_indirect(c, "vkCmdDispatchIndirect", buffer, offset)
+    Vk.vkCmdDispatchIndirect(pass(c, N_vkCmdDispatchIndirect), cb, buffer, offset)
+} } } }

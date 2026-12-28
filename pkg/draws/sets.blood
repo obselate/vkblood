@@ -1,0 +1,338 @@
+namespace vkblood.draws
+
+pub const MAX_SETS: u64 = 32u64
+
+// Set shape: dynamic buffers, descriptor slots, bindings, then for each binding in order:
+// number | type << 32, count, first slot, flags
+pub const L_DYNAMIC: u64 = 6u64
+const L_SLOTS: u64 = 7u64
+const L_COUNT: u64 = 8u64
+const L_LIST: u64 = 9u64
+// Set layout: shape
+const Y_SHAPE: u64 = 6u64
+// Pipeline layout: sets, push ranges, push range id, shapes, compatibility ids, then stages, from, to for each range
+pub const P_SETS: u64 = 6u64
+pub const P_RANGES: u64 = 7u64
+pub const P_PUSH: u64 = 8u64
+pub const P_SHAPES: u64 = 9u64
+pub const P_COMPAT: u64 = 41u64
+pub const P_RANGE: u64 = 73u64
+// Pool: first set. Set: shape, neighbours in its pool, then its slots
+const O_FIRST: u64 = 6u64
+pub const S_SHAPE: u64 = 6u64
+const S_POOL: u64 = 7u64
+const S_BEFORE: u64 = 8u64
+const S_AFTER: u64 = 9u64
+const S_SLOTS: u64 = 10u64
+// Slot: object and generation, sampler and generation, image layout | WRITTEN
+pub const D_OBJECT: u64 = 0u64
+pub const D_GEN: u64 = 1u64
+pub const D_SAMPLER: u64 = 2u64
+pub const D_SAMPLER_GEN: u64 = 3u64
+pub const D_STATE: u64 = 4u64
+const D_WORDS: u64 = 5u64
+pub const WRITTEN: u64 = 1u64 << 32u64
+// Update template: entries, then binding | element << 32, count | type << 32, offset, stride for each
+const T_COUNT: u64 = 6u64
+const T_LIST: u64 = 7u64
+
+// A binding whose descriptors are not followed: one that may be left unwritten or changed after it is bound, or a huge array.
+pub const NO_SLOT: u64 = 0xFFFFFFFFu64
+const ARRAY_LIMIT: u32 = 1024u32
+const UPDATE_AFTER_BIND: u64 = 1u64
+const LOOSE_BINDING: u64 = 0xDu64
+const IMMUTABLE_SAMPLER: u64 = 1u64 << 32u64
+
+const TYPE_COMBINED: u64 = 1u64
+const TYPE_STORAGE_IMAGE: u64 = 3u64
+const TYPE_TEXEL_LAST: u64 = 5u64
+const TYPE_UNIFORM_DYNAMIC: u64 = 8u64
+const TYPE_STORAGE_DYNAMIC: u64 = 9u64
+const TYPE_INPUT_ATTACHMENT: u64 = 10u64
+
+pub fn is_image_type(kind: u64) -> bool { (kind >= TYPE_COMBINED && kind <= TYPE_STORAGE_IMAGE) || kind == TYPE_INPUT_ATTACHMENT }
+
+@c_fn("draws_vkCreateDescriptorSetLayout")
+pub fn create_set_layout(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateDescriptorSetLayout(next(d, N_vkCreateDescriptorSetLayout), device, info, alloc, out)
+    if rc == 0i32 { set(track(get(out, 0u64), SET_LAYOUT, d, 1u64), Y_SHAPE, shape_of(info)) }
+    rc
+} } } }
+
+fn shape_of(info: u64) -> u64 needs { State, std.Unsafe } {
+    let i = item<vkblood.abi.VkDescriptorSetLayoutCreateInfo>(info, 0u64)
+    let flags = chained(i.pNext, 1000161000u32)
+    let list = Vec.new<(vkblood.abi.VkDescriptorSetLayoutBinding, u64)>()
+    for k in 0u64..i.bindingCount.to_u64() {
+        let f = if flags != 0u64 && get32(flags, 4u64) > 0u32 { get32(get(flags, 3u64), k).to_u64() } else { 0u64 }
+        list.push((item<vkblood.abi.VkDescriptorSetLayoutBinding>(i.pBindings, k), f))
+    }
+    list.sort_by { a, b => a.0.binding.cmp(b.0.binding) }
+    let hash = mix(i.flags.to_u64(), list.len() + 1u64)
+    for (b, f) in list {
+        hash = mix(mix(mix(mix(mix(hash, b.binding.to_u64()), b.descriptorType.to_u64()), b.descriptorCount.to_u64()), b.stageFlags.to_u64()), f)
+        if b.pImmutableSamplers != 0u64 && b.descriptorType <= 1u32 { for k in 0u64..b.descriptorCount.to_u64() { hash = mix(hash, get(b.pImmutableSamplers, k)) } }
+    }
+    // Two threads that make the same layout at once both write the same words here.
+    let o = track(hash | 1u64, SET_SHAPE, 0u64, L_LIST - BODY + list.len() * 4u64)
+    let (dynamic, slots) = (0u64, 0u64)
+    for k in 0u64..list.len() {
+        let (b, f) = list[k]
+        let kind = b.descriptorType.to_u64()
+        let e = L_LIST + k * 4u64
+        let followed = b.descriptorCount <= ARRAY_LIMIT && kind <= TYPE_INPUT_ATTACHMENT && f & LOOSE_BINDING == 0u64
+        set(o, e, b.binding.to_u64() | (kind << 32u64))
+        set(o, e + 1u64, b.descriptorCount.to_u64())
+        set(o, e + 2u64, if followed { slots } else { NO_SLOT })
+        set(o, e + 3u64, f | (if b.pImmutableSamplers != 0u64 && kind <= TYPE_COMBINED { IMMUTABLE_SAMPLER } else { 0u64 }))
+        if followed { slots += b.descriptorCount.to_u64() }
+        if kind == TYPE_UNIFORM_DYNAMIC || kind == TYPE_STORAGE_DYNAMIC { dynamic += b.descriptorCount.to_u64() }
+    }
+    set(o, L_DYNAMIC, dynamic)
+    set(o, L_SLOTS, slots)
+    set(o, L_COUNT, list.len())
+    o
+}
+
+@c_fn("draws_vkDestroyDescriptorSetLayout")
+pub fn destroy_set_layout(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, SET_LAYOUT, d)
+    Vk.vkDestroyDescriptorSetLayout(next(d, N_vkDestroyDescriptorSetLayout), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkCreatePipelineLayout")
+pub fn create_pipe_layout(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreatePipelineLayout(next(d, N_vkCreatePipelineLayout), device, info, alloc, out)
+    if rc != 0i32 { return rc }
+    let i = item<vkblood.abi.VkPipelineLayoutCreateInfo>(info, 0u64)
+    let (n, r) = (std.num.min(i.setLayoutCount.to_u64(), MAX_SETS), i.pushConstantRangeCount.to_u64())
+    let o = track(get(out, 0u64), PIPE_LAYOUT, d, P_RANGE - BODY + r * 3u64)
+    let push = 0u64
+    for k in 0u64..r {
+        let p = item<vkblood.abi.VkPushConstantRange>(i.pPushConstantRanges, k)
+        let (from, to) = (p.offset.to_u64(), p.offset.to_u64() + p.size.to_u64())
+        set(o, P_RANGE + k * 3u64, p.stageFlags.to_u64())
+        set(o, P_RANGE + k * 3u64 + 1u64, from)
+        set(o, P_RANGE + k * 3u64 + 2u64, to)
+        push = push.wrapping_add(mix(mix(p.stageFlags.to_u64(), from), to))
+    }
+    let id = mix(push, i.flags.to_u64() + 1u64)
+    for k in 0u64..n {
+        let y = find(get(i.pSetLayouts, k), SET_LAYOUT, d)
+        let shape = if y == 0u64 { 0u64 } else { get(y, Y_SHAPE) }
+        id = mix(id, shape)
+        set(o, P_SHAPES + k, shape)
+        set(o, P_COMPAT + k, id)
+    }
+    set(o, P_SETS, n)
+    set(o, P_RANGES, r)
+    set(o, P_PUSH, push)
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyPipelineLayout")
+pub fn destroy_pipe_layout(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, PIPE_LAYOUT, d)
+    Vk.vkDestroyPipelineLayout(next(d, N_vkDestroyPipelineLayout), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkCreateDescriptorPool")
+pub fn create_set_pool(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateDescriptorPool(next(d, N_vkCreateDescriptorPool), device, info, alloc, out)
+    if rc == 0i32 { let _ = track(get(out, 0u64), SET_POOL, d, 1u64) }
+    rc
+} } } }
+
+fn empty_pool(d: u64, h: u64) needs { State, std.Unsafe } {
+    let pool = find(h, SET_POOL, d)
+    if pool == 0u64 { return }
+    let s = get(pool, O_FIRST)
+    while s != 0u64 {
+        let after = get(s, S_AFTER)
+        dead(get(s, HANDLE), SET, d)
+        s = after
+    }
+    set(pool, O_FIRST, 0u64)
+}
+
+@c_fn("draws_vkDestroyDescriptorPool")
+pub fn destroy_set_pool(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    empty_pool(d, h)
+    dead(h, SET_POOL, d)
+    Vk.vkDestroyDescriptorPool(next(d, N_vkDestroyDescriptorPool), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkResetDescriptorPool")
+pub fn reset_set_pool(device: u64, h: u64, flags: u32) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    empty_pool(d, h)
+    Vk.vkResetDescriptorPool(next(d, N_vkResetDescriptorPool), device, h, flags)
+} } } }
+
+@c_fn("draws_vkAllocateDescriptorSets")
+pub fn allocate_sets(device: u64, info: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkAllocateDescriptorSets(next(d, N_vkAllocateDescriptorSets), device, info, out)
+    if rc != 0i32 { return rc }
+    let i = item<vkblood.abi.VkDescriptorSetAllocateInfo>(info, 0u64)
+    let pool = find(i.descriptorPool, SET_POOL, d)
+    for k in 0u64..i.descriptorSetCount.to_u64() {
+        let y = find(get(i.pSetLayouts, k), SET_LAYOUT, d)
+        if y == 0u64 || pool == 0u64 { continue }
+        let shape = get(y, Y_SHAPE)
+        let o = track(get(out, k), SET, d, S_SLOTS - BODY + get(shape, L_SLOTS) * D_WORDS)
+        let first = get(pool, O_FIRST)
+        set(o, S_SHAPE, shape)
+        set(o, S_POOL, pool)
+        set(o, S_AFTER, first)
+        if first != 0u64 { set(first, S_BEFORE, o) }
+        set(pool, O_FIRST, o)
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkFreeDescriptorSets")
+pub fn free_sets(device: u64, pool: u64, count: u32, sets: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    for k in 0u64..count.to_u64() {
+        let o = find(get(sets, k), SET, d)
+        if o == 0u64 { continue }
+        let (before, after) = (get(o, S_BEFORE), get(o, S_AFTER))
+        if before != 0u64 { set(before, S_AFTER, after) } else { set(get(o, S_POOL), O_FIRST, after) }
+        if after != 0u64 { set(after, S_BEFORE, before) }
+        dead(get(sets, k), SET, d)
+    }
+    Vk.vkFreeDescriptorSets(next(d, N_vkFreeDescriptorSets), device, pool, count, sets)
+} } } }
+
+// The place of a binding in a shape's list, or the length of the list.
+fn binding_place(shape: u64, number: u64) -> u64 needs { std.Unsafe } {
+    let n = get(shape, L_COUNT)
+    for k in 0u64..n { if get(shape, L_LIST + k * 4u64) & 0xFFFFFFFFu64 == number { return k } }
+    n
+}
+
+// The type, first slot and size of a binding.
+pub fn binding_slots(shape: u64, number: u64) -> (u64, u64, u64) needs { std.Unsafe } {
+    if shape == 0u64 { return (0u64, NO_SLOT, 0u64) }
+    let k = binding_place(shape, number)
+    if k == get(shape, L_COUNT) { return (0u64, NO_SLOT, 0u64) }
+    (get(shape, L_LIST + k * 4u64) >> 32u64, get(shape, L_LIST + k * 4u64 + 2u64), get(shape, L_LIST + k * 4u64 + 1u64))
+}
+
+pub fn slot_at(s: u64, slot: u64) -> u64 { s + (S_SLOTS + slot * D_WORDS) * 8u64 }
+
+// Calls each with every slot a write covers, going on into the next bindings, and its index in the write. A set that
+// changes other than by update-after-bind gets a new generation: command buffers that bound it are no longer valid.
+fn for_slots(s: u64, binding: u64, element: u64, count: u64, each: (u64, u64, u64) -> ()) needs { State, std.Unsafe } {
+    let shape = get(s, S_SHAPE)
+    let (k, n) = (binding_place(shape, binding), get(shape, L_COUNT))
+    let (from, done, changed) = (element, 0u64, false)
+    while done < count && k < n {
+        let e = shape + (L_LIST + k * 4u64) * 8u64
+        let size = get(e, 1u64)
+        if from >= size {
+            from -= size
+            k += 1u64
+            continue
+        }
+        if get(e, 3u64) & UPDATE_AFTER_BIND == 0u64 { changed = true }
+        let step = std.num.min(size - from, count - done)
+        if get(e, 2u64) != NO_SLOT { for i in 0u64..step { each(slot_at(s, get(e, 2u64) + from + i), done + i, get(e, 3u64)) } }
+        done += step
+        from += step
+    }
+    if changed { set(s, GEN, new_gen()) }
+}
+
+fn write_slots(d: u64, s: u64, binding: u64, element: u64, count: u64, kind: u64, data: u64, stride: u64) needs { State, std.Unsafe } {
+    for_slots(s, binding, element, count) { slot, i, flags =>
+        let p = data + i * stride
+        let sampler = if kind <= TYPE_COMBINED && flags & IMMUTABLE_SAMPLER == 0u64 { find(get(p, 0u64), SAMPLER, d) } else { 0u64 }
+        let object = if is_image_type(kind) { find(get(p, 1u64), VIEW, d) }
+            else if kind == 0u64 { 0u64 }
+            else { find(get(p, 0u64), if kind <= TYPE_TEXEL_LAST { BUFFER_VIEW } else { BUFFER }, d) }
+        set(slot, D_OBJECT, object)
+        set(slot, D_GEN, if object == 0u64 { 0u64 } else { get(object, GEN) })
+        set(slot, D_SAMPLER, sampler)
+        set(slot, D_SAMPLER_GEN, if sampler == 0u64 { 0u64 } else { get(sampler, GEN) })
+        set(slot, D_STATE, WRITTEN | (if is_image_type(kind) { get32(p, 4u64).to_u64() } else { 0u64 }))
+    }
+}
+
+@c_fn("draws_vkUpdateDescriptorSets")
+pub fn update_sets(device: u64, count: u32, writes: u64, copy_count: u32, copies: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    for i in 0u64..count.to_u64() {
+        let w = item<vkblood.abi.VkWriteDescriptorSet>(writes, i)
+        let s = find(w.dstSet, SET, d)
+        if s == 0u64 { continue }
+        let kind = w.descriptorType.to_u64()
+        let (data, stride) = if kind <= TYPE_STORAGE_IMAGE || kind == TYPE_INPUT_ATTACHMENT { (w.pImageInfo, 24u64) }
+            else if kind <= TYPE_TEXEL_LAST { (w.pTexelBufferView, 8u64) }
+            else { (w.pBufferInfo, 24u64) }
+        write_slots(d, s, w.dstBinding.to_u64(), w.dstArrayElement.to_u64(), w.descriptorCount.to_u64(), kind, data, stride)
+    }
+    for i in 0u64..copy_count.to_u64() {
+        let c = item<vkblood.abi.VkCopyDescriptorSet>(copies, i)
+        let (from, to) = (find(c.srcSet, SET, d), find(c.dstSet, SET, d))
+        if from == 0u64 || to == 0u64 { continue }
+        let (_, source, size) = binding_slots(get(from, S_SHAPE), c.srcBinding.to_u64())
+        for_slots(to, c.dstBinding.to_u64(), c.dstArrayElement.to_u64(), c.descriptorCount.to_u64()) { slot, i, _ =>
+            let e = c.srcArrayElement.to_u64() + i
+            if source != NO_SLOT && e < size { let _ = State.copy(slot, slot_at(from, source + e), D_WORDS * 8u64) } else {
+                // The source is not followed, so all that is known is that something was copied.
+                let _ = State.clear(slot, 0i32, D_WORDS * 8u64)
+                set(slot, D_STATE, WRITTEN)
+            }
+        }
+    }
+    Vk.vkUpdateDescriptorSets(next(d, N_vkUpdateDescriptorSets), device, count, writes, copy_count, copies)
+} } } }
+
+@c_fn("draws_vkCreateDescriptorUpdateTemplate")
+pub fn create_template(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateDescriptorUpdateTemplate(next(d, N_vkCreateDescriptorUpdateTemplate), device, info, alloc, out)
+    if rc != 0i32 { return rc }
+    let i = item<vkblood.abi.VkDescriptorUpdateTemplateCreateInfo>(info, 0u64)
+    let n = i.descriptorUpdateEntryCount.to_u64()
+    let o = track(get(out, 0u64), TEMPLATE, d, 1u64 + n * 4u64)
+    set(o, T_COUNT, n)
+    for k in 0u64..n {
+        let e = item<vkblood.abi.VkDescriptorUpdateTemplateEntry>(i.pDescriptorUpdateEntries, k)
+        let t = T_LIST + k * 4u64
+        set(o, t, e.dstBinding.to_u64() | (e.dstArrayElement.to_u64() << 32u64))
+        set(o, t + 1u64, e.descriptorCount.to_u64() | (e.descriptorType.to_u64() << 32u64))
+        set(o, t + 2u64, e.offset)
+        set(o, t + 3u64, e.stride)
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyDescriptorUpdateTemplate")
+pub fn destroy_template(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, TEMPLATE, d)
+    Vk.vkDestroyDescriptorUpdateTemplate(next(d, N_vkDestroyDescriptorUpdateTemplate), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkUpdateDescriptorSetWithTemplate")
+pub fn update_set_with_template(device: u64, h: u64, template: u64, data: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let (s, t) = (find(h, SET, d), find(template, TEMPLATE, d))
+    if s != 0u64 && t != 0u64 {
+        for k in 0u64..get(t, T_COUNT) {
+            let e = t + (T_LIST + k * 4u64) * 8u64
+            let (where, what) = (get(e, 0u64), get(e, 1u64))
+            write_slots(d, s, where & 0xFFFFFFFFu64, where >> 32u64, what & 0xFFFFFFFFu64, what >> 32u64, data + get(e, 2u64), get(e, 3u64))
+        }
+    }
+    Vk.vkUpdateDescriptorSetWithTemplate(next(d, N_vkUpdateDescriptorSetWithTemplate), device, h, template, data)
+} } } }

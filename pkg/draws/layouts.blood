@@ -1,0 +1,207 @@
+namespace vkblood.draws
+
+// Image layouts, tracked for each mip level, array layer and depth or stencil plane.
+// A command buffer keeps the layout it expects an image to start in and the one it leaves it in.
+// Submission compares the first with the layout the image is really in, and applies the second.
+
+// VK_IMAGE_LAYOUT_UNDEFINED as an old layout: whatever the image was in is fine.
+pub const ANY: u64 = 0u64
+// The command buffer has not used this part of the image yet.
+const UNUSED: u64 = 0xFFFFFFFEu64
+// A render pass is changing the layout, so nothing is known until it ends.
+const BUSY: u64 = 0xFFFFFFFDu64
+// The parts of the image are in different layouts, listed in the table.
+const MIXED: u64 = 0xFFFFFFFCu64
+pub const UNTOUCHED: u64 = 0xFFFFFFFEFFFFFFFEu64
+
+// Image record
+pub const I_STATE: u64 = 6u64
+pub const I_MIPS: u64 = 7u64
+pub const I_LAYERS: u64 = 8u64
+pub const I_PLANES: u64 = 9u64
+// What plane 0 holds: 0 color, 1 depth, 2 stencil. Plane 1 is always stencil.
+pub const I_CONTENT: u64 = 10u64
+pub const I_SAMPLES: u64 = 11u64
+pub const I_UNCHECKED: u64 = 12u64
+pub const I_TABLE: u64 = 13u64
+
+// An entry of a command buffer's list of used objects. The last two words are only used for images:
+// expected layout | left layout << 32, and an array with one such word for each part once they differ.
+pub const R_OBJECT: u64 = 0u64
+pub const R_GEN: u64 = 1u64
+pub const R_LAYOUTS: u64 = 2u64
+pub const R_PARTS: u64 = 3u64
+pub const R_WORDS: u64 = 4u64
+
+@derive(Copy)
+pub struct Part {
+    pub planes: u64
+    pub mip: u64
+    pub mips: u64
+    pub layer: u64
+    pub layers: u64
+}
+
+pub fn track_image(h: u64, device: u64, format: u32, mips: u64, layers: u64, samples: u64, layout: u64, unchecked: bool) needs { State, std.Unsafe } {
+    let planes = if format >= 128u32 && format <= 130u32 { 2u64 } else { 1u64 }
+    let o = track(h, IMAGE, device, I_TABLE - BODY + planes * mips * layers / 2u64 + 1u64)
+    set(o, I_STATE, layout)
+    set(o, I_MIPS, mips)
+    set(o, I_LAYERS, layers)
+    set(o, I_PLANES, planes)
+    set(o, I_CONTENT, if format == 127u32 { 2u64 } else if format >= 124u32 && format <= 130u32 { 1u64 } else { 0u64 })
+    set(o, I_SAMPLES, samples)
+    set(o, I_UNCHECKED, if unchecked { 1u64 } else { 0u64 })
+}
+
+pub fn whole(im: u64) -> Part needs { std.Unsafe } { Part { planes: (1u64 << get(im, I_PLANES)) - 1u64, mip: 0u64, mips: get(im, I_MIPS), layer: 0u64, layers: get(im, I_LAYERS) } }
+
+pub fn part_of(im: u64, r: vkblood.abi.VkImageSubresourceRange) -> Part needs { std.Unsafe } {
+    let (mips, layers) = (get(im, I_MIPS), get(im, I_LAYERS))
+    let (mip, layer) = (std.num.min(r.baseMipLevel.to_u64(), mips), std.num.min(r.baseArrayLayer.to_u64(), layers))
+    let planes = if get(im, I_PLANES) == 1u64 { 1u64 } else { (r.aspectMask.to_u64() >> 1u64) & 3u64 }
+    // The slices of a 3D image share one layout.
+    if layers == 1u64 { layer = 0u64 }
+    Part { planes, mip, mips: std.num.min(r.levelCount.to_u64(), mips - mip), layer, layers: std.num.min(r.layerCount.to_u64(), layers - layer) }
+}
+
+fn covers(im: u64, p: Part) -> bool needs { std.Unsafe } { p.mips == get(im, I_MIPS) && p.layers == get(im, I_LAYERS) && p.planes == (1u64 << get(im, I_PLANES)) - 1u64 }
+
+// The layout as the plane sees it, so that combined and single-plane layouts compare equal.
+fn seen_by(content: u64, layout: u64) -> u64 {
+    match (content, layout) {
+        (0u64, 1000314000u64) => 5u64,
+        (0u64, 1000314001u64) => 2u64,
+        (1u64, 3u64 | 1000117001u64 | 1000314001u64) => 1000241000u64,
+        (1u64, 4u64 | 1000117000u64 | 1000314000u64) => 1000241001u64,
+        (2u64, 3u64 | 1000117000u64 | 1000314001u64) => 1000241002u64,
+        (2u64, 4u64 | 1000117001u64 | 1000314000u64) => 1000241003u64,
+        _ => layout,
+    }
+}
+
+fn same(im: u64, planes: u64, a: u64, b: u64) -> bool needs { std.Unsafe } {
+    if a == b { return true }
+    let first = get(im, I_CONTENT)
+    (planes & 1u64 == 0u64 || seen_by(first, a) == seen_by(first, b)) && (planes & 2u64 == 0u64 || seen_by(2u64, a) == seen_by(2u64, b))
+}
+
+enum Change {
+    Use
+    Move
+    Settle
+}
+
+// What a use or a change of layout does to one word of expected and left layout, and whether it was legal.
+fn apply(im: u64, planes: u64, cell: u64, old: u64, new: u64, change: Change) -> (u64, bool) needs { std.Unsafe } {
+    let (first, left) = (cell & 0xFFFFFFFFu64, cell >> 32u64)
+    if left == UNUSED { return (old | (new << 32u64), true) }
+    if change is .Settle { return (first | (new << 32u64), true) }
+    if left == BUSY { return (cell, true) }
+    let ok = old == ANY || same(im, planes, left, old)
+    (if change is .Use { cell } else { first | (new << 32u64) }, ok)
+}
+
+fn change_layout(c: u64, im: u64, p: Part, old: u64, new: u64, change: Change) -> bool needs { State, std.Unsafe } {
+    let e = refer(c, im)
+    if get(im, I_UNCHECKED) != 0u64 { return true }
+    let cell = get(e, R_LAYOUTS)
+    if get(e, R_PARTS) == 0u64 && (covers(im, p) || (change is .Use && cell != UNTOUCHED)) {
+        let (after, ok) = apply(im, p.planes, cell, old, new, change)
+        set(e, R_LAYOUTS, after)
+        return ok
+    }
+    let (mips, layers) = (get(im, I_MIPS), get(im, I_LAYERS))
+    if get(e, R_PARTS) == 0u64 {
+        let n = mips * layers * get(im, I_PLANES)
+        let parts = State.calloc(n, 8u64)
+        for i in 0u64..n { set(parts, i, cell) }
+        set(e, R_PARTS, parts)
+        set(e, R_LAYOUTS, 0u64)
+    }
+    let parts = get(e, R_PARTS)
+    let ok = true
+    for plane in 0u64..2u64 {
+        if p.planes & (1u64 << plane) == 0u64 { continue }
+        for layer in p.layer..p.layer + p.layers {
+            for mip in p.mip..p.mip + p.mips {
+                let i = (plane * layers + layer) * mips + mip
+                let (after, fine) = apply(im, 1u64 << plane, get(parts, i), old, new, change)
+                set(parts, i, after)
+                ok = ok && fine
+            }
+        }
+    }
+    ok
+}
+
+// Both return false when the command buffer is known to have left the image in another layout.
+pub fn use_layout(c: u64, im: u64, p: Part, layout: u64) -> bool needs { State, std.Unsafe } { change_layout(c, im, p, layout, layout, .Use) }
+pub fn move_layout(c: u64, im: u64, p: Part, old: u64, new: u64) -> bool needs { State, std.Unsafe } { change_layout(c, im, p, old, new, .Move) }
+
+pub fn begin_pass_layout(c: u64, im: u64, p: Part, initial: u64) -> bool needs { State, std.Unsafe } { change_layout(c, im, p, initial, BUSY, .Move) }
+pub fn end_pass_layout(c: u64, im: u64, p: Part, last: u64) needs { State, std.Unsafe } { let _ = change_layout(c, im, p, ANY, last, .Settle) }
+
+// Adds what an executed secondary command buffer did to an image. False when it expected another layout.
+pub fn merge_layouts(c: u64, im: u64, from: u64) -> bool needs { State, std.Unsafe } {
+    let (cell, parts) = (get(from, R_LAYOUTS), get(from, R_PARTS))
+    if parts == 0u64 {
+        if cell == UNTOUCHED { return true }
+        return move_layout(c, im, whole(im), cell & 0xFFFFFFFFu64, cell >> 32u64)
+    }
+    let (mips, layers) = (get(im, I_MIPS), get(im, I_LAYERS))
+    let ok = true
+    for i in 0u64..mips * layers * get(im, I_PLANES) {
+        let v = get(parts, i)
+        if v == UNTOUCHED { continue }
+        let p = Part { planes: 1u64 << (i / (mips * layers)), mip: i % mips, mips: 1u64, layer: i / mips % layers, layers: 1u64 }
+        ok = move_layout(c, im, p, v & 0xFFFFFFFFu64, v >> 32u64) && ok
+    }
+    ok
+}
+
+fn spread(im: u64) needs { std.Unsafe } {
+    let state = get(im, I_STATE)
+    if state == MIXED { return }
+    for i in 0u64..get(im, I_MIPS) * get(im, I_LAYERS) * get(im, I_PLANES) { set32(im + I_TABLE * 8u64, i, state.to_u32()) }
+    set(im, I_STATE, MIXED)
+}
+
+// The layout of an image after a change made by the host.
+pub fn put_layout(im: u64, p: Part, layout: u64) needs { std.Unsafe } {
+    if covers(im, p) {
+        set(im, I_STATE, layout)
+        return
+    }
+    spread(im)
+    let (mips, layers) = (get(im, I_MIPS), get(im, I_LAYERS))
+    for plane in 0u64..2u64 {
+        if p.planes & (1u64 << plane) == 0u64 { continue }
+        for layer in p.layer..p.layer + p.layers { for mip in p.mip..p.mip + p.mips { set32(im + I_TABLE * 8u64, (plane * layers + layer) * mips + mip, layout.to_u32()) } }
+    }
+}
+
+// Applies a submitted command buffer's entry for an image. False when the image was not in the layout it expected.
+pub fn submit_layouts(im: u64, e: u64) -> bool needs { std.Unsafe } {
+    let (cell, parts) = (get(e, R_LAYOUTS), get(e, R_PARTS))
+    if parts == 0u64 && cell == UNTOUCHED { return true }
+    let n = get(im, I_MIPS) * get(im, I_LAYERS)
+    if parts == 0u64 && get(im, I_STATE) != MIXED {
+        let first = cell & 0xFFFFFFFFu64
+        let ok = first == ANY || same(im, whole(im).planes, get(im, I_STATE), first)
+        set(im, I_STATE, cell >> 32u64)
+        return ok
+    }
+    spread(im)
+    let table = im + I_TABLE * 8u64
+    let ok = true
+    for i in 0u64..n * get(im, I_PLANES) {
+        let v = if parts == 0u64 { cell } else { get(parts, i) }
+        if v == UNTOUCHED { continue }
+        let first = v & 0xFFFFFFFFu64
+        ok = ok && (first == ANY || same(im, 1u64 << (i / n), get32(table, i).to_u64(), first))
+        set32(table, i, (v >> 32u64).to_u32())
+    }
+    if parts == 0u64 { set(im, I_STATE, cell >> 32u64) }
+    ok
+}

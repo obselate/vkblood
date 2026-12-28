@@ -1,0 +1,204 @@
+namespace vkblood.draws
+
+pub extern service State {
+    @c_symbol("draws_state")
+    fn state() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_heads")
+    fn heads() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_gipa")
+    fn gipa() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_gdpa")
+    fn gdpa() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_create_instance")
+    fn create_instance() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_destroy_instance")
+    fn destroy_instance() -> std.ffi.Ptr<u8>
+    @c_symbol("draws_create_device")
+    fn create_device() -> std.ffi.Ptr<u8>
+    fn publish(p: u64, v: u64) = "draws_publish"
+    fn add(p: u64, v: u64) -> u64 = "draws_add"
+    fn find(h: u64, tag: u64, mask: u64) -> u64 = "draws_find"
+    fn mutex_lock(p: u64) -> i32 = "pthread_mutex_lock"
+    fn mutex_unlock(p: u64) -> i32 = "pthread_mutex_unlock"
+    fn calloc(n: u64, size: u64) -> u64 = "calloc"
+    fn free(p: u64) = "free"
+    fn clear(p: u64, byte: i32, n: u64) -> u64 = "memset"
+    fn copy(to: u64, from: u64, n: u64) -> u64 = "memcpy"
+    fn copy_out(@ptr mut to: [u32], from: u64, n: u64) -> u64 = "memcpy"
+    fn copy_name(@ptr mut to: [u8], from: u64, n: u64) -> u64 = "memcpy"
+    fn copy_in(to: u64, @ptr from: [u8], n: u64) -> u64 = "memcpy"
+    fn strcmp(a: u64, b: std.ffi.CStr) -> i32 = "strcmp"
+    fn strlen(a: u64) -> u64 = "strlen"
+    fn write(fd: i32, from: u64, n: u64) -> i64 = "write"
+}
+
+pub fn get(p: u64, i: u64) -> u64 needs { std.Unsafe } { std.ffi.Ptr.from_raw<u64>(p + i * 8u64).read() }
+pub fn set(p: u64, i: u64, v: u64) needs { std.Unsafe } { std.ffi.MutPtr.from_raw<u64>(p + i * 8u64).write(v) }
+pub fn get32(p: u64, i: u64) -> u32 needs { std.Unsafe } { std.ffi.Ptr.from_raw<u32>(p + i * 4u64).read() }
+pub fn set32(p: u64, i: u64, v: u32) needs { std.Unsafe } { std.ffi.MutPtr.from_raw<u32>(p + i * 4u64).write(v) }
+// Element i of an array the application passed.
+pub fn item<T: std.Copy>(p: u64, i: u64) -> T needs { std.Unsafe } { std.ffi.Ptr.from_raw<T>(p).read_at(i) }
+// The first structure of type stype in a pNext chain, or 0.
+pub fn chained(next: u64, stype: u32) -> u64 needs { std.Unsafe } {
+    let p = next
+    while p != 0u64 {
+        if get32(p, 0u64) == stype { return p }
+        p = get(p, 1u64)
+    }
+    0u64
+}
+pub fn without(a: u64, b: u64) -> u64 { a & (b ^ 0xFFFFFFFFFFFFFFFFu64) }
+pub fn mix(a: u64, b: u64) -> u64 {
+    let x = (a ^ b).wrapping_mul(0x9E3779B97F4A7C15u64)
+    x ^ (x >> 29u64)
+}
+
+// Words of the shared state.
+const S_EPOCH: u64 = 8u64
+const S_GEN: u64 = 16u64
+const S_INDEX: u64 = 17u64
+const S_FREE: u64 = 32u64
+pub const S_REPORTS: u64 = 128u64
+
+pub const BUFFER: u64 = 1u64
+pub const BUFFER_VIEW: u64 = 2u64
+pub const IMAGE: u64 = 3u64
+pub const VIEW: u64 = 4u64
+pub const SAMPLER: u64 = 5u64
+pub const SET_LAYOUT: u64 = 6u64
+pub const PIPE_LAYOUT: u64 = 7u64
+pub const SET_POOL: u64 = 8u64
+pub const SET: u64 = 9u64
+pub const TEMPLATE: u64 = 10u64
+pub const SHADER: u64 = 11u64
+pub const PIPELINE: u64 = 12u64
+pub const PASS: u64 = 13u64
+pub const FRAMEBUFFER: u64 = 14u64
+pub const POOL: u64 = 15u64
+pub const COMMANDS: u64 = 16u64
+pub const SWAPCHAIN: u64 = 17u64
+pub const DEVICE: u64 = 18u64
+pub const INSTANCE: u64 = 19u64
+// The contents of a set layout. Equal set layouts share one, and it is never freed.
+pub const SET_SHAPE: u64 = 20u64
+
+// A record is an array of words that starts with these. Its memory is only ever reused for another record,
+// so a stale pointer can still be read, and a changed generation shows that the object is gone.
+pub const GEN: u64 = 0u64
+pub const HANDLE: u64 = 1u64
+const TAG: u64 = 2u64
+const NEXT: u64 = 3u64
+const INFO: u64 = 4u64
+const COUNT: u64 = 5u64
+pub const BODY: u64 = 6u64
+
+const FREE_END: u64 = 0xFFFFFFFFFFFFFFFFu64
+
+pub fn kind_of(o: u64) -> u64 needs { std.Unsafe } { get(o, TAG) & 0xFFu64 }
+pub fn device_of(o: u64) -> u64 needs { std.Unsafe } { get(o, TAG) >> 8u64 }
+// A small number that no other live record has.
+pub fn index_of(o: u64) -> u64 needs { std.Unsafe } { get(o, INFO) & 0xFFFFFFFFu64 }
+pub fn alive(o: u64, gen: u64) -> bool needs { std.Unsafe } { o != 0u64 && get(o, GEN) == gen }
+
+pub fn lock() needs { State } { let _ = State.mutex_lock(State.state().raw()) }
+pub fn unlock() needs { State } { let _ = State.mutex_unlock(State.state().raw()) }
+
+// Changes when an object that descriptors can point at is destroyed.
+pub fn epoch() -> u64 needs { State, std.Unsafe } { get(State.state().raw(), S_EPOCH) }
+pub fn bump() needs { State } { let _ = State.add(State.state().raw() + S_EPOCH * 8u64, 1u64) }
+pub fn new_gen() -> u64 needs { State } { State.add(State.state().raw() + S_GEN * 8u64, 1u64) + 1u64 }
+
+// The device is not part of the hash, because `find_commands` does not know it. draws_find in state.S must match.
+fn bucket(h: u64, tag: u64) -> u64 { (h ^ (tag & 0xFFu64).wrapping_mul(0xD6E8FEB86659FD93u64)).wrapping_mul(0x9E3779B97F4A7C15u64) >> 48u64 }
+
+// The record of a handle, or 0. Readers take no lock. A record that is reused while a reader stands on it can lead
+// the reader into another chain. Each chain ends in its own number, so the reader notices and starts again.
+pub fn find(h: u64, kind: u64, device: u64) -> u64 needs { State } { State.find(h, kind | (device << 8u64), 0xFFFFFFFFFFFFFFFFu64) }
+// A command buffer's handle is a pointer that no other device has.
+pub fn find_commands(h: u64) -> u64 needs { State } { State.find(h, COMMANDS, 0xFFu64) }
+
+// Two live handles of these kinds can be the same when their contents are the same.
+fn may_repeat(kind: u64) -> bool { kind == SAMPLER || kind == SET_LAYOUT || kind == PIPE_LAYOUT || kind == SHADER || kind == PASS || kind == SET_SHAPE }
+
+fn size_class(words: u64) -> u64 {
+    let c = 0u64
+    while (16u64 << c) < words { c += 1u64 }
+    c
+}
+
+fn unlink(o: u64) needs { State, std.Unsafe } {
+    let at = State.heads().raw() + bucket(get(o, HANDLE), get(o, TAG)) * 8u64
+    while get(at, 0u64) != o { at = get(at, 0u64) + NEXT * 8u64 }
+    State.publish(at, get(o, NEXT))
+    let free = State.state().raw() + (S_FREE + (get(o, INFO) >> 32u64)) * 8u64
+    let rest = get(free, 0u64)
+    State.publish(o, 0u64)
+    set(o, HANDLE, 0u64)
+    State.publish(o + NEXT * 8u64, if rest == 0u64 { FREE_END } else { rest })
+    set(free, 0u64, o)
+}
+
+// Starts a record with room for `body` words after BODY, all zero.
+pub fn track(h: u64, kind: u64, device: u64, body: u64) -> u64 needs { State, std.Unsafe } {
+    lock()
+    defer unlock()
+    let old = find(h, kind, device)
+    if old != 0u64 {
+        if may_repeat(kind) {
+            set(old, COUNT, get(old, COUNT) + 1u64)
+            return old
+        }
+        unlink(old)
+    }
+    let state = State.state().raw()
+    let class = size_class(BODY + body)
+    let size = 128u64 << class
+    let o = get(state, S_FREE + class)
+    if o == 0u64 || o == FREE_END {
+        let n = if size < 65536u64 { 65536u64 / size } else { 1u64 }
+        let slab = State.calloc(n, size)
+        o = slab
+        for i in 0u64..n {
+            let r = slab + i * size
+            set(r, INFO, get(state, S_INDEX) + i | (class << 32u64))
+            if i > 0u64 { set(r, NEXT, if i + 1u64 < n { r + size } else { FREE_END }) }
+        }
+        set(state, S_INDEX, get(state, S_INDEX) + n)
+        set(state, S_FREE + class, if n > 1u64 { slab + size } else { 0u64 })
+    } else {
+        set(state, S_FREE + class, get(o, NEXT))
+        let _ = State.clear(o + COUNT * 8u64, 0i32, size - COUNT * 8u64)
+    }
+    let tag = kind | (device << 8u64)
+    let b = bucket(h, tag)
+    let head = State.heads().raw() + b * 8u64
+    let first = get(head, 0u64)
+    set(o, TAG, tag)
+    set(o, COUNT, 1u64)
+    set(o, GEN, new_gen())
+    State.publish(o + NEXT * 8u64, if first == 0u64 { b * 2u64 + 1u64 } else { first })
+    State.publish(o + HANDLE * 8u64, h)
+    State.publish(head, o)
+    o
+}
+
+pub fn dead(h: u64, kind: u64, device: u64) needs { State, std.Unsafe } {
+    lock()
+    defer unlock()
+    let o = find(h, kind, device)
+    if o == 0u64 { return }
+    if get(o, COUNT) > 1u64 { set(o, COUNT, get(o, COUNT) - 1u64) } else { unlink(o) }
+}
+
+// Every live record of a device.
+pub fn records_of(device: u64) -> Vec<u64> needs { State, std.Unsafe } {
+    let out = Vec.new<u64>()
+    for b in 0u64..65536u64 {
+        let p = get(State.heads().raw(), b)
+        while p != 0u64 && p & 1u64 == 0u64 {
+            if device_of(p) == device { out.push(p) }
+            p = get(p, NEXT)
+        }
+    }
+    out
+}

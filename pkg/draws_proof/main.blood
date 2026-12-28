@@ -1,0 +1,306 @@
+namespace vkblood.draws_proof
+
+// Breaks one rule per case on the first Vulkan device. VK_LAYER_BLOOD_draws must be on. It has no debug messenger
+// to call here, so it writes to stderr, where each case first writes "case: <the rules it must report>".
+
+extern service C {
+    fn calloc(n: u64, size: u64) -> u64 = "calloc"
+    fn copy_in(dst: u64, @ptr src: [u32], n: u64) -> u64 = "memcpy"
+    fn dlopen(name: std.ffi.CStr, flags: i32) -> u64 = "dlopen"
+    fn dlsym(lib: u64, name: std.ffi.CStr) -> u64 = "dlsym"
+}
+
+extern service Vk {
+    @indirect
+    fn proc(fp: u64, instance: u64, name: std.ffi.CStr) -> u64
+    @indirect
+    fn create_instance(fp: u64, info: u64, alloc: u64, out: u64) -> i32
+    @indirect
+    fn list(fp: u64, instance: u64, count: u64, out: u64) -> i32
+    @indirect
+    fn create(fp: u64, owner: u64, info: u64, alloc: u64, out: u64) -> i32
+    @indirect
+    fn pipelines(fp: u64, device: u64, cache: u64, count: u32, infos: u64, alloc: u64, out: u64) -> i32
+    @indirect
+    fn allocate(fp: u64, device: u64, info: u64, out: u64) -> i32
+    @indirect
+    fn queue(fp: u64, device: u64, family: u32, index: u32, out: u64)
+    @indirect
+    fn read(fp: u64, owner: u64, h: u64, out: u64)
+    @indirect
+    fn bind_memory(fp: u64, device: u64, h: u64, memory: u64, offset: u64) -> i32
+    @indirect
+    fn update_sets(fp: u64, device: u64, count: u32, writes: u64, copies: u32, copy_infos: u64)
+    @indirect
+    fn begin(fp: u64, cb: u64, info: u64) -> i32
+    @indirect
+    fn end(fp: u64, h: u64) -> i32
+    @indirect
+    fn submit(fp: u64, queue: u64, count: u32, infos: u64, fence: u64) -> i32
+    @indirect
+    fn destroy(fp: u64, device: u64, h: u64, alloc: u64)
+    @indirect
+    fn barrier(fp: u64, cb: u64, src: u32, dst: u32, flags: u32, n: u32, memory: u64, buffers: u32, buffer: u64, images: u32, image: u64)
+    @indirect
+    fn begin_rendering(fp: u64, cb: u64, info: u64)
+    @indirect
+    fn end_rendering(fp: u64, cb: u64)
+    @indirect
+    fn bind_pipeline(fp: u64, cb: u64, point: u32, h: u64)
+    @indirect
+    fn bind_sets(fp: u64, cb: u64, point: u32, layout: u64, first: u32, count: u32, sets: u64, dynamic: u32, offsets: u64)
+    @indirect
+    fn push(fp: u64, cb: u64, layout: u64, stages: u32, offset: u32, size: u32, data: u64)
+    @indirect
+    fn draw(fp: u64, cb: u64, vertices: u32, instances: u32, first_vertex: u32, first_instance: u32)
+    @indirect
+    fn dispatch(fp: u64, cb: u64, x: u32, y: u32, z: u32)
+}
+
+@derive(Copy, Eq)
+enum Fault { Nothing, NoPipeline, NoSet, NoPush, DeadBuffer, WrongLayout, WrongFormat, NoComputeSet, DeadAtSubmit }
+
+const RGBA8: u32 = 37u32
+const BGRA8: u32 = 44u32
+const GENERAL: u32 = 1u32
+const COLOR: u32 = 2u32
+const READ_ONLY: u32 = 5u32
+const GRAPHICS: u32 = 0u32
+const COMPUTE_POINT: u32 = 1u32
+
+fn put<T: Copy>(move v: T) -> u64 needs { C, std.Unsafe } {
+    let p = C.calloc(1u64, std.mem.size_of<T>())
+    std.ffi.MutPtr.from_raw<T>(p).write(move v)
+    p
+}
+fn read(p: u64) -> u64 needs { std.Unsafe } { std.ffi.Ptr.from_raw<u64>(p).read() }
+
+@derive(Copy)
+struct App {
+    gipa: u64, instance: u64, gpu: u64, device: u64, queue: u64, commands: u64, sets: u64,
+    draw_shape: u64, draw_layout: u64, draw: u64, draw_bgra: u64,
+    compute_shape: u64, compute_layout: u64, compute: u64,
+    target: u64, target_view: u64, texture: u64, texture_view: u64, sampler: u64,
+}
+
+fn App.at(app: App, name: std.ffi.CStr) -> u64 needs { Vk } { Vk.proc(app.gipa, app.instance, name) }
+
+fn App.create<T: Copy>(app: App, name: std.ffi.CStr, move info: T) -> u64 needs { C, Vk, std.Unsafe } {
+    let out = put(0u64)
+    assert Vk.create(app.at(name), app.device, put(move info), 0u64, out) == 0i32
+    read(out)
+}
+
+fn App.allocate<T: Copy>(app: App, name: std.ffi.CStr, move info: T) -> u64 needs { C, Vk, std.Unsafe } {
+    let out = put(0u64)
+    assert Vk.allocate(app.at(name), app.device, put(move info), out) == 0i32
+    read(out)
+}
+
+fn App.give_memory(app: App, h: u64, needs_of: std.ffi.CStr, bind: std.ffi.CStr) needs { C, Vk, std.Unsafe } {
+    let want = put(vkblood.abi.VkMemoryRequirements.zero())
+    Vk.read(app.at(needs_of), app.device, h, want)
+    let r = std.ffi.Ptr.from_raw<vkblood.abi.VkMemoryRequirements>(want).read()
+    let memory = app.create(c"vkAllocateMemory", vkblood.abi.VkMemoryAllocateInfo {
+        allocationSize: r.size, memoryTypeIndex: r.memoryTypeBits.trailing_zeros(), ..vkblood.abi.VkMemoryAllocateInfo.zero()
+    })
+    assert Vk.bind_memory(app.at(bind), app.device, h, memory, 0u64) == 0i32
+}
+
+fn App.buffer(app: App) -> u64 needs { C, Vk, std.Unsafe } {
+    let h = app.create(c"vkCreateBuffer", vkblood.abi.VkBufferCreateInfo { size: 256u64, usage: 0x30u32, ..vkblood.abi.VkBufferCreateInfo.zero() })
+    app.give_memory(h, c"vkGetBufferMemoryRequirements", c"vkBindBufferMemory")
+    h
+}
+
+fn App.image(app: App, usage: u32) -> (u64, u64) needs { C, Vk, std.Unsafe } {
+    let h = app.create(c"vkCreateImage", vkblood.abi.VkImageCreateInfo {
+        imageType: 1u32, format: RGBA8, extent: vkblood.abi.VkExtent3D { width: 16u32, height: 16u32, depth: 1u32 },
+        mipLevels: 1u32, arrayLayers: 1u32, samples: 1u32, usage, ..vkblood.abi.VkImageCreateInfo.zero()
+    })
+    app.give_memory(h, c"vkGetImageMemoryRequirements", c"vkBindImageMemory")
+    (h, app.create(c"vkCreateImageView", vkblood.abi.VkImageViewCreateInfo {
+        image: h, viewType: 1u32, format: RGBA8, subresourceRange: whole(), ..vkblood.abi.VkImageViewCreateInfo.zero()
+    }))
+}
+
+fn App.stage(app: App, stage: u32, code: [u32]) -> vkblood.abi.VkPipelineShaderStageCreateInfo needs { C, Vk, std.Unsafe } {
+    let words = C.calloc(code.len(), 4u64)
+    let _ = C.copy_in(words, code, code.len() * 4u64)
+    vkblood.abi.VkPipelineShaderStageCreateInfo {
+        stage,
+        module: app.create(c"vkCreateShaderModule", vkblood.abi.VkShaderModuleCreateInfo { codeSize: code.len() * 4u64, pCode: words, ..vkblood.abi.VkShaderModuleCreateInfo.zero() }),
+        pName: put(0x6E69616Du64),
+        ..vkblood.abi.VkPipelineShaderStageCreateInfo.zero()
+    }
+}
+
+fn App.graphics(app: App, format: u32) -> u64 needs { C, Vk, std.Unsafe } {
+    let stages = [app.stage(1u32, VERTEX), app.stage(16u32, FRAGMENT)]
+    let info = vkblood.abi.VkGraphicsPipelineCreateInfo {
+        pNext: put(vkblood.abi.VkPipelineRenderingCreateInfo { colorAttachmentCount: 1u32, pColorAttachmentFormats: put(format), ..vkblood.abi.VkPipelineRenderingCreateInfo.zero() }),
+        stageCount: 2u32,
+        pStages: put(stages),
+        pVertexInputState: put(vkblood.abi.VkPipelineVertexInputStateCreateInfo.zero()),
+        pInputAssemblyState: put(vkblood.abi.VkPipelineInputAssemblyStateCreateInfo { topology: 3u32, ..vkblood.abi.VkPipelineInputAssemblyStateCreateInfo.zero() }),
+        pViewportState: put(vkblood.abi.VkPipelineViewportStateCreateInfo {
+            viewportCount: 1u32, pViewports: put(vkblood.abi.VkViewport { width: 16.0f32, height: 16.0f32, maxDepth: 1.0f32, ..vkblood.abi.VkViewport.zero() }),
+            scissorCount: 1u32, pScissors: put(area()), ..vkblood.abi.VkPipelineViewportStateCreateInfo.zero()
+        }),
+        pRasterizationState: put(vkblood.abi.VkPipelineRasterizationStateCreateInfo { lineWidth: 1.0f32, ..vkblood.abi.VkPipelineRasterizationStateCreateInfo.zero() }),
+        pMultisampleState: put(vkblood.abi.VkPipelineMultisampleStateCreateInfo { rasterizationSamples: 1u32, ..vkblood.abi.VkPipelineMultisampleStateCreateInfo.zero() }),
+        pColorBlendState: put(vkblood.abi.VkPipelineColorBlendStateCreateInfo {
+            attachmentCount: 1u32, pAttachments: put(vkblood.abi.VkPipelineColorBlendAttachmentState { colorWriteMask: 15u32, ..vkblood.abi.VkPipelineColorBlendAttachmentState.zero() }),
+            ..vkblood.abi.VkPipelineColorBlendStateCreateInfo.zero()
+        }),
+        layout: app.draw_layout,
+        ..vkblood.abi.VkGraphicsPipelineCreateInfo.zero()
+    }
+    let out = put(0u64)
+    assert Vk.pipelines(app.at(c"vkCreateGraphicsPipelines"), app.device, 0u64, 1u32, put(info), 0u64, out) == 0i32
+    read(out)
+}
+
+fn App.shape(app: App, bindings: [(u32, u32)]) -> u64 needs { C, Vk, std.Unsafe } {
+    let size = std.mem.size_of<vkblood.abi.VkDescriptorSetLayoutBinding>()
+    let list = C.calloc(bindings.len(), size)
+    for i in 0u64..bindings.len() {
+        let (kind, stages) = bindings[i]
+        std.ffi.MutPtr.from_raw<vkblood.abi.VkDescriptorSetLayoutBinding>(list + i * size).write(vkblood.abi.VkDescriptorSetLayoutBinding {
+            binding: i.to_u32(), descriptorType: kind, descriptorCount: 1u32, stageFlags: stages, ..vkblood.abi.VkDescriptorSetLayoutBinding.zero()
+        })
+    }
+    app.create(c"vkCreateDescriptorSetLayout", vkblood.abi.VkDescriptorSetLayoutCreateInfo { bindingCount: bindings.len().to_u32(), pBindings: list, ..vkblood.abi.VkDescriptorSetLayoutCreateInfo.zero() })
+}
+
+fn App.layout(app: App, shape: u64, push: u32) -> u64 needs { C, Vk, std.Unsafe } {
+    app.create(c"vkCreatePipelineLayout", vkblood.abi.VkPipelineLayoutCreateInfo {
+        setLayoutCount: 1u32, pSetLayouts: put(shape), pushConstantRangeCount: if push > 0u32 { 1u32 } else { 0u32 },
+        pPushConstantRanges: put(vkblood.abi.VkPushConstantRange { stageFlags: 16u32, offset: 0u32, size: push }),
+        ..vkblood.abi.VkPipelineLayoutCreateInfo.zero()
+    })
+}
+
+fn App.set(app: App, shape: u64) -> u64 needs { C, Vk, std.Unsafe } {
+    app.allocate(c"vkAllocateDescriptorSets", vkblood.abi.VkDescriptorSetAllocateInfo { descriptorPool: app.sets, descriptorSetCount: 1u32, pSetLayouts: put(shape), ..vkblood.abi.VkDescriptorSetAllocateInfo.zero() })
+}
+
+fn App.fill(app: App, set: u64, binding: u32, kind: u32, buffer: u64) needs { C, Vk, std.Unsafe } {
+    Vk.update_sets(app.at(c"vkUpdateDescriptorSets"), app.device, 1u32, put(vkblood.abi.VkWriteDescriptorSet {
+        dstSet: set, dstBinding: binding, descriptorCount: 1u32, descriptorType: kind,
+        pImageInfo: put(vkblood.abi.VkDescriptorImageInfo { sampler: app.sampler, imageView: app.texture_view, imageLayout: READ_ONLY }),
+        pBufferInfo: put(vkblood.abi.VkDescriptorBufferInfo { buffer, offset: 0u64, range: 256u64 }),
+        ..vkblood.abi.VkWriteDescriptorSet.zero()
+    }), 0u32, 0u64)
+}
+
+fn App.change(app: App, cb: u64, image: u64, to: u32) needs { C, Vk, std.Unsafe } {
+    Vk.barrier(app.at(c"vkCmdPipelineBarrier"), cb, 0x10000u32, 0x10000u32, 0u32, 0u32, 0u64, 0u32, 0u64, 1u32, put(vkblood.abi.VkImageMemoryBarrier {
+        srcAccessMask: 0x10000u32, dstAccessMask: 0x18000u32, newLayout: to, srcQueueFamilyIndex: 0xFFFFFFFFu32, dstQueueFamilyIndex: 0xFFFFFFFFu32,
+        image, subresourceRange: whole(), ..vkblood.abi.VkImageMemoryBarrier.zero()
+    }))
+}
+
+fn App.run(app: App, fault: Fault) needs { C, Vk, std.Unsafe } {
+    let buffer = app.buffer()
+    let (set, compute_set) = (app.set(app.draw_shape), app.set(app.compute_shape))
+    app.fill(set, 0u32, 6u32, buffer)
+    app.fill(set, 1u32, 1u32, 0u64)
+    app.fill(compute_set, 0u32, 7u32, buffer)
+    let cb = app.allocate(c"vkAllocateCommandBuffers", vkblood.abi.VkCommandBufferAllocateInfo { commandPool: app.commands, commandBufferCount: 1u32, ..vkblood.abi.VkCommandBufferAllocateInfo.zero() })
+    assert Vk.begin(app.at(c"vkBeginCommandBuffer"), cb, put(vkblood.abi.VkCommandBufferBeginInfo.zero())) == 0i32
+
+    Vk.bind_pipeline(app.at(c"vkCmdBindPipeline"), cb, COMPUTE_POINT, app.compute)
+    if fault != Fault.NoComputeSet { Vk.bind_sets(app.at(c"vkCmdBindDescriptorSets"), cb, COMPUTE_POINT, app.compute_layout, 0u32, 1u32, put(compute_set), 0u32, 0u64) }
+    Vk.dispatch(app.at(c"vkCmdDispatch"), cb, 1u32, 1u32, 1u32)
+
+    app.change(cb, app.target, COLOR)
+    app.change(cb, app.texture, if fault == Fault.WrongLayout { GENERAL } else { READ_ONLY })
+    Vk.begin_rendering(app.at(c"vkCmdBeginRendering"), cb, put(vkblood.abi.VkRenderingInfo {
+        renderArea: area(), layerCount: 1u32, colorAttachmentCount: 1u32,
+        pColorAttachments: put(vkblood.abi.VkRenderingAttachmentInfo { imageView: app.target_view, imageLayout: COLOR, loadOp: 1u32, ..vkblood.abi.VkRenderingAttachmentInfo.zero() }),
+        ..vkblood.abi.VkRenderingInfo.zero()
+    }))
+    if fault != Fault.NoPipeline { Vk.bind_pipeline(app.at(c"vkCmdBindPipeline"), cb, GRAPHICS, if fault == Fault.WrongFormat { app.draw_bgra } else { app.draw }) }
+    if fault != Fault.NoSet { Vk.bind_sets(app.at(c"vkCmdBindDescriptorSets"), cb, GRAPHICS, app.draw_layout, 0u32, 1u32, put(set), 0u32, 0u64) }
+    if fault != Fault.NoPush { Vk.push(app.at(c"vkCmdPushConstants"), cb, app.draw_layout, 16u32, 0u32, 16u32, put([0.0f32; 4])) }
+    if fault == Fault.DeadBuffer { Vk.destroy(app.at(c"vkDestroyBuffer"), app.device, buffer, 0u64) }
+    Vk.draw(app.at(c"vkCmdDraw"), cb, 3u32, 1u32, 0u32, 0u32)
+    Vk.end_rendering(app.at(c"vkCmdEndRendering"), cb)
+    let _ = Vk.end(app.at(c"vkEndCommandBuffer"), cb)
+
+    // Only what is legal, or refused by the layer's own check at submit, goes to the driver.
+    if fault == Fault.DeadAtSubmit { Vk.destroy(app.at(c"vkDestroyBuffer"), app.device, buffer, 0u64) }
+    if fault == Fault.Nothing || fault == Fault.DeadAtSubmit {
+        let _ = Vk.submit(app.at(c"vkQueueSubmit"), app.queue, 1u32, put(vkblood.abi.VkSubmitInfo { commandBufferCount: 1u32, pCommandBuffers: put(cb), ..vkblood.abi.VkSubmitInfo.zero() }), 0u64)
+        let _ = Vk.end(app.at(c"vkDeviceWaitIdle"), app.device)
+    }
+}
+
+fn whole() -> vkblood.abi.VkImageSubresourceRange { vkblood.abi.VkImageSubresourceRange { aspectMask: 1u32, baseMipLevel: 0u32, levelCount: 1u32, baseArrayLayer: 0u32, layerCount: 1u32 } }
+fn area() -> vkblood.abi.VkRect2D { vkblood.abi.VkRect2D { extent: vkblood.abi.VkExtent2D { width: 16u32, height: 16u32 }, ..vkblood.abi.VkRect2D.zero() } }
+
+fn start() -> App needs { C, Vk, std.Unsafe } {
+    let gipa = C.dlsym(C.dlopen(c"libvulkan.so.1", 2i32), c"vkGetInstanceProcAddr")
+    assert gipa != 0u64
+    let out = put(0u64)
+    let info = vkblood.abi.VkInstanceCreateInfo { pApplicationInfo: put(vkblood.abi.VkApplicationInfo { apiVersion: 0x403000u32, ..vkblood.abi.VkApplicationInfo.zero() }), ..vkblood.abi.VkInstanceCreateInfo.zero() }
+    assert Vk.create_instance(Vk.proc(gipa, 0u64, c"vkCreateInstance"), put(info), 0u64, out) == 0i32
+    let instance = read(out)
+    assert Vk.list(Vk.proc(gipa, instance, c"vkEnumeratePhysicalDevices"), instance, put(1u32), out) >= 0i32
+    let gpu = read(out)
+    let queue = vkblood.abi.VkDeviceQueueCreateInfo { queueCount: 1u32, pQueuePriorities: put(1.0f32), ..vkblood.abi.VkDeviceQueueCreateInfo.zero() }
+    let wanted = vkblood.abi.VkDeviceCreateInfo {
+        pNext: put(vkblood.abi.VkPhysicalDeviceVulkan13Features { dynamicRendering: 1u32, maintenance4: 1u32, ..vkblood.abi.VkPhysicalDeviceVulkan13Features.zero() }),
+        queueCreateInfoCount: 1u32, pQueueCreateInfos: put(queue), ..vkblood.abi.VkDeviceCreateInfo.zero()
+    }
+    assert Vk.create(Vk.proc(gipa, instance, c"vkCreateDevice"), gpu, put(wanted), 0u64, out) == 0i32
+    let device = read(out)
+    Vk.queue(Vk.proc(gipa, instance, c"vkGetDeviceQueue"), device, 0u32, 0u32, out)
+    let a = App {
+        gipa, instance, gpu, device, queue: read(out), commands: 0u64, sets: 0u64,
+        draw_shape: 0u64, draw_layout: 0u64, draw: 0u64, draw_bgra: 0u64, compute_shape: 0u64, compute_layout: 0u64, compute: 0u64,
+        target: 0u64, target_view: 0u64, texture: 0u64, texture_view: 0u64, sampler: 0u64,
+    }
+    a.commands = a.create(c"vkCreateCommandPool", vkblood.abi.VkCommandPoolCreateInfo.zero())
+    let sizes = [6u32, 32u32, 1u32, 32u32, 7u32, 32u32]
+    a.sets = a.create(c"vkCreateDescriptorPool", vkblood.abi.VkDescriptorPoolCreateInfo { maxSets: 32u32, poolSizeCount: 3u32, pPoolSizes: put(sizes), ..vkblood.abi.VkDescriptorPoolCreateInfo.zero() })
+    a.sampler = a.create(c"vkCreateSampler", vkblood.abi.VkSamplerCreateInfo.zero())
+    let (target, target_view) = a.image(0x10u32)
+    let (texture, texture_view) = a.image(0x4u32)
+    a.target = target
+    a.target_view = target_view
+    a.texture = texture
+    a.texture_view = texture_view
+    a.draw_shape = a.shape([(6u32, 16u32), (1u32, 16u32)])
+    a.draw_layout = a.layout(a.draw_shape, 16u32)
+    a.draw = a.graphics(RGBA8)
+    a.draw_bgra = a.graphics(BGRA8)
+    a.compute_shape = a.shape([(7u32, 32u32)])
+    a.compute_layout = a.layout(a.compute_shape, 0u32)
+    let compute = vkblood.abi.VkComputePipelineCreateInfo { stage: a.stage(32u32, COMPUTE), layout: a.compute_layout, ..vkblood.abi.VkComputePipelineCreateInfo.zero() }
+    assert Vk.pipelines(a.at(c"vkCreateComputePipelines"), device, 0u64, 1u32, put(compute), 0u64, out) == 0i32
+    a.compute = read(out)
+    a
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio } { provide { std.Unsafe } { provide { C } { provide { Vk } {
+    let app = start()
+    let cases = [
+        (Fault.Nothing, ""),
+        (Fault.NoPipeline, "VUID-vkCmdDraw-None-08606"),
+        (Fault.NoSet, "VUID-vkCmdDraw-None-08600"),
+        (Fault.NoPush, "VUID-vkCmdDraw-None-08601"),
+        (Fault.DeadBuffer, "VUID-vkCmdDraw-None-08114"),
+        (Fault.WrongLayout, "VUID-vkCmdDraw-imageLayout-00344"),
+        (Fault.WrongFormat, "VUID-vkCmdDraw-dynamicRenderingUnusedAttachments-08910"),
+        (Fault.NoComputeSet, "VUID-vkCmdDispatch-None-08600"),
+        (Fault.DeadAtSubmit, "VUID-vkQueueSubmit-pCommandBuffers-00070"),
+        (Fault.Nothing, ""),
+    ]
+    for (fault, rule) in cases {
+        std.sys.Stdio.eprintln("case: $rule")
+        app.run(fault)
+    }
+    0u8
+} } } }

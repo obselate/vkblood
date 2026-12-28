@@ -1,0 +1,220 @@
+namespace vkblood.draws
+
+// Device: driver's vkGetDeviceProcAddr, message function and instance, features, first queue used and whether there
+// were more, queue flags | family << 32 for each family and then their number, whether the index buffer may be null,
+// next function for each hook
+const X_GDPA: u64 = 6u64
+pub const D_SUBMIT_MESSAGE: u64 = 7u64
+pub const D_INSTANCE: u64 = 8u64
+pub const X_NULL_DESCRIPTOR: u64 = 9u64
+pub const X_ROBUST_BUFFERS: u64 = 10u64
+pub const X_UNUSED_ATTACHMENTS: u64 = 11u64
+pub const X_MIXED_SAMPLES: u64 = 12u64
+const X_QUEUE: u64 = 13u64
+const X_MANY_QUEUES: u64 = 14u64
+pub const X_FAMILIES: u64 = 15u64
+pub const X_FAMILY_ROOM: u64 = 16u64
+pub const X_NULL_INDEX: u64 = 32u64
+const X_NEXT: u64 = 33u64
+// Instance: next vkGetInstanceProcAddr, message function, handle
+const Z_GIPA: u64 = 6u64
+const Z_SUBMIT_MESSAGE: u64 = 7u64
+const Z_HANDLE: u64 = 8u64
+
+// The next layer's or driver's function for a hook.
+pub fn next(d: u64, slot: u64) -> u64 needs { std.Unsafe } { get(d, X_NEXT + slot) }
+
+// Extensions that let the attachments have other sample counts than the pipeline.
+const MIXED_SAMPLES: [str; 4] = [
+    "VK_AMD_mixed_attachment_samples", "VK_NV_framebuffer_mixed_samples", "VK_EXT_multisampled_render_to_single_sampled", "VK_NV_coverage_reduction_mode",
+]
+
+fn text_at(p: u64) -> str needs { State } {
+    let n = State.strlen(p)
+    let b = Vec.filled<u8>(n, 0u8)
+    let _ = State.copy_name(mut b, p, n)
+    try { std.bytes.to_str(b.view_of())? } catch { std.Malformed { .. } => "" }
+}
+
+// The loader's link for this layer. It is taken off the chain, so the next layer finds its own.
+fn take_link(info: u64, stype: u32) -> u64 needs { std.Unsafe } {
+    let p = get(info, 1u64)
+    while p != 0u64 {
+        if get32(p, 0u64) == stype && get32(p, 4u64) == 0u32 {
+            let link = get(p, 3u64)
+            set(p, 3u64, get(link, 0u64))
+            return link
+        }
+        p = get(p, 1u64)
+    }
+    0u64
+}
+
+@c_fn("draws_create_instance")
+pub fn create_instance(info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let link = take_link(info, 47u32)
+    if link == 0u64 { return -3i32 }
+    let gipa = get(link, 1u64)
+    let rc = Vk.vkCreateInstance(Vk.proc_named(gipa, 0u64, std.ffi.cstr_static("vkCreateInstance")), info, alloc, out)
+    if rc == 0i32 {
+        let h = get(out, 0u64)
+        let o = track(get(h, 0u64), INSTANCE, 0u64, 3u64)
+        set(o, Z_GIPA, gipa)
+        set(o, Z_HANDLE, h)
+        set(o, Z_SUBMIT_MESSAGE, Vk.proc_named(gipa, h, std.ffi.cstr_static("vkSubmitDebugUtilsMessageEXT")))
+        let i = item<vkblood.abi.VkInstanceCreateInfo>(info, 0u64)
+        let asked = false
+        for k in 0u64..i.enabledExtensionCount.to_u64() { if State.strcmp(get(i.ppEnabledExtensionNames, k), std.ffi.cstr_static("VK_EXT_debug_utils")) == 0i32 { asked = true } }
+        if !asked { set(o, Z_SUBMIT_MESSAGE, 0u64) }
+    }
+    rc
+} } } }
+
+@c_fn("draws_destroy_instance")
+pub fn destroy_instance(h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    if h == 0u64 { return }
+    let key = get(h, 0u64)
+    let gipa = get(find(key, INSTANCE, 0u64), Z_GIPA)
+    let destroy = Vk.proc_named(gipa, h, std.ffi.cstr_static("vkDestroyInstance"))
+    dead(key, INSTANCE, 0u64)
+    Vk.vkDestroyInstance(destroy, h, alloc)
+} } } }
+
+fn read_features(o: u64, i: vkblood.abi.VkDeviceCreateInfo) needs { std.Unsafe } {
+    let r = chained(i.pNext, 1000286000u32)
+    if r != 0u64 {
+        set(o, X_ROBUST_BUFFERS, get32(r, 4u64).to_u64())
+        set(o, X_NULL_DESCRIPTOR, get32(r, 6u64).to_u64())
+    }
+    let u = chained(i.pNext, 1000499000u32)
+    if u != 0u64 { set(o, X_UNUSED_ATTACHMENTS, get32(u, 4u64).to_u64()) }
+    let m = chained(i.pNext, 1000545000u32)
+    if m != 0u64 { set(o, X_NULL_INDEX, get32(m, 4u64).to_u64()) }
+    let core = chained(i.pNext, 55u32)
+    if core != 0u64 { set(o, X_NULL_INDEX, item<vkblood.abi.VkPhysicalDeviceVulkan14Features>(core, 0u64).maintenance6.to_u64()) }
+}
+
+@c_fn("draws_create_device")
+pub fn create_device(gpu: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let link = take_link(info, 48u32)
+    let instance = find(get(gpu, 0u64), INSTANCE, 0u64)
+    if link == 0u64 || instance == 0u64 { return -3i32 }
+    let (gipa, gdpa) = (get(link, 1u64), get(link, 2u64))
+    let rc = Vk.vkCreateDevice(Vk.proc_named(gipa, 0u64, std.ffi.cstr_static("vkCreateDevice")), gpu, info, alloc, out)
+    if rc != 0i32 { return rc }
+    let i = item<vkblood.abi.VkDeviceCreateInfo>(info, 0u64)
+    let mixed = false
+    for k in 0u64..i.enabledExtensionCount.to_u64() {
+        let name = text_at(get(i.ppEnabledExtensionNames, k))
+        if MIXED_SAMPLES.any({ n => n == name }) { mixed = true }
+    }
+    let h = get(out, 0u64)
+    let o = track(get(h, 0u64), DEVICE, 0u64, X_NEXT - BODY + HOOK_COUNT)
+    set(o, X_GDPA, gdpa)
+    set(o, D_SUBMIT_MESSAGE, get(instance, Z_SUBMIT_MESSAGE))
+    set(o, D_INSTANCE, get(instance, Z_HANDLE))
+    load_next(o + X_NEXT * 8u64, gdpa, h)
+    read_features(o, i)
+    if mixed { set(o, X_MIXED_SAMPLES, 1u64) }
+    let count = State.calloc(1u64, 8u64)
+    set32(count, 0u64, X_FAMILY_ROOM.to_u32())
+    let list = State.calloc(X_FAMILY_ROOM, std.mem.size_of<vkblood.abi.VkQueueFamilyProperties>())
+    Vk.vkGetPhysicalDeviceQueueFamilyProperties(Vk.proc_named(get(instance, Z_GIPA), get(o, D_INSTANCE), std.ffi.cstr_static("vkGetPhysicalDeviceQueueFamilyProperties")), gpu, count, list)
+    for k in 0u64..get32(count, 0u64).to_u64() { set(o, X_FAMILIES + k, item<vkblood.abi.VkQueueFamilyProperties>(list, k).queueFlags.to_u64() | (k << 32u64)) }
+    set(o, X_FAMILIES + X_FAMILY_ROOM, get32(count, 0u64).to_u64())
+    State.free(count)
+    State.free(list)
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyDevice")
+pub fn destroy_device(h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    if h == 0u64 { return }
+    let key = get(h, 0u64)
+    let d = find(key, DEVICE, 0u64)
+    let destroy = next(d, N_vkDestroyDevice)
+    for o in records_of(d) {
+        if kind_of(o) == COMMANDS { drop_commands(o) } else { dead(get(o, HANDLE), kind_of(o), d) }
+    }
+    dead(key, DEVICE, 0u64)
+    Vk.vkDestroyDevice(destroy, h, alloc)
+} } } }
+
+// Whether the order of submission is the order of execution. With several queues and semaphores it need not be.
+fn in_order(d: u64, queue: u64, waits: u64) -> bool needs { std.Unsafe } {
+    let first = get(d, X_QUEUE)
+    if first == 0u64 { set(d, X_QUEUE, queue) } else if first != queue { set(d, X_MANY_QUEUES, 1u64) }
+    waits == 0u64 || get(d, X_MANY_QUEUES) == 0u64
+}
+
+fn submit(d: u64, cb: u64, check: bool, command: str, rule: str) needs { State, Vk, std.Unsafe } {
+    let c = find(cb, COMMANDS, d)
+    if c == 0u64 { return }
+    let (gone, moved) = (false, 0u64)
+    // Two queues can submit at once, and both read and change the images' layouts.
+    lock()
+    for k in 0u64..get(c, C_REF_COUNT) {
+        let e = get(c, C_REFS) + k * R_WORDS * 8u64
+        let o = get(e, R_OBJECT)
+        if !alive(o, get(e, R_GEN)) { gone = true } else if kind_of(o) == IMAGE && !submit_layouts(o, e) { moved = o }
+    }
+    unlock()
+    if get(c, C_STATE) != EXECUTABLE { bad(c, command, rule, "a command buffer was not recorded to its end.") }
+    else if gone { bad(c, command, rule, "an object the command buffer uses was destroyed or updated after it was recorded.") }
+    if moved != 0u64 && check { bad(moved, "vkCmdDraw", "None-09600", "the image is not in the layout the command buffer expects at submission.") }
+}
+
+@c_fn("draws_vkQueueSubmit")
+pub fn queue_submit(queue: u64, count: u32, infos: u64, fence: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(queue)
+    for k in 0u64..count.to_u64() {
+        let i = item<vkblood.abi.VkSubmitInfo>(infos, k)
+        let check = in_order(d, queue, i.waitSemaphoreCount.to_u64())
+        for n in 0u64..i.commandBufferCount.to_u64() { submit(d, get(i.pCommandBuffers, n), check, "vkQueueSubmit", "pCommandBuffers-00070") }
+    }
+    Vk.vkQueueSubmit(next(d, N_vkQueueSubmit), queue, count, infos, fence)
+} } } }
+
+@c_fn("draws_vkQueueSubmit2")
+pub fn queue_submit2(queue: u64, count: u32, infos: u64, fence: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(queue)
+    for k in 0u64..count.to_u64() {
+        let i = item<vkblood.abi.VkSubmitInfo2>(infos, k)
+        let check = in_order(d, queue, i.waitSemaphoreInfoCount.to_u64())
+        for n in 0u64..i.commandBufferInfoCount.to_u64() { submit(d, item<vkblood.abi.VkCommandBufferSubmitInfo>(i.pCommandBufferInfos, n).commandBuffer, check, "vkQueueSubmit2", "commandBuffer-03874") }
+    }
+    Vk.vkQueueSubmit2(next(d, N_vkQueueSubmit2), queue, count, infos, fence)
+} } } }
+
+@c_fn("draws_gdpa")
+pub fn device_proc(device: u64, name: u64) -> u64 { provide { std.Unsafe } { provide { State } { provide { Vk } { provide { Hooks } {
+    if State.strcmp(name, std.ffi.cstr_static("vkGetDeviceProcAddr")) == 0i32 { return State.gdpa().raw() }
+    let d = device_record(device)
+    if d == 0u64 { return 0u64 }
+    let slot = hook_slot(name)
+    if slot != HOOK_COUNT && next(d, slot) != 0u64 { return hook_address(slot) }
+    Vk.proc(get(d, X_GDPA), device, name)
+} } } } }
+
+@c_fn("draws_gipa")
+pub fn instance_proc(instance: u64, name: u64) -> u64 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    if State.strcmp(name, std.ffi.cstr_static("vkGetInstanceProcAddr")) == 0i32 { return State.gipa().raw() }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateInstance")) == 0i32 { return State.create_instance().raw() }
+    if instance == 0u64 { return 0u64 }
+    if State.strcmp(name, std.ffi.cstr_static("vkDestroyInstance")) == 0i32 { return State.destroy_instance().raw() }
+    if State.strcmp(name, std.ffi.cstr_static("vkCreateDevice")) == 0i32 { return State.create_device().raw() }
+    if State.strcmp(name, std.ffi.cstr_static("vkGetDeviceProcAddr")) == 0i32 { return State.gdpa().raw() }
+    let o = find(get(instance, 0u64), INSTANCE, 0u64)
+    if o == 0u64 { return 0u64 }
+    Vk.proc(get(o, Z_GIPA), instance, name)
+} } } }
+
+@c_fn("vkNegotiateLoaderLayerInterfaceVersion")
+pub fn negotiate(p: u64) -> i32 { provide { std.Unsafe } { provide { State } {
+    if get32(p, 4u64) < 2u32 { return -3i32 }
+    set32(p, 4u64, 2u32)
+    set(p, 3u64, State.gipa().raw())
+    set(p, 4u64, State.gdpa().raw())
+    set(p, 5u64, 0u64)
+    0i32
+} } }

@@ -1,0 +1,308 @@
+namespace vkblood.draws
+
+// Shader module: what read_shader found
+const M_LIST: u64 = 6u64
+// Pipeline: bind point, dynamic states that must be set, vertex bindings read, push dwords read, push range id,
+// attachments, number of bindings used, then set | type << 32, first slot, compatibility id, size for each
+pub const G_POINT: u64 = 6u64
+pub const G_DYNAMIC: u64 = 7u64
+pub const G_VERTEX: u64 = 8u64
+pub const G_PUSH: u64 = 9u64
+pub const G_PUSH_ID: u64 = 10u64
+pub const G_ATTACHMENTS: u64 = 11u64
+pub const G_USED: u64 = 24u64
+pub const G_LIST: u64 = 25u64
+// Attachments, the same in a pipeline and a command buffer: count, 8 formats, depth, stencil, view mask, samples
+pub const A_COUNT: u64 = 0u64
+pub const A_FORMAT: u64 = 1u64
+pub const A_DEPTH: u64 = 9u64
+pub const A_STENCIL: u64 = 10u64
+pub const A_VIEWS: u64 = 11u64
+pub const A_SAMPLES: u64 = 12u64
+// The count when a render pass object describes the attachments. They are not compared then.
+pub const A_UNKNOWN: u64 = 0xFFu64
+// Render pass: attachments, then initial | final << 32 for each, and the same for its stencil plane
+pub const Q_COUNT: u64 = 6u64
+pub const Q_LIST: u64 = 7u64
+// Framebuffer: attachments, then view and generation for each
+pub const F_COUNT: u64 = 6u64
+pub const F_LIST: u64 = 7u64
+
+// Bits of G_DYNAMIC
+pub const DYN_VIEWPORT: u64 = 1u64
+pub const DYN_SCISSOR: u64 = 2u64
+pub const DYN_VIEWPORT_COUNT: u64 = 4u64
+pub const DYN_SCISSOR_COUNT: u64 = 8u64
+// A pipeline whose dynamic states are not known
+pub const DYN_ANY: u64 = 16u64
+// VkPipelineCreateFlags2
+const LIBRARY: u64 = 0x800u64
+const OTHER_DESCRIPTORS: u64 = 0x1020000000u64
+
+fn shader_words(code: u64, bytes: u64) -> Vec<u64> needs { State } {
+    let words = Vec.filled<u32>(bytes / 4u64, 0u32)
+    let _ = State.copy_out(mut words, code, bytes / 4u64 * 4u64)
+    read_shader(words.view_of())
+}
+
+@c_fn("draws_vkCreateShaderModule")
+pub fn create_shader(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateShaderModule(next(d, N_vkCreateShaderModule), device, info, alloc, out)
+    if rc == 0i32 {
+        let i = item<vkblood.abi.VkShaderModuleCreateInfo>(info, 0u64)
+        let words = shader_words(i.pCode, i.codeSize)
+        let o = track(get(out, 0u64), SHADER, d, words.len())
+        for k in 0u64..words.len() { set(o, M_LIST + k, words[k]) }
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyShaderModule")
+pub fn destroy_shader(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, SHADER, d)
+    Vk.vkDestroyShaderModule(next(d, N_vkDestroyShaderModule), device, h, alloc)
+} } } }
+
+fn model_fits(model: u64, stage: u32) -> bool {
+    match stage {
+        1u32 => model == 0u64,
+        2u32 => model == 1u64,
+        4u32 => model == 2u64,
+        8u32 => model == 3u64,
+        16u32 => model == 4u64,
+        32u32 => model == 5u64,
+        _ => model > 5u64,
+    }
+}
+
+// The words of the entry point a stage runs. Empty when the application did not give the code.
+fn stage_entry(d: u64, st: vkblood.abi.VkPipelineShaderStageCreateInfo) -> Vec<u64> needs { State, std.Unsafe } {
+    let all = Vec.new<u64>()
+    let module = find(st.module, SHADER, d)
+    let inline = chained(st.pNext, 16u32)
+    if module != 0u64 {
+        let n = 1u64
+        for _ in 0u64..get(module, M_LIST) { n += E_BINDINGS + get(module, M_LIST + n + E_COUNT) }
+        for k in 0u64..n { all.push(get(module, M_LIST + k)) }
+    } else if inline != 0u64 {
+        let i = item<vkblood.abi.VkShaderModuleCreateInfo>(inline, 0u64)
+        all = shader_words(i.pCode, i.codeSize)
+    } else { return all }
+    let length = State.strlen(st.pName)
+    let name = Vec.filled<u8>(length, 0u8)
+    let _ = State.copy_name(mut name, st.pName, length)
+    let hash = hash_name(name.view_of())
+    let out = Vec.new<u64>()
+    let e = 1u64
+    for _ in 0u64..all[0] {
+        let n = E_BINDINGS + all[e + E_COUNT]
+        if all[e + E_NAME] == hash && model_fits(all[e + E_MODEL], st.stage) {
+            for k in e..e + n { out.push(all[k]) }
+            return out
+        }
+        e += n
+    }
+    out
+}
+
+// What a pipeline's shaders use, collected over its stages.
+struct Needs {
+    push: u64
+    inputs: u64
+    list: Vec<(u64, u64, u64, u64)>
+}
+
+// VkPipelineCreateFlags2CreateInfo replaces the flags in the create info.
+fn flags_of(flags: u32, next: u64) -> u64 needs { std.Unsafe } {
+    let more = chained(next, 1000470005u32)
+    if more != 0u64 { get(more, 2u64) } else { flags.to_u64() }
+}
+
+fn Needs.add(mut n: Needs, layout: u64, entry: [u64], flags: u64) needs { std.Unsafe } {
+    if entry.len() == 0u64 || layout == 0u64 { return }
+    n.push |= entry[E_PUSH]
+    if entry[E_MODEL] == 0u64 { n.inputs = entry[E_INPUTS] }
+    // Descriptors in a buffer or heap are not followed.
+    if flags & OTHER_DESCRIPTORS != 0u64 { return }
+    for k in 0u64..entry[E_COUNT] {
+        let (number, binding) = (entry[E_BINDINGS + k] >> 32u64, entry[E_BINDINGS + k] & 0xFFFFFFFFu64)
+        if number >= get(layout, P_SETS) { continue }
+        let (kind, slot, size) = binding_slots(get(layout, P_SHAPES + number), binding)
+        let u = (number | (kind << 32u64), slot, get(layout, P_COMPAT + number), size)
+        if !n.list.any({ x => x.0 == u.0 && x.1 == u.1 }) { n.list.push(u) }
+    }
+}
+
+fn track_pipeline(d: u64, h: u64, point: u64, layout: u64, n: Needs) -> u64 needs { State, std.Unsafe } {
+    let o = track(h, PIPELINE, d, G_LIST - BODY + n.list.len() * 4u64)
+    set(o, G_POINT, point)
+    set(o, G_PUSH, n.push)
+    if layout != 0u64 { set(o, G_PUSH_ID, get(layout, P_PUSH)) }
+    set(o, G_USED, n.list.len())
+    for k in 0u64..n.list.len() {
+        set(o, G_LIST + k * 4u64, n.list[k].0)
+        set(o, G_LIST + k * 4u64 + 1u64, n.list[k].1)
+        set(o, G_LIST + k * 4u64 + 2u64, n.list[k].2)
+        set(o, G_LIST + k * 4u64 + 3u64, n.list[k].3)
+    }
+    o
+}
+
+@c_fn("draws_vkCreateGraphicsPipelines")
+pub fn create_graphics(device: u64, cache: u64, count: u32, infos: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateGraphicsPipelines(next(d, N_vkCreateGraphicsPipelines), device, cache, count, infos, alloc, out)
+    if rc < 0i32 { return rc }
+    for k in 0u64..count.to_u64() {
+        if get(out, k) == 0u64 { continue }
+        let i = item<vkblood.abi.VkGraphicsPipelineCreateInfo>(infos, k)
+        let layout = find(i.layout, PIPE_LAYOUT, d)
+        let n = Needs { push: 0u64, inputs: 0u64, list: Vec.new<(u64, u64, u64, u64)>() }
+        let flags = flags_of(i.flags, i.pNext)
+        // The parts of a pipeline made from libraries are not followed, so nothing is asked of its state.
+        if flags & LIBRARY != 0u64 || chained(i.pNext, 1000290000u32) != 0u64 {
+            let o = track_pipeline(d, get(out, k), 0u64, 0u64, n)
+            set(o, G_DYNAMIC, DYN_ANY)
+            set(o, G_ATTACHMENTS + A_COUNT, A_UNKNOWN)
+            continue
+        }
+        for s in 0u64..i.stageCount.to_u64() { n.add(layout, stage_entry(d, item<vkblood.abi.VkPipelineShaderStageCreateInfo>(i.pStages, s)).view_of(), flags) }
+        let o = track_pipeline(d, get(out, k), 0u64, layout, n)
+
+        let (dynamic, any_vertex, any_samples) = (0u64, false, false)
+        if i.pDynamicState != 0u64 {
+            let dy = item<vkblood.abi.VkPipelineDynamicStateCreateInfo>(i.pDynamicState, 0u64)
+            for s in 0u64..dy.dynamicStateCount.to_u64() {
+                match get32(dy.pDynamicStates, s) {
+                    0u32 => dynamic |= DYN_VIEWPORT,
+                    1u32 => dynamic |= DYN_SCISSOR,
+                    1000267003u32 => dynamic |= DYN_VIEWPORT_COUNT,
+                    1000267004u32 => dynamic |= DYN_SCISSOR_COUNT,
+                    1000352000u32 => any_vertex = true,
+                    1000455005u32 => any_samples = true,
+                    1000377001u32 => any_samples = true,
+                    _ => {},
+                }
+            }
+        }
+        set(o, G_DYNAMIC, dynamic)
+        if !any_vertex && i.pVertexInputState != 0u64 {
+            let vi = item<vkblood.abi.VkPipelineVertexInputStateCreateInfo>(i.pVertexInputState, 0u64)
+            let mask = 0u64
+            for a in 0u64..vi.vertexAttributeDescriptionCount.to_u64() {
+                let at = item<vkblood.abi.VkVertexInputAttributeDescription>(vi.pVertexAttributeDescriptions, a)
+                if at.location < 64u32 && n.inputs & (1u64 << at.location.to_u64()) != 0u64 { mask |= 1u64 << at.binding.to_u64() }
+            }
+            set(o, G_VERTEX, mask)
+        }
+
+        let a = o + G_ATTACHMENTS * 8u64
+        let discard = i.pRasterizationState != 0u64 && item<vkblood.abi.VkPipelineRasterizationStateCreateInfo>(i.pRasterizationState, 0u64).rasterizerDiscardEnable != 0u32
+        if !discard && !any_samples && i.pMultisampleState != 0u64 { set(a, A_SAMPLES, item<vkblood.abi.VkPipelineMultisampleStateCreateInfo>(i.pMultisampleState, 0u64).rasterizationSamples.to_u64()) }
+        let r = chained(i.pNext, 1000044002u32)
+        if i.renderPass != 0u64 || discard { set(a, A_COUNT, A_UNKNOWN) } else if r != 0u64 {
+            let ri = item<vkblood.abi.VkPipelineRenderingCreateInfo>(r, 0u64)
+            set(a, A_COUNT, ri.colorAttachmentCount.to_u64())
+            for c in 0u64..std.num.min(ri.colorAttachmentCount.to_u64(), 8u64) { set(a, A_FORMAT + c, get32(ri.pColorAttachmentFormats, c).to_u64()) }
+            set(a, A_DEPTH, ri.depthAttachmentFormat.to_u64())
+            set(a, A_STENCIL, ri.stencilAttachmentFormat.to_u64())
+            set(a, A_VIEWS, ri.viewMask.to_u64())
+        }
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkCreateComputePipelines")
+pub fn create_compute(device: u64, cache: u64, count: u32, infos: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateComputePipelines(next(d, N_vkCreateComputePipelines), device, cache, count, infos, alloc, out)
+    if rc < 0i32 { return rc }
+    for k in 0u64..count.to_u64() {
+        if get(out, k) == 0u64 { continue }
+        let i = item<vkblood.abi.VkComputePipelineCreateInfo>(infos, k)
+        let layout = find(i.layout, PIPE_LAYOUT, d)
+        let n = Needs { push: 0u64, inputs: 0u64, list: Vec.new<(u64, u64, u64, u64)>() }
+        n.add(layout, stage_entry(d, i.stage).view_of(), flags_of(i.flags, i.pNext))
+        let _ = track_pipeline(d, get(out, k), 1u64, layout, n)
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyPipeline")
+pub fn destroy_pipeline(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, PIPELINE, d)
+    Vk.vkDestroyPipeline(next(d, N_vkDestroyPipeline), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkCreateRenderPass")
+pub fn create_pass(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateRenderPass(next(d, N_vkCreateRenderPass), device, info, alloc, out)
+    if rc == 0i32 {
+        let i = item<vkblood.abi.VkRenderPassCreateInfo>(info, 0u64)
+        let o = track(get(out, 0u64), PASS, d, 1u64 + i.attachmentCount.to_u64() * 2u64)
+        set(o, Q_COUNT, i.attachmentCount.to_u64())
+        for k in 0u64..i.attachmentCount.to_u64() {
+            let a = item<vkblood.abi.VkAttachmentDescription>(i.pAttachments, k)
+            let both = a.initialLayout.to_u64() | (a.finalLayout.to_u64() << 32u64)
+            set(o, Q_LIST + k * 2u64, both)
+            set(o, Q_LIST + k * 2u64 + 1u64, both)
+        }
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkCreateRenderPass2")
+pub fn create_pass2(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateRenderPass2(next(d, N_vkCreateRenderPass2), device, info, alloc, out)
+    if rc == 0i32 {
+        let i = item<vkblood.abi.VkRenderPassCreateInfo2>(info, 0u64)
+        let o = track(get(out, 0u64), PASS, d, 1u64 + i.attachmentCount.to_u64() * 2u64)
+        set(o, Q_COUNT, i.attachmentCount.to_u64())
+        for k in 0u64..i.attachmentCount.to_u64() {
+            let a = item<vkblood.abi.VkAttachmentDescription2>(i.pAttachments, k)
+            let both = a.initialLayout.to_u64() | (a.finalLayout.to_u64() << 32u64)
+            let stencil = chained(a.pNext, 1000241002u32)
+            set(o, Q_LIST + k * 2u64, both)
+            set(o, Q_LIST + k * 2u64 + 1u64, if stencil == 0u64 { both } else { get(stencil, 2u64) })
+        }
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyRenderPass")
+pub fn destroy_pass(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, PASS, d)
+    Vk.vkDestroyRenderPass(next(d, N_vkDestroyRenderPass), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkCreateFramebuffer")
+pub fn create_framebuffer(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateFramebuffer(next(d, N_vkCreateFramebuffer), device, info, alloc, out)
+    if rc == 0i32 {
+        let i = item<vkblood.abi.VkFramebufferCreateInfo>(info, 0u64)
+        // An imageless framebuffer gets its views when the render pass begins.
+        let n = if i.flags & 1u32 != 0u32 { 0u64 } else { i.attachmentCount.to_u64() }
+        let o = track(get(out, 0u64), FRAMEBUFFER, d, 1u64 + n * 2u64)
+        set(o, F_COUNT, n)
+        for k in 0u64..n {
+            let v = find(get(i.pAttachments, k), VIEW, d)
+            set(o, F_LIST + k * 2u64, v)
+            if v != 0u64 { set(o, F_LIST + k * 2u64 + 1u64, get(v, GEN)) }
+        }
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyFramebuffer")
+pub fn destroy_framebuffer(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, FRAMEBUFFER, d)
+    Vk.vkDestroyFramebuffer(next(d, N_vkDestroyFramebuffer), device, h, alloc)
+} } } }

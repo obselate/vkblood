@@ -65,7 +65,8 @@ jobs:
           ln -s libvulkan.so.1 "${PKG}/lib/libvulkan.so"
           cp dist/lib/pkgconfig/vulkan.pc "${PKG}/lib/pkgconfig/vulkan.pc"
           cp -R dist/include/vulkan dist/include/vk_video "${PKG}/include/"
-          cp -R dist/share/cmake "${PKG}/share/"
+          cp dist/lib/libVkLayer_blood_draws.so "${PKG}/lib/"
+          cp -R dist/share/cmake dist/share/vulkan "${PKG}/share/"
           cp README.md LICENSE-MIT LICENSE-APACHE "${PKG}/"
 
           echo "=== GLIBC symbol versions ==="
