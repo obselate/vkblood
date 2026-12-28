@@ -208,6 +208,26 @@ priv fn is_custom_cabi(name: str) -> bool {
     false
 }
 
+priv fn read_u32_le(s: str, off: u64) -> u64 {
+    s.byte(off).to_u64() |
+    (s.byte(off + 1u64).to_u64() << 8u64) |
+    (s.byte(off + 2u64).to_u64() << 16u64) |
+    (s.byte(off + 3u64).to_u64() << 24u64)
+}
+
+priv fn rotl32(v: u64, r: u64) -> u64 {
+    ((v << r) | (v >> (32u64 - r))) & 0xFFFFFFFFu64
+}
+
+priv fn vk_name_hash32(s: str) -> u32 {
+    let n = s.len()
+    let w0 = read_u32_le(s, 2u64)
+    let w1 = read_u32_le(s, (n >> 1u64) - 2u64)
+    let w2 = read_u32_le(s, n - 4u64)
+    let x = (w0 ^ rotl32(w1, 7u64) ^ rotl32(w2, 13u64) ^ n) & 0xFFFFFFFFu64
+    ((x * 0x9E3779B1u64) & 0xFFFFFFFFu64).to_u32()
+}
+
 priv fn primitive_blood_type(ct: str) -> Option<str> {
     if ct == "void" { return .Some("u64") }
     if ct == "char" { return .Some("u8") }
@@ -1219,17 +1239,40 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
     dl.push_str("pub fn VkInstanceDispatch.load(gipa: u64, instance: u64) -> VkInstanceDispatch needs { VkIcdDispatch, std.mem.Arena } {\n")
     dl.push_str("    let d = VkInstanceDispatch { vkGetInstanceProcAddr: gipa }\n")
     for c in inst_cmds {
-        dl.push_str("    d.$c = load_proc(gipa, instance, \"$c\")\n")
+        dl.push_str("    d.$c = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static(\"$c\"))\n")
     }
     dl.push_str("    d\n}\n\n")
 
     dl.push_str("@repr(C) @derive(Copy)\n")
     dl.push_str("pub struct VkDeviceDispatch {\n")
-    let dev_cmds = Vec.new<str>()
-    let dev_slots = Map.new<str, u64>()
+    let dev_eligible = Set.new<str>()
     for c in dispatch_names {
         if !is_inst_level_cmd(c) && c != "vkCreateInstance" && c != "vkEnumerateInstanceExtensionProperties" &&
            c != "vkEnumerateInstanceLayerProperties" && c != "vkEnumerateInstanceVersion" && c != "vkGetInstanceProcAddr" {
+            let _ = dev_eligible.insert(c.clone())
+        }
+    }
+    let hot_dev_cmds = [
+        "vkCmdDrawIndexed", "vkCmdDraw", "vkCmdBindPipeline", "vkCmdBindDescriptorSets",
+        "vkCmdPushConstants", "vkCmdBindVertexBuffers", "vkCmdBindIndexBuffer",
+        "vkCmdSetViewport", "vkCmdSetScissor", "vkCmdDispatch",
+        "vkCmdPipelineBarrier", "vkCmdPipelineBarrier2",
+        "vkCmdBeginRenderPass", "vkCmdEndRenderPass",
+        "vkCmdBeginRendering", "vkCmdEndRendering",
+        "vkAllocateCommandBuffers", "vkFreeCommandBuffers",
+    ]
+    let dev_cmds = Vec.new<str>()
+    let dev_slots = Map.new<str, u64>()
+    for hc in hot_dev_cmds {
+        if dev_eligible.contains(hc) && !dev_slots.contains(hc) {
+            let slot = dev_cmds.len()
+            dev_slots.insert(hc.clone(), slot)
+            dev_cmds.push(hc.clone())
+            dl.push_str("    pub $hc: u64 = 0u64\n")
+        }
+    }
+    for c in dispatch_names {
+        if dev_eligible.contains(c) && !dev_slots.contains(c) {
             let slot = dev_cmds.len()
             dev_slots.insert(c.clone(), slot)
             dev_cmds.push(c.clone())
@@ -1240,7 +1283,7 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
     dl.push_str("pub fn VkDeviceDispatch.load(gdpa: u64, device: u64) -> VkDeviceDispatch needs { VkIcdDispatch, std.mem.Arena } {\n")
     dl.push_str("    let d = VkDeviceDispatch {}\n")
     for c in dev_cmds {
-        dl.push_str("    d.$c = load_proc(gdpa, device, \"$c\")\n")
+        dl.push_str("    d.$c = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static(\"$c\"))\n")
     }
     dl.push_str("    d\n}\n\n")
     dl.push_str("pub fn load_proc(resolver: u64, handle: u64, name: str) -> u64 needs { VkIcdDispatch, std.mem.Arena } {\n")
@@ -1335,15 +1378,19 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
             sl.push_str("pub const DEV_SLOT_$cname: u64 = ${s}u64\n")
         }
     }
+    let inst_layer_count_off = (1u64 + inst_cmds.len()) * 8u64 + 20u64
+    let dev_gdpa_off = dev_cmds.len() * 8u64
     sl.push_str("pub const INST_DISP_SLOTS: u64 = ${1u64 + inst_cmds.len()}u64\n")
     sl.push_str("pub const DEV_DISP_SLOTS: u64 = ${dev_cmds.len()}u64\n")
+    sl.push_str("pub const INST_LAYER_COUNT_OFF: u64 = ${inst_layer_count_off}u64\n")
+    sl.push_str("pub const DEV_GDPA_OFF: u64 = ${dev_gdpa_off}u64\n")
     let sl_lines = count_lines(sl)
     std.sys.Fs.write("$out_dir/src/cabi_slots.blood", std.bytes.Bytes.into_vec(move sl))?
 
     // --- Emit 4: asm_trampolines/vk_trampolines.S ---
-    let tr = std.bytes.Bytes.with_capacity(32768u64)
+    let tr = std.bytes.Bytes.with_capacity(65536u64)
     tr.push_str("// Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk\n")
-    tr.push_str("// Pure assembly C ABI tail-jump trampolines reading *(u64*)(*(u64*)arg0 + byte_off).\n\n")
+    tr.push_str("// Pure assembly C ABI tail-jump trampolines, O(1) proc-addr hash tables, and fast wrappers.\n\n")
     tr.push_str("#if defined(__x86_64__)\n")
     tr.push_str(".macro BLOOD_VK_TRAMP name, byte_off\n")
     tr.push_str("    .text\n")
@@ -1385,70 +1432,393 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
             lookup_names.push(cname.clone())
         }
     }
+
+    // Build deduplicated string pool + O(1) open-addressing 3-word hash tables for GIPA (1024) and GDPA (512).
+    // Packed meta byte: 0 = empty, else (len << 2) | kind (len in [8..63], kind in [1..3]).
+    let ht_strings = Vec.new<str>()
+    let ht_str_idx = Map.new<str, u64>()
+    let gipa_sz: u64 = 1024u64
+    let gipa_mask: u64 = 1023u64
+    let gipa_names = Vec.filled<str>(gipa_sz, "")
+    let gipa_addrs = Vec.filled<str>(gipa_sz, "")
+    let gipa_meta = Vec.filled<u8>(gipa_sz, 0u8)
+
+    let specs_ht = custom_cabi_specs()
+    for si in 0u64..specs_ht.len() {
+        let nm = specs_ht[si].name
+        assert nm.len() >= 8u64 && nm.len() <= 63u64
+        let k: u8 = if specs_ht[si].scope == 1u8 { 1u8 } else { 2u8 }
+        if !ht_str_idx.contains(nm) {
+            ht_str_idx.insert(nm.clone(), ht_strings.len())
+            ht_strings.push(nm.clone())
+        }
+        let pos: u64 = (vk_name_hash32(nm) >> 22u32).to_u64()
+        loop {
+            if gipa_meta[pos] == 0u8 {
+                gipa_names[pos] = nm.clone()
+                gipa_addrs[pos] = nm.clone()
+                gipa_meta[pos] = (nm.len().to_u8() << 2u8) | k
+                break
+            }
+            pos = (pos + 1u64) & gipa_mask
+            continue
+        }
+    }
+    for li in 0u64..lookup_names.len() {
+        let nm = lookup_names[li]
+        assert nm.len() >= 8u64 && nm.len() <= 63u64
+        if !ht_str_idx.contains(nm) {
+            ht_str_idx.insert(nm.clone(), ht_strings.len())
+            ht_strings.push(nm.clone())
+        }
+        let pos: u64 = (vk_name_hash32(nm) >> 22u32).to_u64()
+        loop {
+            if gipa_meta[pos] == 0u8 {
+                gipa_names[pos] = nm.clone()
+                gipa_addrs[pos] = nm.clone()
+                gipa_meta[pos] = (nm.len().to_u8() << 2u8) | 3u8
+                break
+            }
+            pos = (pos + 1u64) & gipa_mask
+            continue
+        }
+    }
+
+    let gdpa_sz: u64 = 512u64
+    let gdpa_mask: u64 = 511u64
+    let gdpa_names = Vec.filled<str>(gdpa_sz, "")
+    let gdpa_vals = Vec.filled<str>(gdpa_sz, "")
+    let gdpa_meta = Vec.filled<u8>(gdpa_sz, 0u8)
+    for si in 0u64..specs_ht.len() {
+        if specs_ht[si].scope != 3u8 { continue }
+        let nm = specs_ht[si].name
+        assert nm.len() >= 8u64 && nm.len() <= 63u64
+        if !ht_str_idx.contains(nm) {
+            ht_str_idx.insert(nm.clone(), ht_strings.len())
+            ht_strings.push(nm.clone())
+        }
+        let pos: u64 = (vk_name_hash32(nm) >> 23u32).to_u64()
+        loop {
+            if gdpa_meta[pos] == 0u8 {
+                gdpa_names[pos] = nm.clone()
+                gdpa_vals[pos] = nm.clone()
+                gdpa_meta[pos] = (nm.len().to_u8() << 2u8) | 1u8
+                break
+            }
+            pos = (pos + 1u64) & gdpa_mask
+            continue
+        }
+    }
+    for di in 0u64..dev_cmds.len() {
+        let nm = dev_cmds[di]
+        if is_custom_cabi(nm) { continue }
+        assert nm.len() >= 8u64 && nm.len() <= 63u64
+        if !ht_str_idx.contains(nm) {
+            ht_str_idx.insert(nm.clone(), ht_strings.len())
+            ht_strings.push(nm.clone())
+        }
+        let byte_off = (dev_slots.lookup(nm) ?? 0u64) * 8u64
+        let pos: u64 = (vk_name_hash32(nm) >> 23u32).to_u64()
+        loop {
+            if gdpa_meta[pos] == 0u8 {
+                gdpa_names[pos] = nm.clone()
+                gdpa_vals[pos] = "$byte_off"
+                gdpa_meta[pos] = (nm.len().to_u8() << 2u8) | 2u8
+                break
+            }
+            pos = (pos + 1u64) & gdpa_mask
+            continue
+        }
+    }
+
+    tr.push_str("\n.section .bss\n.p2align 3\n.globl blood_vk_icd_cache_ptr\nblood_vk_icd_cache_ptr:\n    .quad 0\n")
+    tr.push_str(".p2align 3\n.globl blood_vk_icd_cache_mtx\nblood_vk_icd_cache_mtx:\n    .zero 64\n")
+
     tr.push_str("\n.section .rodata\n")
-    for idx in 0u64..lookup_names.len() {
-        tr.push_str(".Ltramp_s_$idx:\n    .asciz \"${lookup_names[idx]}\"\n")
+    for si in 0u64..ht_strings.len() {
+        tr.push_str(".Lht_s_$si:\n    .asciz \"${ht_strings[si]}\"\n")
     }
-    tr.push_str("\n.section .data.rel.ro\n.p2align 3\n.Ltramp_table:\n")
-    for idx in 0u64..lookup_names.len() {
-        tr.push_str("    .quad .Ltramp_s_$idx, ${lookup_names[idx]}\n")
+    tr.push_str(".p2align 3\n.Lgipa_meta:\n")
+    for gi in 0u64..gipa_sz {
+        tr.push_str("    .byte ${gipa_meta[gi]}\n")
     }
-    tr.push_str("    .quad 0, 0\n\n")
-    tr.push_str("#if defined(__x86_64__)\n")
+    tr.push_str(".p2align 3\n.Lgdpa_meta:\n")
+    for gi in 0u64..gdpa_sz {
+        tr.push_str("    .byte ${gdpa_meta[gi]}\n")
+    }
+
+    tr.push_str("\n.section .data.rel.ro\n.p2align 3\n.Lgipa_names:\n")
+    for gi in 0u64..gipa_sz {
+        if gipa_meta[gi] == 0u8 {
+            tr.push_str("    .quad 0\n")
+        } else {
+            let sid = ht_str_idx.lookup(gipa_names[gi]) ?? 0u64
+            tr.push_str("    .quad .Lht_s_$sid\n")
+        }
+    }
+    tr.push_str(".p2align 3\n.Lgipa_addrs:\n")
+    for gi in 0u64..gipa_sz {
+        if gipa_meta[gi] == 0u8 {
+            tr.push_str("    .quad 0\n")
+        } else {
+            tr.push_str("    .quad ${gipa_addrs[gi]}\n")
+        }
+    }
+    tr.push_str(".p2align 3\n.Lgdpa_names:\n")
+    for gi in 0u64..gdpa_sz {
+        if gdpa_meta[gi] == 0u8 {
+            tr.push_str("    .quad 0\n")
+        } else {
+            let sid = ht_str_idx.lookup(gdpa_names[gi]) ?? 0u64
+            tr.push_str("    .quad .Lht_s_$sid\n")
+        }
+    }
+    tr.push_str(".p2align 3\n.Lgdpa_vals:\n")
+    for gi in 0u64..gdpa_sz {
+        if gdpa_meta[gi] == 0u8 {
+            tr.push_str("    .quad 0\n")
+        } else {
+            tr.push_str("    .quad ${gdpa_vals[gi]}\n")
+        }
+    }
+
+    let dev_off_alloc_cb = (dev_slots.lookup("vkAllocateCommandBuffers") ?? 0u64) * 8u64
+    let dev_off_get_q = (dev_slots.lookup("vkGetDeviceQueue") ?? 0u64) * 8u64
+    let dev_off_get_q2 = (dev_slots.lookup("vkGetDeviceQueue2") ?? 0u64) * 8u64
+
+    tr.push_str("\n#if defined(__x86_64__)\n")
+    tr.push_str(".text\n.globl vkGetInstanceProcAddr\n.type vkGetInstanceProcAddr, @function\n.p2align 4\n")
+    tr.push_str("vkGetInstanceProcAddr:\n")
+    tr.push_str("    testq %rsi, %rsi\n    jz .Lgipa_ret0\n")
+    tr.push_str("    pxor %xmm0, %xmm0\n    movq %rsi, %rdx\n    andq $-16, %rdx\n    movl %esi, %ecx\n    andl $15, %ecx\n")
+    tr.push_str("    movdqa (%rdx), %xmm1\n    pcmpeqb %xmm0, %xmm1\n    pmovmskb %xmm1, %r8d\n    shrl %cl, %r8d\n")
+    tr.push_str("    testl %r8d, %r8d\n    jnz .Lgipa_len1\n")
+    tr.push_str(".Lgipa_lenloop:\n    addq $16, %rdx\n    movdqa (%rdx), %xmm1\n    pcmpeqb %xmm0, %xmm1\n    pmovmskb %xmm1, %r8d\n    testl %r8d, %r8d\n    jz .Lgipa_lenloop\n")
+    tr.push_str("    bsfl %r8d, %r8d\n    subq %rsi, %rdx\n    leaq (%rdx,%r8,1), %rcx\n    jmp .Lgipa_lendone\n")
+    tr.push_str(".Lgipa_len1:\n    bsfl %r8d, %ecx\n")
+    tr.push_str(".Lgipa_lendone:\n    cmpq $8, %rcx\n    jb .Lgipa_miss\n    cmpq $63, %rcx\n    ja .Lgipa_miss\n")
+    tr.push_str("    movl 2(%rsi), %eax\n    movq %rcx, %rdx\n    shrq $1, %rdx\n    movl -2(%rsi,%rdx,1), %r8d\n    roll $7, %r8d\n    xorl %r8d, %eax\n")
+    tr.push_str("    movl -4(%rsi,%rcx,1), %r8d\n    roll $13, %r8d\n    xorl %r8d, %eax\n    xorl %ecx, %eax\n")
+    tr.push_str("    imull $0x9e3779b1, %eax, %eax\n    shrl $22, %eax\n")
+    tr.push_str("    leaq .Lgipa_meta(%rip), %r8\n")
+    tr.push_str(".Lgipa_probe:\n    movzbl (%r8,%rax,1), %edx\n    testl %edx, %edx\n    jz .Lgipa_miss\n")
+    tr.push_str("    movl %edx, %r9d\n    shrl $2, %r9d\n    cmpl %ecx, %r9d\n    jne .Lgipa_next\n")
+    tr.push_str("    leaq .Lgipa_names(%rip), %r10\n    movq (%r10,%rax,8), %r9\n")
+    tr.push_str("    movq -8(%rsi,%rcx,1), %r11\n    cmpq -8(%r9,%rcx,1), %r11\n    jne .Lgipa_next\n")
+    tr.push_str("    xorl %r10d, %r10d\n    leaq -8(%rcx), %rdx\n")
+    tr.push_str(".Lgipa_cmp8:\n    cmpq %rdx, %r10\n    jae .Lgipa_hit\n    movq (%rsi,%r10,1), %r11\n    cmpq (%r9,%r10,1), %r11\n    jne .Lgipa_next\n    addq $8, %r10\n    jmp .Lgipa_cmp8\n")
+    tr.push_str(".Lgipa_next:\n    incl %eax\n    andl $1023, %eax\n    jmp .Lgipa_probe\n")
+    tr.push_str(".Lgipa_hit:\n    movzbl (%r8,%rax,1), %edx\n    andl $3, %edx\n")
+    tr.push_str("    leaq .Lgipa_addrs(%rip), %r11\n    cmpl $1, %edx\n    je .Lgipa_ret_addr\n")
+    tr.push_str("    testq %rdi, %rdi\n    jz .Lgipa_ret0\n    cmpl $2, %edx\n    je .Lgipa_ret_addr\n")
+    tr.push_str("    movl $inst_layer_count_off(%rdi), %ecx\n    testl %ecx, %ecx\n    jnz .Lgipa_slow\n")
+    tr.push_str(".Lgipa_ret_addr:\n    movq (%r11,%rax,8), %rax\n    ret\n")
+    tr.push_str(".Lgipa_miss:\n    testq %rdi, %rdi\n    jz .Lgipa_ret0\n")
+    tr.push_str(".Lgipa_slow:\n    jmp blood_gipa_slow@PLT\n")
+    tr.push_str(".Lgipa_ret0:\n    xorl %eax, %eax\n    ret\n")
+    tr.push_str(".size vkGetInstanceProcAddr, .-vkGetInstanceProcAddr\n\n")
+
     tr.push_str(".text\n.globl blood_vk_pd_tramp_addr\n.type blood_vk_pd_tramp_addr, @function\n.p2align 4\n")
     tr.push_str("blood_vk_pd_tramp_addr:\n")
-    tr.push_str("    leaq .Ltramp_table(%rip), %rdx\n")
-    tr.push_str(".Ltramp_loop:\n")
-    tr.push_str("    movq (%rdx), %rsi\n")
-    tr.push_str("    testq %rsi, %rsi\n")
-    tr.push_str("    jz .Ltramp_not_found\n")
-    tr.push_str("    movq %rdi, %rcx\n")
-    tr.push_str(".Ltramp_cmp:\n")
-    tr.push_str("    movzbl (%rcx), %eax\n")
-    tr.push_str("    movzbl (%rsi), %r8d\n")
-    tr.push_str("    cmpl %r8d, %eax\n")
-    tr.push_str("    jne .Ltramp_next\n")
-    tr.push_str("    testl %eax, %eax\n")
-    tr.push_str("    jz .Ltramp_found\n")
-    tr.push_str("    incq %rcx\n")
-    tr.push_str("    incq %rsi\n")
-    tr.push_str("    jmp .Ltramp_cmp\n")
-    tr.push_str(".Ltramp_next:\n")
-    tr.push_str("    addq $16, %rdx\n")
-    tr.push_str("    jmp .Ltramp_loop\n")
-    tr.push_str(".Ltramp_found:\n")
-    tr.push_str("    movq 8(%rdx), %rax\n")
-    tr.push_str("    ret\n")
-    tr.push_str(".Ltramp_not_found:\n")
-    tr.push_str("    xorl %eax, %eax\n")
-    tr.push_str("    ret\n")
-    tr.push_str(".size blood_vk_pd_tramp_addr, .-blood_vk_pd_tramp_addr\n")
+    tr.push_str("    testq %rdi, %rdi\n    jz .Lpd_ret0\n")
+    tr.push_str("    pxor %xmm0, %xmm0\n    movq %rdi, %rdx\n    andq $-16, %rdx\n    movl %edi, %ecx\n    andl $15, %ecx\n")
+    tr.push_str("    movdqa (%rdx), %xmm1\n    pcmpeqb %xmm0, %xmm1\n    pmovmskb %xmm1, %r8d\n    shrl %cl, %r8d\n")
+    tr.push_str("    testl %r8d, %r8d\n    jnz .Lpd_len1\n")
+    tr.push_str(".Lpd_lenloop:\n    addq $16, %rdx\n    movdqa (%rdx), %xmm1\n    pcmpeqb %xmm0, %xmm1\n    pmovmskb %xmm1, %r8d\n    testl %r8d, %r8d\n    jz .Lpd_lenloop\n")
+    tr.push_str("    bsfl %r8d, %r8d\n    subq %rdi, %rdx\n    leaq (%rdx,%r8,1), %rcx\n    jmp .Lpd_lendone\n")
+    tr.push_str(".Lpd_len1:\n    bsfl %r8d, %ecx\n")
+    tr.push_str(".Lpd_lendone:\n    cmpq $8, %rcx\n    jb .Lpd_ret0\n    cmpq $63, %rcx\n    ja .Lpd_ret0\n")
+    tr.push_str("    movl 2(%rdi), %eax\n    movq %rcx, %rdx\n    shrq $1, %rdx\n    movl -2(%rdi,%rdx,1), %r8d\n    roll $7, %r8d\n    xorl %r8d, %eax\n")
+    tr.push_str("    movl -4(%rdi,%rcx,1), %r8d\n    roll $13, %r8d\n    xorl %r8d, %eax\n    xorl %ecx, %eax\n")
+    tr.push_str("    imull $0x9e3779b1, %eax, %eax\n    shrl $22, %eax\n")
+    tr.push_str("    leaq .Lgipa_meta(%rip), %r8\n")
+    tr.push_str(".Lpd_probe:\n    movzbl (%r8,%rax,1), %edx\n    testl %edx, %edx\n    jz .Lpd_ret0\n")
+    tr.push_str("    movl %edx, %r9d\n    shrl $2, %r9d\n    cmpl %ecx, %r9d\n    jne .Lpd_next\n")
+    tr.push_str("    leaq .Lgipa_names(%rip), %r10\n    movq (%r10,%rax,8), %r9\n")
+    tr.push_str("    movq -8(%rdi,%rcx,1), %r11\n    cmpq -8(%r9,%rcx,1), %r11\n    jne .Lpd_next\n")
+    tr.push_str("    xorl %r10d, %r10d\n    leaq -8(%rcx), %rdx\n")
+    tr.push_str(".Lpd_cmp8:\n    cmpq %rdx, %r10\n    jae .Lpd_hit\n    movq (%rdi,%r10,1), %r11\n    cmpq (%r9,%r10,1), %r11\n    jne .Lpd_next\n    addq $8, %r10\n    jmp .Lpd_cmp8\n")
+    tr.push_str(".Lpd_next:\n    incl %eax\n    andl $1023, %eax\n    jmp .Lpd_probe\n")
+    tr.push_str(".Lpd_hit:\n    movzbl (%r8,%rax,1), %edx\n    andl $3, %edx\n    cmpl $3, %edx\n    jne .Lpd_ret0\n")
+    tr.push_str("    leaq .Lgipa_addrs(%rip), %r11\n    movq (%r11,%rax,8), %rax\n    ret\n")
+    tr.push_str(".Lpd_ret0:\n    xorl %eax, %eax\n    ret\n")
+    tr.push_str(".size blood_vk_pd_tramp_addr, .-blood_vk_pd_tramp_addr\n\n")
+
+    tr.push_str(".text\n.globl vkGetDeviceProcAddr\n.type vkGetDeviceProcAddr, @function\n.p2align 4\n")
+    tr.push_str("vkGetDeviceProcAddr:\n")
+    tr.push_str("    testq %rsi, %rsi\n    jz .Lgdpa_ret0\n")
+    tr.push_str("    pxor %xmm0, %xmm0\n    movq %rsi, %rdx\n    andq $-16, %rdx\n    movl %esi, %ecx\n    andl $15, %ecx\n")
+    tr.push_str("    movdqa (%rdx), %xmm1\n    pcmpeqb %xmm0, %xmm1\n    pmovmskb %xmm1, %r8d\n    shrl %cl, %r8d\n")
+    tr.push_str("    testl %r8d, %r8d\n    jnz .Lgdpa_len1\n")
+    tr.push_str(".Lgdpa_lenloop:\n    addq $16, %rdx\n    movdqa (%rdx), %xmm1\n    pcmpeqb %xmm0, %xmm1\n    pmovmskb %xmm1, %r8d\n    testl %r8d, %r8d\n    jz .Lgdpa_lenloop\n")
+    tr.push_str("    bsfl %r8d, %r8d\n    subq %rsi, %rdx\n    leaq (%rdx,%r8,1), %rcx\n    jmp .Lgdpa_lendone\n")
+    tr.push_str(".Lgdpa_len1:\n    bsfl %r8d, %ecx\n")
+    tr.push_str(".Lgdpa_lendone:\n    cmpq $8, %rcx\n    jb .Lgdpa_miss\n    cmpq $63, %rcx\n    ja .Lgdpa_miss\n")
+    tr.push_str("    movl 2(%rsi), %eax\n    movq %rcx, %rdx\n    shrq $1, %rdx\n    movl -2(%rsi,%rdx,1), %r8d\n    roll $7, %r8d\n    xorl %r8d, %eax\n")
+    tr.push_str("    movl -4(%rsi,%rcx,1), %r8d\n    roll $13, %r8d\n    xorl %r8d, %eax\n    xorl %ecx, %eax\n")
+    tr.push_str("    imull $0x9e3779b1, %eax, %eax\n    shrl $23, %eax\n")
+    tr.push_str("    leaq .Lgdpa_meta(%rip), %r8\n")
+    tr.push_str(".Lgdpa_probe:\n    movzbl (%r8,%rax,1), %edx\n    testl %edx, %edx\n    jz .Lgdpa_miss\n")
+    tr.push_str("    movl %edx, %r9d\n    shrl $2, %r9d\n    cmpl %ecx, %r9d\n    jne .Lgdpa_next\n")
+    tr.push_str("    leaq .Lgdpa_names(%rip), %r10\n    movq (%r10,%rax,8), %r9\n")
+    tr.push_str("    movq -8(%rsi,%rcx,1), %r11\n    cmpq -8(%r9,%rcx,1), %r11\n    jne .Lgdpa_next\n")
+    tr.push_str("    xorl %r10d, %r10d\n    leaq -8(%rcx), %rdx\n")
+    tr.push_str(".Lgdpa_cmp8:\n    cmpq %rdx, %r10\n    jae .Lgdpa_hit\n    movq (%rsi,%r10,1), %r11\n    cmpq (%r9,%r10,1), %r11\n    jne .Lgdpa_next\n    addq $8, %r10\n    jmp .Lgdpa_cmp8\n")
+    tr.push_str(".Lgdpa_next:\n    incl %eax\n    andl $511, %eax\n    jmp .Lgdpa_probe\n")
+    tr.push_str(".Lgdpa_hit:\n    movzbl (%r8,%rax,1), %edx\n    andl $3, %edx\n")
+    tr.push_str("    leaq .Lgdpa_vals(%rip), %r11\n    movq (%r11,%rax,8), %rax\n")
+    tr.push_str("    cmpl $1, %edx\n    je .Lgdpa_ret\n")
+    tr.push_str("    testq %rdi, %rdi\n    jz .Lgdpa_ret0\n    movq (%rdi), %rcx\n    movq (%rcx,%rax,1), %rax\n")
+    tr.push_str(".Lgdpa_ret:\n    ret\n")
+    tr.push_str(".Lgdpa_miss:\n    testq %rdi, %rdi\n    jz .Lgdpa_ret0\n    movq (%rdi), %rcx\n")
+    tr.push_str("    movq $dev_gdpa_off(%rcx), %rax\n    testq %rax, %rax\n    jz .Lgdpa_ret0\n    jmpq *%rax\n")
+    tr.push_str(".Lgdpa_ret0:\n    xorl %eax, %eax\n    ret\n")
+    tr.push_str(".size vkGetDeviceProcAddr, .-vkGetDeviceProcAddr\n\n")
+
+    tr.push_str(".text\n.globl vkAllocateCommandBuffers\n.type vkAllocateCommandBuffers, @function\n.p2align 4\n")
+    tr.push_str("vkAllocateCommandBuffers:\n")
+    tr.push_str("    pushq %rbx\n    pushq %r12\n    pushq %r13\n")
+    tr.push_str("    movq (%rdi), %rbx\n    movq %rsi, %r12\n    movq %rdx, %r13\n")
+    tr.push_str("    callq *$dev_off_alloc_cb(%rbx)\n")
+    tr.push_str("    testl %eax, %eax\n    jnz .Lalloc_cb_done\n")
+    tr.push_str("    testq %r12, %r12\n    jz .Lalloc_cb_done\n")
+    tr.push_str("    testq %r13, %r13\n    jz .Lalloc_cb_done\n")
+    tr.push_str("    movl 28(%r12), %ecx\n    testl %ecx, %ecx\n    jz .Lalloc_cb_done\n")
+    tr.push_str(".Lalloc_cb_loop:\n    movq (%r13), %rdx\n    testq %rdx, %rdx\n    jz .Lalloc_cb_skip\n")
+    tr.push_str("    movq %rbx, (%rdx)\n")
+    tr.push_str(".Lalloc_cb_skip:\n    addq $8, %r13\n    decl %ecx\n    jnz .Lalloc_cb_loop\n")
+    tr.push_str(".Lalloc_cb_done:\n    popq %r13\n    popq %r12\n    popq %rbx\n    ret\n")
+    tr.push_str(".size vkAllocateCommandBuffers, .-vkAllocateCommandBuffers\n\n")
+
+    tr.push_str(".text\n.globl vkGetDeviceQueue\n.type vkGetDeviceQueue, @function\n.p2align 4\n")
+    tr.push_str("vkGetDeviceQueue:\n")
+    tr.push_str("    pushq %rbx\n    pushq %r12\n    pushq %r13\n")
+    tr.push_str("    movq (%rdi), %rbx\n    movq %rcx, %r12\n")
+    tr.push_str("    callq *$dev_off_get_q(%rbx)\n")
+    tr.push_str("    testq %r12, %r12\n    jz .Lget_q_done\n    movq (%r12), %rax\n    testq %rax, %rax\n    jz .Lget_q_done\n")
+    tr.push_str("    movq %rbx, (%rax)\n")
+    tr.push_str(".Lget_q_done:\n    popq %r13\n    popq %r12\n    popq %rbx\n    ret\n")
+    tr.push_str(".size vkGetDeviceQueue, .-vkGetDeviceQueue\n\n")
+
+    tr.push_str(".text\n.globl vkGetDeviceQueue2\n.type vkGetDeviceQueue2, @function\n.p2align 4\n")
+    tr.push_str("vkGetDeviceQueue2:\n")
+    tr.push_str("    pushq %rbx\n    pushq %r12\n    pushq %r13\n")
+    tr.push_str("    movq (%rdi), %rbx\n    movq %rdx, %r12\n")
+    tr.push_str("    callq *$dev_off_get_q2(%rbx)\n")
+    tr.push_str("    testq %r12, %r12\n    jz .Lget_q2_done\n    movq (%r12), %rax\n    testq %rax, %rax\n    jz .Lget_q2_done\n")
+    tr.push_str("    movq %rbx, (%rax)\n")
+    tr.push_str(".Lget_q2_done:\n    popq %r13\n    popq %r12\n    popq %rbx\n    ret\n")
+    tr.push_str(".size vkGetDeviceQueue2, .-vkGetDeviceQueue2\n")
+
     tr.push_str("#elif defined(__aarch64__)\n")
+    tr.push_str(".text\n.globl vkGetInstanceProcAddr\n.type vkGetInstanceProcAddr, @function\n.p2align 4\n")
+    tr.push_str("vkGetInstanceProcAddr:\n")
+    tr.push_str("    cbz x1, .Lgipa_ret0\n")
+    tr.push_str("    mov x3, x1\n")
+    tr.push_str(".Lgipa_lenloop:\n    ldrb w2, [x3], #1\n    cbnz w2, .Lgipa_lenloop\n")
+    tr.push_str("    sub x3, x3, x1\n    sub x3, x3, #1\n    cmp x3, #8\n    b.lo .Lgipa_miss\n    cmp x3, #63\n    b.hi .Lgipa_miss\n")
+    tr.push_str("    ldr w4, [x1, #2]\n    lsr x5, x3, #1\n    sub x5, x5, #2\n    ldr w6, [x1, x5]\n    ror w6, w6, #25\n    eor w4, w4, w6\n")
+    tr.push_str("    sub x5, x3, #4\n    ldr w6, [x1, x5]\n    ror w6, w6, #19\n    eor w4, w4, w6\n    eor w4, w4, w3\n")
+    tr.push_str("    movz w5, #0x79b1\n    movk w5, #0x9e37, lsl #16\n    mul w4, w4, w5\n    lsr w4, w4, #22\n")
+    tr.push_str("    adrp x8, .Lgipa_meta\n    add x8, x8, :lo12:.Lgipa_meta\n")
+    tr.push_str("    adrp x10, .Lgipa_names\n    add x10, x10, :lo12:.Lgipa_names\n")
+    tr.push_str(".Lgipa_probe:\n    ldrb w2, [x8, x4]\n    cbz w2, .Lgipa_miss\n")
+    tr.push_str("    lsr w5, w2, #2\n    cmp w5, w3\n    b.ne .Lgipa_next\n")
+    tr.push_str("    ldr x9, [x10, x4, lsl #3]\n    sub x6, x3, #8\n")
+    tr.push_str("    ldr x7, [x1, x6]\n    ldr x12, [x9, x6]\n    cmp x7, x12\n    b.ne .Lgipa_next\n")
+    tr.push_str("    mov x13, #0\n")
+    tr.push_str(".Lgipa_cmp8:\n    cmp x13, x6\n    b.hs .Lgipa_hit\n    ldr x7, [x1, x13]\n    ldr x12, [x9, x13]\n    cmp x7, x12\n    b.ne .Lgipa_next\n    add x13, x13, #8\n    b .Lgipa_cmp8\n")
+    tr.push_str(".Lgipa_next:\n    add w4, w4, #1\n    and w4, w4, #1023\n    b .Lgipa_probe\n")
+    tr.push_str(".Lgipa_hit:\n    and w2, w2, #3\n    adrp x11, .Lgipa_addrs\n    add x11, x11, :lo12:.Lgipa_addrs\n")
+    tr.push_str("    cmp w2, #1\n    b.eq .Lgipa_ret_addr\n")
+    tr.push_str("    cbz x0, .Lgipa_ret0\n    cmp w2, #2\n    b.eq .Lgipa_ret_addr\n")
+    tr.push_str("    ldr w6, [x0, #$inst_layer_count_off]\n    cbnz w6, .Lgipa_slow\n")
+    tr.push_str(".Lgipa_ret_addr:\n    ldr x0, [x11, x4, lsl #3]\n    ret\n")
+    tr.push_str(".Lgipa_miss:\n    cbz x0, .Lgipa_ret0\n")
+    tr.push_str(".Lgipa_slow:\n    b blood_gipa_slow\n")
+    tr.push_str(".Lgipa_ret0:\n    mov x0, #0\n    ret\n")
+    tr.push_str(".size vkGetInstanceProcAddr, .-vkGetInstanceProcAddr\n\n")
+
     tr.push_str(".text\n.globl blood_vk_pd_tramp_addr\n.type blood_vk_pd_tramp_addr, @function\n.p2align 4\n")
     tr.push_str("blood_vk_pd_tramp_addr:\n")
-    tr.push_str("    adrp x2, .Ltramp_table\n")
-    tr.push_str("    add x2, x2, :lo12:.Ltramp_table\n")
-    tr.push_str(".Ltramp_loop:\n")
-    tr.push_str("    ldr x1, [x2]\n")
-    tr.push_str("    cbz x1, .Ltramp_not_found\n")
+    tr.push_str("    cbz x0, .Lpd_ret0\n")
     tr.push_str("    mov x3, x0\n")
-    tr.push_str(".Ltramp_cmp:\n")
-    tr.push_str("    ldrb w4, [x3], #1\n")
-    tr.push_str("    ldrb w5, [x1], #1\n")
-    tr.push_str("    cmp w4, w5\n")
-    tr.push_str("    b.ne .Ltramp_next\n")
-    tr.push_str("    cbz w4, .Ltramp_found\n")
-    tr.push_str("    b .Ltramp_cmp\n")
-    tr.push_str(".Ltramp_next:\n")
-    tr.push_str("    add x2, x2, #16\n")
-    tr.push_str("    b .Ltramp_loop\n")
-    tr.push_str(".Ltramp_found:\n")
-    tr.push_str("    ldr x0, [x2, #8]\n")
-    tr.push_str("    ret\n")
-    tr.push_str(".Ltramp_not_found:\n")
-    tr.push_str("    mov x0, #0\n")
-    tr.push_str("    ret\n")
-    tr.push_str(".size blood_vk_pd_tramp_addr, .-blood_vk_pd_tramp_addr\n")
+    tr.push_str(".Lpd_lenloop:\n    ldrb w2, [x3], #1\n    cbnz w2, .Lpd_lenloop\n")
+    tr.push_str("    sub x3, x3, x0\n    sub x3, x3, #1\n    cmp x3, #8\n    b.lo .Lpd_ret0\n    cmp x3, #63\n    b.hi .Lpd_ret0\n")
+    tr.push_str("    ldr w4, [x0, #2]\n    lsr x5, x3, #1\n    sub x5, x5, #2\n    ldr w6, [x0, x5]\n    ror w6, w6, #25\n    eor w4, w4, w6\n")
+    tr.push_str("    sub x5, x3, #4\n    ldr w6, [x0, x5]\n    ror w6, w6, #19\n    eor w4, w4, w6\n    eor w4, w4, w3\n")
+    tr.push_str("    movz w5, #0x79b1\n    movk w5, #0x9e37, lsl #16\n    mul w4, w4, w5\n    lsr w4, w4, #22\n")
+    tr.push_str("    adrp x8, .Lgipa_meta\n    add x8, x8, :lo12:.Lgipa_meta\n")
+    tr.push_str("    adrp x10, .Lgipa_names\n    add x10, x10, :lo12:.Lgipa_names\n")
+    tr.push_str(".Lpd_probe:\n    ldrb w2, [x8, x4]\n    cbz w2, .Lpd_ret0\n")
+    tr.push_str("    lsr w5, w2, #2\n    cmp w5, w3\n    b.ne .Lpd_next\n")
+    tr.push_str("    ldr x9, [x10, x4, lsl #3]\n    sub x6, x3, #8\n")
+    tr.push_str("    ldr x7, [x0, x6]\n    ldr x12, [x9, x6]\n    cmp x7, x12\n    b.ne .Lpd_next\n")
+    tr.push_str("    mov x13, #0\n")
+    tr.push_str(".Lpd_cmp8:\n    cmp x13, x6\n    b.hs .Lpd_hit\n    ldr x7, [x0, x13]\n    ldr x12, [x9, x13]\n    cmp x7, x12\n    b.ne .Lpd_next\n    add x13, x13, #8\n    b .Lpd_cmp8\n")
+    tr.push_str(".Lpd_next:\n    add w4, w4, #1\n    and w4, w4, #1023\n    b .Lpd_probe\n")
+    tr.push_str(".Lpd_hit:\n    and w2, w2, #3\n    cmp w2, #3\n    b.ne .Lpd_ret0\n")
+    tr.push_str("    adrp x11, .Lgipa_addrs\n    add x11, x11, :lo12:.Lgipa_addrs\n")
+    tr.push_str("    ldr x0, [x11, x4, lsl #3]\n    ret\n")
+    tr.push_str(".Lpd_ret0:\n    mov x0, #0\n    ret\n")
+    tr.push_str(".size blood_vk_pd_tramp_addr, .-blood_vk_pd_tramp_addr\n\n")
+
+    tr.push_str(".text\n.globl vkGetDeviceProcAddr\n.type vkGetDeviceProcAddr, @function\n.p2align 4\n")
+    tr.push_str("vkGetDeviceProcAddr:\n")
+    tr.push_str("    cbz x1, .Lgdpa_ret0\n")
+    tr.push_str("    mov x3, x1\n")
+    tr.push_str(".Lgdpa_lenloop:\n    ldrb w2, [x3], #1\n    cbnz w2, .Lgdpa_lenloop\n")
+    tr.push_str("    sub x3, x3, x1\n    sub x3, x3, #1\n    cmp x3, #8\n    b.lo .Lgdpa_miss\n    cmp x3, #63\n    b.hi .Lgdpa_miss\n")
+    tr.push_str("    ldr w4, [x1, #2]\n    lsr x5, x3, #1\n    sub x5, x5, #2\n    ldr w6, [x1, x5]\n    ror w6, w6, #25\n    eor w4, w4, w6\n")
+    tr.push_str("    sub x5, x3, #4\n    ldr w6, [x1, x5]\n    ror w6, w6, #19\n    eor w4, w4, w6\n    eor w4, w4, w3\n")
+    tr.push_str("    movz w5, #0x79b1\n    movk w5, #0x9e37, lsl #16\n    mul w4, w4, w5\n    lsr w4, w4, #23\n")
+    tr.push_str("    adrp x8, .Lgdpa_meta\n    add x8, x8, :lo12:.Lgdpa_meta\n")
+    tr.push_str("    adrp x10, .Lgdpa_names\n    add x10, x10, :lo12:.Lgdpa_names\n")
+    tr.push_str(".Lgdpa_probe:\n    ldrb w2, [x8, x4]\n    cbz w2, .Lgdpa_miss\n")
+    tr.push_str("    lsr w5, w2, #2\n    cmp w5, w3\n    b.ne .Lgdpa_next\n")
+    tr.push_str("    ldr x9, [x10, x4, lsl #3]\n    sub x6, x3, #8\n")
+    tr.push_str("    ldr x7, [x1, x6]\n    ldr x12, [x9, x6]\n    cmp x7, x12\n    b.ne .Lgdpa_next\n")
+    tr.push_str("    mov x13, #0\n")
+    tr.push_str(".Lgdpa_cmp8:\n    cmp x13, x6\n    b.hs .Lgdpa_hit\n    ldr x7, [x1, x13]\n    ldr x12, [x9, x13]\n    cmp x7, x12\n    b.ne .Lgdpa_next\n    add x13, x13, #8\n    b .Lgdpa_cmp8\n")
+    tr.push_str(".Lgdpa_next:\n    add w4, w4, #1\n    and w4, w4, #511\n    b .Lgdpa_probe\n")
+    tr.push_str(".Lgdpa_hit:\n    and w2, w2, #3\n    adrp x11, .Lgdpa_vals\n    add x11, x11, :lo12:.Lgdpa_vals\n")
+    tr.push_str("    ldr x7, [x11, x4, lsl #3]\n    cmp w2, #1\n    b.eq .Lgdpa_ret_val\n")
+    tr.push_str("    cbz x0, .Lgdpa_ret0\n    ldr x6, [x0]\n    ldr x0, [x6, x7]\n    ret\n")
+    tr.push_str(".Lgdpa_ret_val:\n    mov x0, x7\n    ret\n")
+    tr.push_str(".Lgdpa_miss:\n    cbz x0, .Lgdpa_ret0\n    ldr x6, [x0]\n")
+    tr.push_str("    ldr x16, [x6, #$dev_gdpa_off]\n    cbz x16, .Lgdpa_ret0\n    br x16\n")
+    tr.push_str(".Lgdpa_ret0:\n    mov x0, #0\n    ret\n")
+    tr.push_str(".size vkGetDeviceProcAddr, .-vkGetDeviceProcAddr\n\n")
+
+    tr.push_str(".text\n.globl vkAllocateCommandBuffers\n.type vkAllocateCommandBuffers, @function\n.p2align 4\n")
+    tr.push_str("vkAllocateCommandBuffers:\n")
+    tr.push_str("    stp x29, x30, [sp, #-48]!\n    stp x19, x20, [sp, #16]\n    str x21, [sp, #32]\n")
+    tr.push_str("    ldr x19, [x0]\n    mov x20, x1\n    mov x21, x2\n")
+    tr.push_str("    ldr x16, [x19, #$dev_off_alloc_cb]\n    blr x16\n")
+    tr.push_str("    cbnz w0, .Lalloc_cb_done\n    cbz x20, .Lalloc_cb_done\n    cbz x21, .Lalloc_cb_done\n")
+    tr.push_str("    ldr w3, [x20, #28]\n    cbz w3, .Lalloc_cb_done\n")
+    tr.push_str(".Lalloc_cb_loop:\n    ldr x4, [x21], #8\n    cbz x4, .Lalloc_cb_skip\n    str x19, [x4]\n")
+    tr.push_str(".Lalloc_cb_skip:\n    subs w3, w3, #1\n    b.ne .Lalloc_cb_loop\n")
+    tr.push_str(".Lalloc_cb_done:\n    ldr x21, [sp, #32]\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #48\n    ret\n")
+    tr.push_str(".size vkAllocateCommandBuffers, .-vkAllocateCommandBuffers\n\n")
+
+    tr.push_str(".text\n.globl vkGetDeviceQueue\n.type vkGetDeviceQueue, @function\n.p2align 4\n")
+    tr.push_str("vkGetDeviceQueue:\n")
+    tr.push_str("    stp x29, x30, [sp, #-32]!\n    stp x19, x20, [sp, #16]\n")
+    tr.push_str("    ldr x19, [x0]\n    mov x20, x3\n")
+    tr.push_str("    ldr x16, [x19, #$dev_off_get_q]\n    blr x16\n")
+    tr.push_str("    cbz x20, .Lget_q_done\n    ldr x4, [x20]\n    cbz x4, .Lget_q_done\n    str x19, [x4]\n")
+    tr.push_str(".Lget_q_done:\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #32\n    ret\n")
+    tr.push_str(".size vkGetDeviceQueue, .-vkGetDeviceQueue\n\n")
+
+    tr.push_str(".text\n.globl vkGetDeviceQueue2\n.type vkGetDeviceQueue2, @function\n.p2align 4\n")
+    tr.push_str("vkGetDeviceQueue2:\n")
+    tr.push_str("    stp x29, x30, [sp, #-32]!\n    stp x19, x20, [sp, #16]\n")
+    tr.push_str("    ldr x19, [x0]\n    mov x20, x2\n")
+    tr.push_str("    ldr x16, [x19, #$dev_off_get_q2]\n    blr x16\n")
+    tr.push_str("    cbz x20, .Lget_q2_done\n    ldr x4, [x20]\n    cbz x4, .Lget_q2_done\n    str x19, [x4]\n")
+    tr.push_str(".Lget_q2_done:\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #32\n    ret\n")
+    tr.push_str(".size vkGetDeviceQueue2, .-vkGetDeviceQueue2\n")
     tr.push_str("#endif\n")
     tr.push_str(".section .note.GNU-stack,\"\",@progbits\n")
     let tr_lines = count_lines(tr)

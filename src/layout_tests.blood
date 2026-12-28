@@ -713,8 +713,51 @@ test "verify_all_vk_struct_layouts" {
     assert std.mem.align_of<VkXlibSurfaceCreateInfoKHR>() == 8u64
     assert std.mem.size_of<VkInstanceDispatch>() == INST_DISP_SLOTS * 8u64
     assert std.mem.size_of<VkDeviceDispatch>() == DEV_DISP_SLOTS * 8u64
-    assert std.mem.size_of<BloodDeviceState>() == std.mem.size_of<VkDeviceDispatch>() + 3u64 * std.mem.size_of<u64>()
+    assert std.mem.size_of<BloodDeviceState>() == std.mem.size_of<VkDeviceDispatch>() + 4u64 * std.mem.size_of<u64>()
     assert std.mem.size_of<BloodInstanceState>() == (INST_DISP_SLOTS + 3u64) * 8u64
+    assert std.mem.size_of<BloodInstanceObj>() == (INST_DISP_SLOTS + 8u64) * 8u64
+    assert INST_LAYER_COUNT_OFF == INST_DISP_SLOTS * 8u64 + 20u64
+    assert DEV_GDPA_OFF == DEV_DISP_SLOTS * 8u64
+    provide { CLibMem } {
+        provide { std.Unsafe } {
+            let ai_p = CLibMem.calloc(1u64, std.mem.size_of<VkCommandBufferAllocateInfo>())
+            defer CLibMem.free(ai_p)
+            std.ffi.MutPtr.from_raw<VkCommandBufferAllocateInfo>(ai_p).write(VkCommandBufferAllocateInfo {
+                commandBufferCount: 0x12345678u32,
+                ..VkCommandBufferAllocateInfo.zero()
+            })
+            assert std.ffi.Ptr.from_raw<u32>(ai_p + 28u64).read() == 0x12345678u32
+
+            let inst_p = CLibMem.calloc(1u64, std.mem.size_of<BloodInstanceObj>())
+            defer CLibMem.free(inst_p)
+            std.ffi.MutPtr.from_raw<BloodInstanceObj>(inst_p).write(BloodInstanceObj {
+                disp_ptr: 0u64,
+                inst_disp: VkInstanceDispatch {},
+                icds_ptr: 0u64,
+                icd_count: 0u32,
+                layer_count: 0x00C0FFEEu32,
+                layers_ptr: 0u64,
+                top_gipa: 0u64,
+                top_gpda: 0u64,
+                pd_states_ptr: 0u64,
+                pd_state_count: 0u32,
+                has_layers: 0u32,
+            })
+            assert std.ffi.Ptr.from_raw<u32>(inst_p + INST_LAYER_COUNT_OFF).read() == 0x00C0FFEEu32
+
+            let dev_p = CLibMem.calloc(1u64, std.mem.size_of<BloodDeviceState>())
+            defer CLibMem.free(dev_p)
+            std.ffi.MutPtr.from_raw<BloodDeviceState>(dev_p).write(BloodDeviceState {
+                dev_disp: VkDeviceDispatch {},
+                gdpa_fp: 0x0123456789ABCDEFu64,
+                icd_index: 0u32,
+                has_layers: 0u32,
+                icd_create_sw_fp: 0u64,
+                icd_gdpa_fp: 0x0FEDCBA987654321u64,
+            })
+            assert std.ffi.Ptr.from_raw<u64>(dev_p + DEV_GDPA_OFF).read() == 0x0123456789ABCDEFu64
+        }
+    }
     assert std.mem.size_of<VkNegotiateLayerInterface>() == 48u64
     assert std.mem.size_of<VkLayerInstanceLink>() == 24u64
     assert std.mem.size_of<VkLayerInstanceCreateInfo>() == 40u64

@@ -7,7 +7,8 @@ Package {
             "calloc", "free", "memcpy", "getenv",
             "fopen", "fread", "fclose",
             "opendir", "readdir", "closedir",
-            "strcmp", "vk*", "wl_*", "blood_wl_*", "blood_term_*", "blood_set_*", "blood_vk_pd_tramp_addr",
+            "strcmp", "vk*", "wl_*", "blood_wl_*", "blood_term_*", "blood_set_*", "blood_vk_*", "blood_gipa_slow",
+            "pthread_mutex_lock", "pthread_mutex_unlock",
             "@indirect",
         ]
     }
