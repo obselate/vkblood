@@ -763,4 +763,10 @@ test "verify_all_vk_struct_layouts" {
     assert std.mem.size_of<VkLayerInstanceCreateInfo>() == 40u64
     assert std.mem.size_of<VkLayerDeviceLink>() == 24u64
     assert std.mem.size_of<VkLayerDeviceCreateInfo>() == 32u64
+    assert VK_WHOLE_SIZE == 18446744073709551615u64
+    assert VK_ATTACHMENT_UNUSED == 4294967295u32
+    assert VK_SUBPASS_EXTERNAL == 4294967295u32
+    assert VK_QUEUE_FAMILY_IGNORED == 4294967295u32
+    assert VK_QUEUE_FAMILY_EXTERNAL == 4294967294u32
+    assert VK_QUEUE_FAMILY_FOREIGN_EXT == 4294967293u32
 }

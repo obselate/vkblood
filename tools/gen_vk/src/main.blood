@@ -284,17 +284,23 @@ priv fn parse_int(raw: str) -> Option<i64> {
     if s.len() >= 2u64 && s.starts_with("(") && s.ends_with(")") {
         s = s[1u64..(s.len() - 1u64)].trim()
     }
-    // Strip trailing u/U/l/L
+    // Strip trailing u/U/l/L and detect LL/ll (64-bit)
     let end = s.len()
+    let l_cnt: u32 = 0u32
     loop (e: u64 = end) {
         if e == 0u64 { end = 0u64; break }
         let c = s.byte(e - 1u64)
-        if c == 117u8 || c == 85u8 || c == 108u8 || c == 76u8 {
+        if c == 108u8 || c == 76u8 {
+            l_cnt = l_cnt + 1u32
+            continue(e - 1u64)
+        }
+        if c == 117u8 || c == 85u8 {
             continue(e - 1u64)
         }
         end = e
         break
     }
+    let is_64 = l_cnt >= 2u32
     if end == 0u64 { return .None }
     s = s[0u64..end].clone()
     if s.starts_with("~") {
@@ -302,7 +308,11 @@ priv fn parse_int(raw: str) -> Option<i64> {
             .Some(v) => v,
             .None => return .None,
         }
-        let inv = (inner.to_u64() ^ 0xFFFFFFFFFFFFFFFFu64) & 0xFFFFFFFFu64
+        let inv = if is_64 {
+            inner.to_u64() ^ 0xFFFFFFFFFFFFFFFFu64
+        } else {
+            (inner.to_u64() ^ 0xFFFFFFFFFFFFFFFFu64) & 0xFFFFFFFFu64
+        }
         return .Some(inv.to_i64())
     }
     let neg = false
@@ -771,6 +781,7 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
 
     // 1. API Constants & enum groups
     let api_consts = Map.new<str, i64>()
+    let api_const_types = Map.new<str, str>()
     let enum_groups = Vec.new<EnumGroup>()
     let enum_group_idx = Map.new<str, u64>()
     let all_flagbits = Map.new<str, u64>()
@@ -782,10 +793,20 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
         let etype = doc.attr_or(enums_id, "type", "")
         if ename == "API Constants" {
             for e_id in doc.children_named(enums_id, "enum") {
+                let cname = doc.attr_or(e_id, "name", "")
+                let ctype = doc.attr_or(e_id, "type", "")
                 if doc.attr(e_id, "value") is .Some(v) {
                     if is_simple_api_const(v) {
                         if parse_int(v) is .Some(iv) {
-                            api_consts.insert(doc.attr_or(e_id, "name", ""), iv)
+                            let final_val = if ctype == "uint64_t" && v.contains("~") && !v.contains("LL") && !v.contains("ll") {
+                                (iv.to_u64() | 0xFFFFFFFF00000000u64).to_i64()
+                            } else {
+                                iv
+                            }
+                            api_consts.insert(cname.clone(), final_val)
+                            if ctype.len() > 0u64 {
+                                api_const_types.insert(cname, ctype)
+                            }
                         }
                     }
                 }
@@ -1051,15 +1072,16 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
     let emitted_consts = Set.new<str>()
     for cname in sorted_api {
         let cval = (api_consts.lookup(cname) ?? 0i64).to_u64()
+        let ctype = api_const_types.lookup(cname) ?? ""
         let _ = emitted_consts.insert(cname.clone())
-        if cval <= 0xFFFFFFFFu64 {
-            abi.push_str("pub const $cname: u32 = ")
-            abi.push_u64(cval)
-            abi.push_str("u32\n")
-        } else {
+        if ctype == "uint64_t" || cval > 0xFFFFFFFFu64 {
             abi.push_str("pub const $cname: u64 = ")
             abi.push_u64(cval)
             abi.push_str("u64\n")
+        } else {
+            abi.push_str("pub const $cname: u32 = ")
+            abi.push_u64(cval)
+            abi.push_str("u32\n")
         }
     }
     abi.push_str("\n")
