@@ -1,0 +1,1998 @@
+namespace gen_vk
+
+priv struct EnumEntry {
+    pub name: str
+    pub val: i64
+}
+
+priv struct EnumGroup {
+    pub name: str
+    pub bitwidth: u32
+    pub entries: Vec<EnumEntry>
+    pub index: Map<str, u64>
+}
+
+priv struct EnumAlias {
+    pub ext: str
+    pub name: str
+    pub target: str
+}
+
+priv struct StructMember {
+    pub name: str
+    pub ctype: str
+    pub is_ptr: bool
+    pub arr_dims: Vec<u64>
+    pub has_bitfield: bool
+    pub values: str
+    pub optional: str
+    pub len_attr: str
+}
+
+priv struct CmdParam {
+    pub name: str
+    pub ctype: str
+    pub is_ptr: bool
+}
+
+priv struct CmdDef {
+    pub name: str
+    pub rtype_c: str
+    pub r_is_ptr: bool
+    pub params: Vec<CmdParam>
+}
+
+priv fn is_blood_keyword(name: str) -> bool {
+    name == "type" || name == "match" || name == "loop" || name == "if" || name == "else" ||
+    name == "for" || name == "in" || name == "fn" || name == "let" || name == "pub" || name == "priv" ||
+    name == "struct" || name == "enum" || name == "trait" || name == "impl" || name == "service" ||
+    name == "layer" || name == "bundle" || name == "provide" || name == "needs" || name == "fails" ||
+    name == "fail" || name == "try" || name == "catch" || name == "defer" || name == "errdefer" ||
+    name == "move" || name == "mut" || name == "view" || name == "region" || name == "recur" ||
+    name == "return" || name == "break" || name == "continue" || name == "is" || name == "self" ||
+    name == "true" || name == "false" || name == "const" || name == "where" || name == "from" ||
+    name == "requires" || name == "ensures" || name == "assert" || name == "test" || name == "namespace" ||
+    name == "extern" || name == "box" || name == "raw" || name == "object" || name == "mod"
+}
+
+priv fn escape_ident(name: str) -> str {
+    if is_blood_keyword(name) { "r#$name" } else { name.clone() }
+}
+
+priv fn is_target_feature(name: str) -> bool {
+    name == "VK_BASE_VERSION_1_0" || name == "VK_COMPUTE_VERSION_1_0" || name == "VK_GRAPHICS_VERSION_1_0" || name == "VK_VERSION_1_0" ||
+    name == "VK_BASE_VERSION_1_1" || name == "VK_COMPUTE_VERSION_1_1" || name == "VK_GRAPHICS_VERSION_1_1" || name == "VK_VERSION_1_1" ||
+    name == "VK_BASE_VERSION_1_2" || name == "VK_COMPUTE_VERSION_1_2" || name == "VK_GRAPHICS_VERSION_1_2" || name == "VK_VERSION_1_2" ||
+    name == "VK_BASE_VERSION_1_3" || name == "VK_COMPUTE_VERSION_1_3" || name == "VK_GRAPHICS_VERSION_1_3" || name == "VK_VERSION_1_3" ||
+    name == "VK_BASE_VERSION_1_4" || name == "VK_COMPUTE_VERSION_1_4" || name == "VK_GRAPHICS_VERSION_1_4" || name == "VK_VERSION_1_4"
+}
+
+priv fn is_target_extension(name: str) -> bool {
+    name == "VK_KHR_surface" ||
+    name == "VK_KHR_display" ||
+    name == "VK_KHR_display_swapchain" ||
+    name == "VK_KHR_get_display_properties2" ||
+    name == "VK_KHR_wayland_surface" ||
+    name == "VK_KHR_xcb_surface" ||
+    name == "VK_KHR_xlib_surface" ||
+    name == "VK_EXT_headless_surface" ||
+    name == "VK_KHR_swapchain" ||
+    name == "VK_KHR_swapchain_mutable_format" ||
+    name == "VK_KHR_push_descriptor" ||
+    name == "VK_KHR_external_memory_fd" ||
+    name == "VK_EXT_debug_utils" ||
+    name == "VK_EXT_debug_report" ||
+    name == "VK_EXT_tooling_info" ||
+    name == "VK_KHR_portability_enumeration" ||
+    name == "VK_KHR_get_surface_capabilities2" ||
+    name == "VK_EXT_display_surface_counter" ||
+    name == "VK_KHR_get_physical_device_properties2" ||
+    name == "VK_KHR_device_group_creation" ||
+    name == "VK_KHR_external_memory_capabilities" ||
+    name == "VK_KHR_external_semaphore_capabilities" ||
+    name == "VK_KHR_external_fence_capabilities" ||
+    name == "VK_KHR_dynamic_rendering" ||
+    name == "VK_KHR_synchronization2" ||
+    name == "VK_KHR_create_renderpass2" ||
+    name == "VK_KHR_timeline_semaphore" ||
+    name == "VK_KHR_buffer_device_address" ||
+    name == "VK_KHR_copy_commands2" ||
+    name == "VK_KHR_maintenance1" ||
+    name == "VK_KHR_maintenance3" ||
+    name == "VK_KHR_maintenance4"
+}
+
+priv fn is_inst_level_cmd(name: str) -> bool {
+    name == "vkDestroyInstance" || name == "vkEnumeratePhysicalDevices" ||
+    name == "vkGetPhysicalDeviceFeatures" || name == "vkGetPhysicalDeviceFormatProperties" ||
+    name == "vkGetPhysicalDeviceImageFormatProperties" || name == "vkGetPhysicalDeviceProperties" ||
+    name == "vkGetPhysicalDeviceQueueFamilyProperties" || name == "vkGetPhysicalDeviceMemoryProperties" ||
+    name == "vkCreateDevice" || name == "vkEnumerateDeviceExtensionProperties" ||
+    name == "vkEnumerateDeviceLayerProperties" || name == "vkGetPhysicalDeviceSparseImageFormatProperties" ||
+    name == "vkGetPhysicalDeviceFeatures2" || name == "vkGetPhysicalDeviceProperties2" ||
+    name == "vkGetPhysicalDeviceFormatProperties2" || name == "vkGetPhysicalDeviceImageFormatProperties2" ||
+    name == "vkGetPhysicalDeviceQueueFamilyProperties2" || name == "vkGetPhysicalDeviceMemoryProperties2" ||
+    name == "vkGetPhysicalDeviceSparseImageFormatProperties2" || name == "vkGetPhysicalDeviceExternalBufferProperties" ||
+    name == "vkGetPhysicalDeviceExternalFenceProperties" || name == "vkGetPhysicalDeviceExternalSemaphoreProperties" ||
+    name == "vkEnumeratePhysicalDeviceGroups" || name == "vkGetPhysicalDeviceToolProperties" ||
+    name == "vkGetPhysicalDeviceFeatures2KHR" || name == "vkGetPhysicalDeviceProperties2KHR" ||
+    name == "vkGetPhysicalDeviceFormatProperties2KHR" || name == "vkGetPhysicalDeviceImageFormatProperties2KHR" ||
+    name == "vkGetPhysicalDeviceQueueFamilyProperties2KHR" || name == "vkGetPhysicalDeviceMemoryProperties2KHR" ||
+    name == "vkGetPhysicalDeviceSparseImageFormatProperties2KHR" || name == "vkGetPhysicalDeviceExternalBufferPropertiesKHR" ||
+    name == "vkGetPhysicalDeviceExternalFencePropertiesKHR" || name == "vkGetPhysicalDeviceExternalSemaphorePropertiesKHR" ||
+    name == "vkEnumeratePhysicalDeviceGroupsKHR" || name == "vkGetPhysicalDeviceToolPropertiesEXT" ||
+    name == "vkGetDeviceProcAddr" ||
+    name == "vkCreateWaylandSurfaceKHR" || name == "vkDestroySurfaceKHR" ||
+    name == "vkCreateXcbSurfaceKHR" || name == "vkCreateXlibSurfaceKHR" || name == "vkCreateHeadlessSurfaceEXT" ||
+    name == "vkGetPhysicalDeviceWaylandPresentationSupportKHR" ||
+    name == "vkGetPhysicalDeviceXcbPresentationSupportKHR" ||
+    name == "vkGetPhysicalDeviceXlibPresentationSupportKHR" ||
+    name == "vkGetPhysicalDeviceSurfaceSupportKHR" ||
+    name == "vkGetPhysicalDeviceSurfaceCapabilitiesKHR" ||
+    name == "vkGetPhysicalDeviceSurfaceFormatsKHR" ||
+    name == "vkGetPhysicalDeviceSurfacePresentModesKHR" ||
+    name == "vkGetPhysicalDeviceSurfaceCapabilities2KHR" ||
+    name == "vkGetPhysicalDeviceSurfaceCapabilities2EXT" ||
+    name == "vkGetPhysicalDeviceSurfaceFormats2KHR" ||
+    name == "vkGetPhysicalDevicePresentRectanglesKHR" ||
+    name == "vkGetPhysicalDeviceDisplayPropertiesKHR" ||
+    name == "vkGetPhysicalDeviceDisplayPlanePropertiesKHR" ||
+    name == "vkGetDisplayPlaneSupportedDisplaysKHR" ||
+    name == "vkGetDisplayModePropertiesKHR" ||
+    name == "vkCreateDisplayModeKHR" ||
+    name == "vkGetDisplayPlaneCapabilitiesKHR" ||
+    name == "vkCreateDisplayPlaneSurfaceKHR" ||
+    name == "vkGetPhysicalDeviceDisplayProperties2KHR" ||
+    name == "vkGetPhysicalDeviceDisplayPlaneProperties2KHR" ||
+    name == "vkGetDisplayModeProperties2KHR" ||
+    name == "vkGetDisplayPlaneCapabilities2KHR" ||
+    name == "vkCreateDebugUtilsMessengerEXT" || name == "vkDestroyDebugUtilsMessengerEXT" ||
+    name == "vkSubmitDebugUtilsMessageEXT" ||
+    name == "vkCreateDebugReportCallbackEXT" || name == "vkDestroyDebugReportCallbackEXT" ||
+    name == "vkDebugReportMessageEXT"
+}
+
+priv struct CustomCabiEntry {
+    pub name: str
+    pub scope: u8
+    pub term_c_sym: str
+}
+
+// Single source of truth for custom C ABI exports and layer terminators.
+// scope: 1=bootstrap, 2=instance, 3=device
+priv fn custom_cabi_specs() -> Vec<CustomCabiEntry> {
+    let v = Vec.new<CustomCabiEntry>()
+    v.push(CustomCabiEntry { name: "vkGetInstanceProcAddr", scope: 1u8, term_c_sym: "blood_term_gipa" })
+    v.push(CustomCabiEntry { name: "vkCreateInstance", scope: 1u8, term_c_sym: "blood_term_vkCreateInstance" })
+    v.push(CustomCabiEntry { name: "vkEnumerateInstanceVersion", scope: 1u8, term_c_sym: "vkEnumerateInstanceVersion" })
+    v.push(CustomCabiEntry { name: "vkEnumerateInstanceExtensionProperties", scope: 1u8, term_c_sym: "vkEnumerateInstanceExtensionProperties" })
+    v.push(CustomCabiEntry { name: "vkEnumerateInstanceLayerProperties", scope: 1u8, term_c_sym: "vkEnumerateInstanceLayerProperties" })
+    v.push(CustomCabiEntry { name: "vkDestroyInstance", scope: 2u8, term_c_sym: "blood_term_vkDestroyInstance" })
+    v.push(CustomCabiEntry { name: "vkEnumeratePhysicalDevices", scope: 2u8, term_c_sym: "blood_term_vkEnumeratePhysicalDevices" })
+    v.push(CustomCabiEntry { name: "vkEnumerateDeviceExtensionProperties", scope: 2u8, term_c_sym: "vkEnumerateDeviceExtensionProperties" })
+    v.push(CustomCabiEntry { name: "vkEnumeratePhysicalDeviceGroups", scope: 2u8, term_c_sym: "vkEnumeratePhysicalDeviceGroups" })
+    v.push(CustomCabiEntry { name: "vkEnumeratePhysicalDeviceGroupsKHR", scope: 2u8, term_c_sym: "vkEnumeratePhysicalDeviceGroupsKHR" })
+    v.push(CustomCabiEntry { name: "vkCreateDevice", scope: 2u8, term_c_sym: "blood_term_vkCreateDevice" })
+    v.push(CustomCabiEntry { name: "vkCreateWaylandSurfaceKHR", scope: 2u8, term_c_sym: "blood_term_vkCreateWaylandSurfaceKHR" })
+    v.push(CustomCabiEntry { name: "vkCreateXcbSurfaceKHR", scope: 2u8, term_c_sym: "blood_term_vkCreateXcbSurfaceKHR" })
+    v.push(CustomCabiEntry { name: "vkCreateXlibSurfaceKHR", scope: 2u8, term_c_sym: "blood_term_vkCreateXlibSurfaceKHR" })
+    v.push(CustomCabiEntry { name: "vkCreateHeadlessSurfaceEXT", scope: 2u8, term_c_sym: "blood_term_vkCreateHeadlessSurfaceEXT" })
+    v.push(CustomCabiEntry { name: "vkCreateDisplayPlaneSurfaceKHR", scope: 2u8, term_c_sym: "blood_term_vkCreateDisplayPlaneSurfaceKHR" })
+    v.push(CustomCabiEntry { name: "vkDestroySurfaceKHR", scope: 2u8, term_c_sym: "blood_term_vkDestroySurfaceKHR" })
+    v.push(CustomCabiEntry { name: "vkGetPhysicalDeviceSurfaceSupportKHR", scope: 2u8, term_c_sym: "blood_term_pd_surf_support" })
+    v.push(CustomCabiEntry { name: "vkGetPhysicalDeviceSurfaceCapabilitiesKHR", scope: 2u8, term_c_sym: "blood_term_pd_surf_caps" })
+    v.push(CustomCabiEntry { name: "vkGetPhysicalDeviceSurfaceFormatsKHR", scope: 2u8, term_c_sym: "blood_term_pd_surf_fmts" })
+    v.push(CustomCabiEntry { name: "vkGetPhysicalDeviceSurfacePresentModesKHR", scope: 2u8, term_c_sym: "blood_term_pd_surf_pmodes" })
+    v.push(CustomCabiEntry { name: "vkGetPhysicalDeviceSurfaceCapabilities2KHR", scope: 2u8, term_c_sym: "blood_term_pd_surf_caps2" })
+    v.push(CustomCabiEntry { name: "vkGetPhysicalDeviceSurfaceCapabilities2EXT", scope: 2u8, term_c_sym: "blood_term_pd_surf_caps2_ext" })
+    v.push(CustomCabiEntry { name: "vkGetPhysicalDeviceSurfaceFormats2KHR", scope: 2u8, term_c_sym: "blood_term_pd_surf_fmts2" })
+    v.push(CustomCabiEntry { name: "vkCreateDebugUtilsMessengerEXT", scope: 2u8, term_c_sym: "" })
+    v.push(CustomCabiEntry { name: "vkDestroyDebugUtilsMessengerEXT", scope: 2u8, term_c_sym: "" })
+    v.push(CustomCabiEntry { name: "vkSubmitDebugUtilsMessageEXT", scope: 2u8, term_c_sym: "" })
+    v.push(CustomCabiEntry { name: "vkCreateDebugReportCallbackEXT", scope: 2u8, term_c_sym: "" })
+    v.push(CustomCabiEntry { name: "vkDestroyDebugReportCallbackEXT", scope: 2u8, term_c_sym: "" })
+    v.push(CustomCabiEntry { name: "vkDebugReportMessageEXT", scope: 2u8, term_c_sym: "" })
+    v.push(CustomCabiEntry { name: "vkGetDeviceProcAddr", scope: 3u8, term_c_sym: "blood_term_gdpa" })
+    v.push(CustomCabiEntry { name: "vkDestroyDevice", scope: 3u8, term_c_sym: "" })
+    v.push(CustomCabiEntry { name: "vkGetDeviceQueue", scope: 3u8, term_c_sym: "" })
+    v.push(CustomCabiEntry { name: "vkGetDeviceQueue2", scope: 3u8, term_c_sym: "" })
+    v.push(CustomCabiEntry { name: "vkAllocateCommandBuffers", scope: 3u8, term_c_sym: "" })
+    v.push(CustomCabiEntry { name: "vkCreateSwapchainKHR", scope: 3u8, term_c_sym: "" })
+    v
+}
+
+priv fn is_custom_cabi(name: str) -> bool {
+    for e in custom_cabi_specs() {
+        if e.name == name { return true }
+    }
+    false
+}
+
+priv fn primitive_blood_type(ct: str) -> Option<str> {
+    if ct == "void" { return .Some("u64") }
+    if ct == "char" { return .Some("u8") }
+    if ct == "int8_t" { return .Some("i8") }
+    if ct == "uint8_t" { return .Some("u8") }
+    if ct == "int16_t" { return .Some("i16") }
+    if ct == "uint16_t" { return .Some("u16") }
+    if ct == "int32_t" { return .Some("i32") }
+    if ct == "uint32_t" { return .Some("u32") }
+    if ct == "int64_t" { return .Some("i64") }
+    if ct == "uint64_t" { return .Some("u64") }
+    if ct == "int" { return .Some("i32") }
+    if ct == "float" { return .Some("f32") }
+    if ct == "double" { return .Some("f64") }
+    if ct == "size_t" { return .Some("u64") }
+    if ct == "VkBool32" { return .Some("u32") }
+    if ct == "VkDeviceSize" { return .Some("u64") }
+    if ct == "VkDeviceAddress" { return .Some("u64") }
+    if ct == "VkFlags" { return .Some("u32") }
+    if ct == "VkFlags64" { return .Some("u64") }
+    if ct == "VkSampleMask" { return .Some("u32") }
+    if ct == "xcb_window_t" { return .Some("u32") }
+    if ct == "xcb_visualid_t" { return .Some("u32") }
+    if ct == "Window" { return .Some("u64") }
+    if ct == "VisualID" { return .Some("u64") }
+    .None
+}
+
+priv fn union_layout(name: str) -> Option<(str, u32)> {
+    if name == "VkClearColorValue" { return .Some(("u32", 4u32)) }
+    if name == "VkClearValue" { return .Some(("u32", 4u32)) }
+    if name == "VkPerformanceCounterResultKHR" { return .Some(("u64", 1u32)) }
+    if name == "VkPerformanceValueDataINTEL" { return .Some(("u64", 1u32)) }
+    .None
+}
+
+priv fn api_has_vulkan(api_attr: str) -> bool {
+    if api_attr == "" { return true }
+    let parts = api_attr.split(",")
+    for p in parts {
+        if p == "vulkan" { return true }
+    }
+    false
+}
+
+priv fn api_attr_requires_vulkan(api_attr: str) -> bool {
+    if api_attr == "" { return false }
+    api_has_vulkan(api_attr)
+}
+
+@overflow(wrap)
+priv fn parse_int(raw: str) -> Option<i64> {
+    let s = raw.trim()
+    if s.len() >= 2u64 && s.starts_with("(") && s.ends_with(")") {
+        s = s[1u64..(s.len() - 1u64)].trim()
+    }
+    // Strip trailing u/U/l/L
+    let end = s.len()
+    loop (e: u64 = end) {
+        if e == 0u64 { end = 0u64; break }
+        let c = s.byte(e - 1u64)
+        if c == 117u8 || c == 85u8 || c == 108u8 || c == 76u8 {
+            continue(e - 1u64)
+        }
+        end = e
+        break
+    }
+    if end == 0u64 { return .None }
+    s = s[0u64..end].clone()
+    if s.starts_with("~") {
+        let inner = match parse_int(s[1u64..s.len()]) {
+            .Some(v) => v,
+            .None => return .None,
+        }
+        let inv = (inner.to_u64() ^ 0xFFFFFFFFFFFFFFFFu64) & 0xFFFFFFFFu64
+        return .Some(inv.to_i64())
+    }
+    let neg = false
+    let start: u64 = 0u64
+    if s.starts_with("-") {
+        neg = true
+        start = 1u64
+    } else if s.starts_with("+") {
+        start = 1u64
+    }
+    if start >= s.len() { return .None }
+    let body = s[start..s.len()]
+    let acc: u64 = 0u64
+    if body.len() >= 2u64 && body.byte(0u64) == 48u8 && (body.byte(1u64) == 120u8 || body.byte(1u64) == 88u8) {
+        if body.len() == 2u64 { return .None }
+        for i in 2u64..body.len() {
+            let c = body.byte(i)
+            let d: u64 = if c >= 48u8 && c <= 57u8 {
+                (c - 48u8).to_u64()
+            } else if c >= 97u8 && c <= 102u8 {
+                (c - 97u8 + 10u8).to_u64()
+            } else if c >= 65u8 && c <= 70u8 {
+                (c - 65u8 + 10u8).to_u64()
+            } else {
+                return .None
+            }
+            acc = (acc << 4u64) | d
+        }
+    } else {
+        for i in 0u64..body.len() {
+            let c = body.byte(i)
+            if c < 48u8 || c > 57u8 { return .None }
+            acc = acc * 10u64 + (c - 48u8).to_u64()
+        }
+    }
+    if neg {
+        .Some(0i64 - acc.to_i64())
+    } else {
+        .Some(acc.to_i64())
+    }
+}
+
+priv fn is_simple_api_const(v: str) -> bool {
+    if v.contains("ULL") || v.contains("U)") || v.starts_with("(~") {
+        return true
+    }
+    if v.len() == 0u64 { return false }
+    let saw_digit = false
+    let in_suffix = false
+    for i in 0u64..v.len() {
+        let c = v.byte(i)
+        if c >= 48u8 && c <= 57u8 {
+            if in_suffix { return false }
+            saw_digit = true
+        } else if c == 117u8 || c == 85u8 || c == 108u8 || c == 76u8 {
+            in_suffix = true
+        } else {
+            return false
+        }
+    }
+    saw_digit
+}
+
+@overflow(wrap)
+priv fn compute_ext_enum_val(doc: XmlDoc, eid: u32, default_extnum: i64) -> Option<i64> {
+    if doc.attr(eid, "value") is .Some(vs) {
+        return parse_int(vs)
+    }
+    if doc.attr(eid, "bitpos") is .Some(bps) {
+        let bp = match parse_int(bps) {
+            .Some(v) => v.to_u64(),
+            .None => return .None,
+        }
+        return .Some((1u64 << bp).to_i64())
+    }
+    if doc.attr(eid, "offset") is .Some(offs) {
+        let extnum = match doc.attr(eid, "extnumber") {
+            .Some(es) => parse_int(es) ?? default_extnum,
+            .None => default_extnum,
+        }
+        let offset = match parse_int(offs) {
+            .Some(v) => v,
+            .None => return .None,
+        }
+        let val = 1000000000i64 + (extnum - 1i64) * 1000i64 + offset
+        if doc.attr_or(eid, "dir", "") == "-" {
+            return .Some(0i64 - val)
+        }
+        return .Some(val)
+    }
+    .None
+}
+
+priv fn enum_group_set(mut groups: Vec<EnumGroup>, group_idx: Map<str, u64>, gname: str, ename: str, val: i64) {
+    let gi = match group_idx.get_view(gname) {
+        .Some(i) => i.to_owned(),
+        .None => return,
+    }
+    match groups[gi].index.lookup(ename) {
+        .Some(ei) => {
+            groups[gi].entries[ei].val = val
+        },
+        .None => {
+            let ei = groups[gi].entries.len()
+            groups[gi].entries.push(EnumEntry { name: ename.clone(), val })
+            groups[gi].index.insert(ename.clone(), ei)
+        },
+    }
+}
+
+priv fn enum_group_get(groups: Vec<EnumGroup>, group_idx: Map<str, u64>, gname: str, ename: str) -> Option<i64> {
+    let gi = match group_idx.get_view(gname) {
+        .Some(i) => i.to_owned(),
+        .None => return .None,
+    }
+    match groups[gi].index.lookup(ename) {
+        .Some(ei) => .Some(groups[gi].entries[ei].val),
+        .None => .None,
+    }
+}
+
+priv fn resolve_alias(type_aliases: Map<str, str>, name: str) -> str {
+    let cur = name.clone()
+    let steps: u32 = 0u32
+    loop {
+        if steps >= 16u32 { break cur }
+        match type_aliases.get_view(cur) {
+            .Some(nxt) => {
+                cur = nxt.to_owned()
+                steps = steps + 1u32
+            },
+            .None => break cur,
+        }
+    }
+}
+
+priv fn is_word_byte(c: u8) -> bool {
+    (c >= 97u8 && c <= 122u8) || (c >= 65u8 && c <= 90u8) || (c >= 48u8 && c <= 57u8) || c == 95u8
+}
+
+priv fn has_bitfield_after_name(raw: str, mn: str) -> bool {
+    let rb: [u8] = raw
+    let n = rb.len()
+    let mlen = mn.len()
+    if mlen == 0u64 || n < mlen + 2u64 { return false }
+    loop (pos: u64 = 0u64) {
+        let hit = try { raw.find_from(mn, pos)? } catch { _ => break false }
+        let left_ok = hit == 0u64 || !is_word_byte(rb[hit - 1u64])
+        let after = hit + mlen
+        let right_ok = after >= n || !is_word_byte(rb[after])
+        if left_ok && right_ok {
+            let p = after
+            loop (k: u64 = p) {
+                if k < n && (rb[k] == 32u8 || rb[k] == 9u8) { continue(k + 1u64) }
+                p = k
+                break
+            }
+            if p < n && rb[p] == 58u8 {
+                p = p + 1u64
+                loop (k: u64 = p) {
+                    if k < n && (rb[k] == 32u8 || rb[k] == 9u8) { continue(k + 1u64) }
+                    p = k
+                    break
+                }
+                if p < n && rb[p] >= 48u8 && rb[p] <= 57u8 {
+                    return true
+                }
+            }
+        }
+        continue(hit + 1u64)
+    }
+}
+
+priv fn parse_arr_dims(raw: str, api_consts: Map<str, i64>) -> Vec<u64> {
+    let dims = Vec.new<u64>()
+    let rb: [u8] = raw
+    let n = rb.len()
+    loop (i: u64 = 0u64) {
+        if i >= n { break }
+        if rb[i] == 91u8 {
+            let j = i + 1u64
+            loop (k: u64 = j) {
+                if k >= n || rb[k] == 93u8 { j = k; break }
+                continue(k + 1u64)
+            }
+            if j < n && rb[j] == 93u8 {
+                let expr = raw[(i + 1u64)..j].trim()
+                match api_consts.lookup(expr) {
+                    .Some(v) => dims.push(v.to_u64()),
+                    .None => {
+                        if parse_int(expr) is .Some(v) {
+                            dims.push(v.to_u64())
+                        }
+                    },
+                }
+                continue(j + 1u64)
+            }
+        }
+        continue(i + 1u64)
+    }
+    dims
+}
+
+priv fn parse_struct_members(doc: XmlDoc, te_id: u32, api_consts: Map<str, i64>) -> Vec<StructMember> {
+    let out = Vec.new<StructMember>()
+    for mid in doc.children_named(te_id, "member") {
+        let mapi = doc.attr_or(mid, "api", "")
+        if mapi != "" && !api_has_vulkan(mapi) { continue }
+        let tid = match doc.first_child(mid, "type") {
+            .Some(id) => id,
+            .None => continue,
+        }
+        let nid = match doc.first_child(mid, "name") {
+            .Some(id) => id,
+            .None => continue,
+        }
+        let mt = doc.node_text(tid)
+        let mn = doc.node_text(nid)
+        let raw = doc.iter_text(mid, true)
+        let is_ptr = raw.contains("*")
+        let has_bf = has_bitfield_after_name(raw, mn)
+        let dims = parse_arr_dims(raw, api_consts)
+        out.push(StructMember {
+            name: move mn,
+            ctype: move mt,
+            is_ptr,
+            arr_dims: move dims,
+            has_bitfield: has_bf,
+            values: doc.attr_or(mid, "values", ""),
+            optional: doc.attr_or(mid, "optional", ""),
+            len_attr: doc.attr_or(mid, "len", ""),
+        })
+    }
+    out
+}
+
+priv fn is_handle(doc: XmlDoc, type_elems: Map<str, u32>, type_aliases: Map<str, str>, name: str) -> bool {
+    let r = resolve_alias(type_aliases, name)
+    match type_elems.get_view(r) {
+        .Some(id) => doc.attr_or(id, "category", "") == "handle",
+        .None => false,
+    }
+}
+
+priv fn is_bitmask(doc: XmlDoc, type_elems: Map<str, u32>, type_aliases: Map<str, str>, name: str) -> bool {
+    let r = resolve_alias(type_aliases, name)
+    match type_elems.get_view(r) {
+        .Some(id) => doc.attr_or(id, "category", "") == "bitmask",
+        .None => false,
+    }
+}
+
+priv fn bitmask_base(doc: XmlDoc, type_elems: Map<str, u32>, type_aliases: Map<str, str>, name: str) -> str {
+    let r = resolve_alias(type_aliases, name)
+    if type_elems.get_view(r) is .Some(id) {
+        if doc.first_child(id, "type") is .Some(tid) {
+            if doc.node_text(tid) == "VkFlags64" { return "u64" }
+        }
+    }
+    "u32"
+}
+
+priv fn is_funcptr(doc: XmlDoc, type_elems: Map<str, u32>, type_aliases: Map<str, str>, name: str) -> bool {
+    let r = resolve_alias(type_aliases, name)
+    match type_elems.get_view(r) {
+        .Some(id) => doc.attr_or(id, "category", "") == "funcpointer",
+        .None => false,
+    }
+}
+
+priv fn is_struct_or_union(doc: XmlDoc, type_elems: Map<str, u32>, type_aliases: Map<str, str>, name: str) -> bool {
+    let r = resolve_alias(type_aliases, name)
+    match type_elems.get_view(r) {
+        .Some(id) => {
+            let c = doc.attr_or(id, "category", "")
+            c == "struct" || c == "union"
+        },
+        .None => false,
+    }
+}
+
+priv fn enum_blood_type(groups: Vec<EnumGroup>, group_idx: Map<str, u64>, type_aliases: Map<str, str>, name: str) -> str {
+    let r = resolve_alias(type_aliases, name)
+    if r == "VkResult" { return "i32" }
+    let gi = match group_idx.get_view(r) {
+        .Some(i) => i.to_owned(),
+        .None => return "u32",
+    }
+    let g = groups[gi]
+    if g.bitwidth == 64u32 { return "u64" }
+    for e in g.entries {
+        if e.val < 0i64 { return "i32" }
+    }
+    "u32"
+}
+
+priv fn blood_type_for_member(
+    doc: XmlDoc,
+    type_elems: Map<str, u32>,
+    type_aliases: Map<str, str>,
+    groups: Vec<EnumGroup>,
+    group_idx: Map<str, u64>,
+    mem: StructMember,
+) -> str {
+    let bt = if mem.is_ptr {
+        "u64"
+    } else {
+        let ct = resolve_alias(type_aliases, mem.ctype)
+        match primitive_blood_type(ct) {
+            .Some(p) => p,
+            .None => if is_handle(doc, type_elems, type_aliases, ct) {
+                "u64"
+            } else if is_bitmask(doc, type_elems, type_aliases, ct) {
+                bitmask_base(doc, type_elems, type_aliases, ct)
+            } else if is_funcptr(doc, type_elems, type_aliases, ct) {
+                "u64"
+            } else if group_idx.contains(ct) {
+                enum_blood_type(groups, group_idx, type_aliases, ct)
+            } else if is_struct_or_union(doc, type_elems, type_aliases, ct) {
+                ct
+            } else {
+                "u64"
+            },
+        }
+    }
+    if mem.arr_dims.len() > 0u64 {
+        let res = bt
+        let k = mem.arr_dims.len()
+        loop (idx: u64 = k) {
+            if idx == 0u64 { break }
+            let d = mem.arr_dims[idx - 1u64]
+            res = "[$res; $d]"
+            continue(idx - 1u64)
+        }
+        return res
+    }
+    bt
+}
+
+priv fn default_for_type(groups: Vec<EnumGroup>, group_idx: Map<str, u64>, bt: str, has_arr: bool, values: str) -> Option<str> {
+    if values != "" && bt == "u32" && !has_arr {
+        if enum_group_get(groups, group_idx, "VkStructureType", values) is .Some(v) {
+            return .Some("${v.to_u64()}u32")
+        }
+    }
+    if has_arr { return .None }
+    if bt == "u8" { return .Some("0u8") }
+    if bt == "i8" { return .Some("0i8") }
+    if bt == "u16" { return .Some("0u16") }
+    if bt == "i16" { return .Some("0i16") }
+    if bt == "u32" { return .Some("0u32") }
+    if bt == "i32" { return .Some("0i32") }
+    if bt == "u64" { return .Some("0u64") }
+    if bt == "i64" { return .Some("0i64") }
+    if bt == "f32" { return .Some("0.0f32") }
+    if bt == "f64" { return .Some("0.0f64") }
+    .None
+}
+
+priv fn zero_expr_for_type(groups: Vec<EnumGroup>, group_idx: Map<str, u64>, bt: str) -> str {
+    if bt.starts_with("[") && bt.ends_with("]") {
+        // Find last "; " at top level
+        let b: [u8] = bt
+        let depth: u32 = 0u32
+        let split_pos: u64 = 0u64
+        for i in 1u64..(bt.len() - 1u64) {
+            let c = b[i]
+            if c == 91u8 { depth = depth + 1u32 }
+            else if c == 93u8 && depth > 0u32 { depth = depth - 1u32 }
+            else if depth == 0u32 && c == 59u8 && i + 1u64 < bt.len() && b[i + 1u64] == 32u8 {
+                split_pos = i
+                break
+            }
+        }
+        if split_pos > 0u64 {
+            let inner = zero_expr_for_type(groups, group_idx, bt[1u64..split_pos].clone())
+            let cnt = bt[(split_pos + 2u64)..(bt.len() - 1u64)]
+            return "[$inner; $cnt]"
+        }
+    }
+    match default_for_type(groups, group_idx, bt, false, "") {
+        .Some(d) => d,
+        .None => "$bt.zero()",
+    }
+}
+
+priv fn collect_struct_deps(
+    doc: XmlDoc,
+    type_elems: Map<str, u32>,
+    type_aliases: Map<str, str>,
+    api_consts: Map<str, i64>,
+    mut visited: Set<str>,
+    mut struct_order: Vec<str>,
+    name: str,
+) {
+    let r = resolve_alias(type_aliases, name)
+    if visited.contains(r) { return }
+    if !is_struct_or_union(doc, type_elems, type_aliases, r) { return }
+    let _ = visited.insert(r.clone())
+    let te_id = match type_elems.get_view(r) {
+        .Some(id) => id.to_owned(),
+        .None => return,
+    }
+    if doc.attr_or(te_id, "category", "") == "struct" {
+        let mems = parse_struct_members(doc, te_id, api_consts)
+        for mem in mems {
+            if !mem.is_ptr && is_struct_or_union(doc, type_elems, type_aliases, mem.ctype) {
+                collect_struct_deps(doc, type_elems, type_aliases, api_consts, mut visited, mut struct_order, mem.ctype)
+            }
+        }
+    }
+    struct_order.push(move r)
+}
+
+priv fn count_lines(b: std.bytes.Bytes) -> u64 {
+    let s = b.view_of()
+    let c: u64 = 1u64
+    for i in 0u64..s.len() {
+        if s[i] == 10u8 { c = c + 1u64 }
+    }
+    c
+}
+
+priv fn parent_dir_of(path: str) -> str {
+    let last_slash: u64 = 0u64
+    let found = false
+    for i in 0u64..path.len() {
+        if path.byte(i) == 47u8 {
+            last_slash = i
+            found = true
+        }
+    }
+    if !found { return "." }
+    if last_slash == 0u64 { return "/" }
+    path[0u64..last_slash].clone()
+}
+
+priv fn resolve_vk_xml(args: [str]) -> str needs { std.sys.Env, std.sys.Fs } {
+    if args.len() > 0u64 && args[0].len() > 0u64 { return args[0].clone() }
+    if std.sys.Env.var("VK_XML") is .Some(p) {
+        if p.len() > 0u64 { return p }
+    }
+    if (try { std.sys.Fs.exists("registry/vk.xml")? } catch { std.sys.IoError { .. } => false }) { return "registry/vk.xml" }
+    "/usr/share/vulkan/registry/vk.xml"
+}
+
+priv fn resolve_video_xml(args: [str], vk_xml_path: str) -> str needs { std.sys.Env, std.sys.Fs } {
+    if args.len() > 2u64 && args[2].len() > 0u64 { return args[2].clone() }
+    if std.sys.Env.var("VIDEO_XML") is .Some(p) {
+        if p.len() > 0u64 { return p }
+    }
+    let sib = std.path.join(parent_dir_of(vk_xml_path), "video.xml")
+    if (try { std.sys.Fs.exists(sib)? } catch { std.sys.IoError { .. } => false }) { return sib }
+    "/usr/share/vulkan/registry/video.xml"
+}
+
+priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let args = std.os.args()
+    let xml_path = resolve_vk_xml(args.view_of())
+    let out_dir = if args.len() > 1u64 { args[1].clone() } else { "." }
+    let video_xml_path = resolve_video_xml(args.view_of(), xml_path)
+
+    let xml_text = std.sys.Fs.read_text(xml_path)?
+    let doc = parse_xml(xml_text)
+    let root = doc.root
+
+    // 1. API Constants & enum groups
+    let api_consts = Map.new<str, i64>()
+    let enum_groups = Vec.new<EnumGroup>()
+    let enum_group_idx = Map.new<str, u64>()
+    let all_flagbits = Map.new<str, u64>()
+    let all_enum_vals = Vec.new<Vec<i64>>()
+    let is_enum_bitmask = Vec.new<bool>()
+
+    for enums_id in doc.children_named(root, "enums") {
+        let ename = doc.attr_or(enums_id, "name", "")
+        let etype = doc.attr_or(enums_id, "type", "")
+        if ename == "API Constants" {
+            for e_id in doc.children_named(enums_id, "enum") {
+                if doc.attr(e_id, "value") is .Some(v) {
+                    if is_simple_api_const(v) {
+                        if parse_int(v) is .Some(iv) {
+                            api_consts.insert(doc.attr_or(e_id, "name", ""), iv)
+                        }
+                    }
+                }
+            }
+            continue
+        }
+        if etype != "enum" && etype != "bitmask" { continue }
+        let bw = match doc.attr(enums_id, "bitwidth") {
+            .Some(bws) => (parse_int(bws) ?? 32i64).to_u32(),
+            .None => 32u32,
+        }
+        let gi = enum_groups.len()
+        enum_groups.push(EnumGroup {
+            name: ename.clone(),
+            bitwidth: bw,
+            entries: Vec.new<EnumEntry>(),
+            index: Map.new<str, u64>(),
+        })
+        all_enum_vals.push(Vec.new<i64>())
+        is_enum_bitmask.push(etype == "bitmask")
+        enum_group_idx.insert(ename.clone(), gi)
+        let local_aliases = Vec.new<(str, str)>()
+        let mask: u64 = 0u64
+        for e_id in doc.children_named(enums_id, "enum") {
+            let n = doc.attr_or(e_id, "name", "")
+            if doc.attr(e_id, "alias") is .Some(al) {
+                local_aliases.push((move n, move al))
+            } else if doc.attr(e_id, "value") is .Some(vs) {
+                if parse_int(vs) is .Some(iv) {
+                    enum_group_set(mut enum_groups, enum_group_idx, ename, n, iv)
+                    if etype == "bitmask" {
+                        mask = mask | iv.to_u64()
+                    } else if !all_enum_vals[gi].contains(iv) {
+                        all_enum_vals[gi].push(iv)
+                    }
+                }
+            } else if doc.attr(e_id, "bitpos") is .Some(bps) {
+                if parse_int(bps) is .Some(bp) {
+                    let bv = (1u64 << bp.to_u64()).to_i64()
+                    enum_group_set(mut enum_groups, enum_group_idx, ename, n, bv)
+                    if etype == "bitmask" {
+                        mask = mask | bv.to_u64()
+                    } else if !all_enum_vals[gi].contains(bv) {
+                        all_enum_vals[gi].push(bv)
+                    }
+                }
+            }
+        }
+        for pair in local_aliases {
+            if enum_group_get(enum_groups, enum_group_idx, ename, pair.1) is .Some(tv) {
+                enum_group_set(mut enum_groups, enum_group_idx, ename, pair.0, tv)
+            }
+        }
+        if etype == "bitmask" {
+            all_flagbits.insert(ename.clone(), mask)
+        }
+    }
+
+    // 2. Collect selected types, enums, commands from features + extensions, plus all_flagbits
+    let wanted_types = Set.new<str>()
+    let wanted_cmds = Map.new<str, str>()
+    let enum_aliases = Vec.new<EnumAlias>()
+
+    for feat_id in doc.children_named(root, "feature") {
+        let fapi = doc.attr_or(feat_id, "api", "")
+        if !api_attr_requires_vulkan(fapi) { continue }
+        let fname = doc.attr_or(feat_id, "name", "")
+        let fnum = doc.attr_or(feat_id, "number", "")
+        let is_target = is_target_feature(fname)
+        for req_id in doc.children_named(feat_id, "require") {
+            let rapi = doc.attr_or(req_id, "api", "")
+            if rapi != "" && !api_has_vulkan(rapi) { continue }
+            for e_id in doc.children_named(req_id, "enum") {
+                if doc.attr(e_id, "extends") is .Some(ext) {
+                    if all_flagbits.get_view(ext) is .Some(cur_m) {
+                        let m = cur_m.to_owned()
+                        if doc.attr(e_id, "value") is .Some(vs) {
+                            if parse_int(vs) is .Some(iv) { m = m | iv.to_u64() }
+                        } else if doc.attr(e_id, "bitpos") is .Some(bps) {
+                            if parse_int(bps) is .Some(bp) { m = m | (1u64 << bp.to_u64()) }
+                        }
+                        all_flagbits.insert(ext.clone(), m)
+                    }
+                    if enum_group_idx.lookup(ext) is .Some(egi) {
+                        if !is_enum_bitmask[egi] && doc.attr(e_id, "alias").is_none() {
+                            if compute_ext_enum_val(doc, e_id, 0i64) is .Some(ev) {
+                                if !all_enum_vals[egi].contains(ev) {
+                                    all_enum_vals[egi].push(ev)
+                                }
+                            }
+                        }
+                    }
+                    if is_target && enum_group_idx.contains(ext) {
+                        let n = doc.attr_or(e_id, "name", "")
+                        if doc.attr(e_id, "alias") is .Some(al) {
+                            enum_aliases.push(EnumAlias { ext: ext.clone(), name: move n, target: move al })
+                        } else if compute_ext_enum_val(doc, e_id, 0i64) is .Some(v) {
+                            enum_group_set(mut enum_groups, enum_group_idx, ext, n, v)
+                        }
+                    }
+                }
+            }
+            if is_target {
+                for t_id in doc.children_named(req_id, "type") {
+                    let _ = wanted_types.insert(doc.attr_or(t_id, "name", ""))
+                }
+                for c_id in doc.children_named(req_id, "command") {
+                    wanted_cmds.insert(doc.attr_or(c_id, "name", ""), fnum.clone())
+                }
+            }
+        }
+    }
+
+    if doc.first_child(root, "extensions") is .Some(exts_id) {
+        for ext_id in doc.children_named(exts_id, "extension") {
+            let ext_name = doc.attr_or(ext_id, "name", "")
+            let is_target = is_target_extension(ext_name)
+            let extnum = parse_int(doc.attr_or(ext_id, "number", "0")) ?? 0i64
+            for req_id in doc.children_named(ext_id, "require") {
+                let rapi = doc.attr_or(req_id, "api", "")
+                if rapi != "" && !api_has_vulkan(rapi) { continue }
+                for e_id in doc.children_named(req_id, "enum") {
+                    if doc.attr(e_id, "extends") is .Some(ext) {
+                        if all_flagbits.get_view(ext) is .Some(cur_m) {
+                            let m = cur_m.to_owned()
+                            if doc.attr(e_id, "value") is .Some(vs) {
+                                if parse_int(vs) is .Some(iv) { m = m | iv.to_u64() }
+                            } else if doc.attr(e_id, "bitpos") is .Some(bps) {
+                                if parse_int(bps) is .Some(bp) { m = m | (1u64 << bp.to_u64()) }
+                            }
+                            all_flagbits.insert(ext.clone(), m)
+                        }
+                        if enum_group_idx.lookup(ext) is .Some(egi) {
+                            if !is_enum_bitmask[egi] && doc.attr(e_id, "alias").is_none() {
+                                if compute_ext_enum_val(doc, e_id, extnum) is .Some(ev) {
+                                    if !all_enum_vals[egi].contains(ev) {
+                                        all_enum_vals[egi].push(ev)
+                                    }
+                                }
+                            }
+                        }
+                        if is_target && enum_group_idx.contains(ext) {
+                            let n = doc.attr_or(e_id, "name", "")
+                            if doc.attr(e_id, "alias") is .Some(al) {
+                                enum_aliases.push(EnumAlias { ext: ext.clone(), name: move n, target: move al })
+                            } else if compute_ext_enum_val(doc, e_id, extnum) is .Some(v) {
+                                enum_group_set(mut enum_groups, enum_group_idx, ext, n, v)
+                            }
+                        }
+                    }
+                }
+                if is_target {
+                    for t_id in doc.children_named(req_id, "type") {
+                        let _ = wanted_types.insert(doc.attr_or(t_id, "name", ""))
+                    }
+                    for c_id in doc.children_named(req_id, "command") {
+                        wanted_cmds.insert(doc.attr_or(c_id, "name", ""), ext_name.clone())
+                    }
+                }
+            }
+        }
+    }
+
+    for ea in enum_aliases {
+        if enum_group_get(enum_groups, enum_group_idx, ea.ext, ea.target) is .Some(tv) {
+            enum_group_set(mut enum_groups, enum_group_idx, ea.ext, ea.name, tv)
+        }
+    }
+
+    // 3. Parse all <types><type>
+    let type_elems = Map.new<str, u32>()
+    let type_aliases = Map.new<str, str>()
+    if doc.first_child(root, "types") is .Some(types_id) {
+        for t_id in doc.children_named(types_id, "type") {
+            let name = match doc.attr(t_id, "name") {
+                .Some(n) => n,
+                .None => match doc.first_child(t_id, "name") {
+                    .Some(nid) => doc.node_text(nid),
+                    .None => "",
+                },
+            }
+            if name == "" { continue }
+            let tapi = doc.attr_or(t_id, "api", "")
+            if tapi != "" && !api_has_vulkan(tapi) { continue }
+            type_elems.insert(name.clone(), t_id)
+            if doc.attr(t_id, "alias") is .Some(al) {
+                type_aliases.insert(move name, move al)
+            }
+        }
+    }
+
+    // 4. Transitive closure of structs from sorted wanted_types
+    let sorted_wanted_types = Vec.new<str>()
+    for wt in wanted_types.items_view() { sorted_wanted_types.push(wt.clone()) }
+    sorted_wanted_types.sort()
+
+    let struct_order = Vec.new<str>()
+    let visited = Set.new<str>()
+    for wt in sorted_wanted_types {
+        if is_struct_or_union(doc, type_elems, type_aliases, wt) {
+            collect_struct_deps(doc, type_elems, type_aliases, api_consts, mut visited, mut struct_order, wt)
+        }
+    }
+
+    // 5. Collect wanted enums
+    let wanted_enums = Set.new<str>()
+    for wt in sorted_wanted_types {
+        let r = resolve_alias(type_aliases, wt)
+        if enum_group_idx.contains(r) { let _ = wanted_enums.insert(move r) }
+    }
+    for sname in struct_order {
+        if type_elems.get_view(sname) is .Some(te_id) {
+            if doc.attr_or(te_id, "category", "") == "struct" {
+                for mem in parse_struct_members(doc, te_id, api_consts) {
+                    let r = resolve_alias(type_aliases, mem.ctype)
+                    if enum_group_idx.contains(r) { let _ = wanted_enums.insert(move r) }
+                }
+            }
+        }
+    }
+    let extra_enums = ["VkResult", "VkStructureType", "VkFormat", "VkImageLayout", "VkObjectType"]
+    for ex in extra_enums {
+        if enum_group_idx.contains(ex) { let _ = wanted_enums.insert(ex.clone()) }
+    }
+
+    // 6. Filter usable structs
+    let skipped_structs = Set.new<str>()
+    let usable_structs = Vec.new<str>()
+    for sname in struct_order {
+        let te_id = type_elems.lookup(sname) ?? 0u32
+        let cat = doc.attr_or(te_id, "category", "")
+        if cat == "union" {
+            if union_layout(sname).is_some() {
+                usable_structs.push(sname.clone())
+            } else {
+                let _ = skipped_structs.insert(sname.clone())
+            }
+            continue
+        }
+        let mems = parse_struct_members(doc, te_id, api_consts)
+        let bad = false
+        for m in mems {
+            if m.has_bitfield { bad = true }
+            let r = resolve_alias(type_aliases, m.ctype)
+            if !m.is_ptr && skipped_structs.contains(r) { bad = true }
+        }
+        if bad {
+            let _ = skipped_structs.insert(sname.clone())
+        } else {
+            usable_structs.push(sname.clone())
+        }
+    }
+
+    // --- Emit 1: src/vk_abi.blood ---
+    let abi = std.bytes.Bytes.with_capacity(262144u64)
+    abi.push_str("namespace blood_vulkan\n\n")
+    abi.push_str("// Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk\n")
+    abi.push_str("// Covers Vulkan 1.0, 1.1, 1.2, and 1.3 core constants, enums, and @repr(C) structs.\n\n")
+
+    let sorted_api = Vec.new<str>()
+    for k in api_consts.keys_view() { sorted_api.push(k.clone()) }
+    sorted_api.sort()
+    let emitted_consts = Set.new<str>()
+    for cname in sorted_api {
+        let cval = (api_consts.lookup(cname) ?? 0i64).to_u64()
+        let _ = emitted_consts.insert(cname.clone())
+        if cval <= 0xFFFFFFFFu64 {
+            abi.push_str("pub const $cname: u32 = ")
+            abi.push_u64(cval)
+            abi.push_str("u32\n")
+        } else {
+            abi.push_str("pub const $cname: u64 = ")
+            abi.push_u64(cval)
+            abi.push_str("u64\n")
+        }
+    }
+    abi.push_str("\n")
+
+    let sorted_enums = Vec.new<str>()
+    for en in wanted_enums.items_view() { sorted_enums.push(en.clone()) }
+    sorted_enums.sort()
+    for ename in sorted_enums {
+        let bt = enum_blood_type(enum_groups, enum_group_idx, type_aliases, ename)
+        let gi = enum_group_idx.lookup(ename) ?? 0u64
+        for ent in enum_groups[gi].entries {
+            if emitted_consts.contains(ent.name) { continue }
+            let _ = emitted_consts.insert(ent.name.clone())
+            if bt == "i32" {
+                let cv = if ent.val >= 0x80000000i64 { ent.val - 0x100000000i64 } else { ent.val }
+                abi.push_str("pub const ${ent.name}: i32 = ")
+                abi.push_i64(cv)
+                abi.push_str("i32\n")
+            } else if bt == "u64" {
+                abi.push_str("pub const ${ent.name}: u64 = ")
+                abi.push_u64(ent.val.to_u64())
+                abi.push_str("u64\n")
+            } else {
+                let uv = if ent.val < 0i64 { ent.val.to_u64() & 0xFFFFFFFFu64 } else { ent.val.to_u64() }
+                if uv > 0xFFFFFFFFu64 {
+                    abi.push_str("pub const ${ent.name}: u64 = ")
+                    abi.push_u64(uv)
+                    abi.push_str("u64\n")
+                } else {
+                    abi.push_str("pub const ${ent.name}: u32 = ")
+                    abi.push_u64(uv)
+                    abi.push_str("u32\n")
+                }
+            }
+        }
+    }
+    abi.push_str("\n")
+
+    for sname in usable_structs {
+        let te_id = type_elems.lookup(sname) ?? 0u32
+        let cat = doc.attr_or(te_id, "category", "")
+        if cat == "union" {
+            if union_layout(sname) is .Some(ul) {
+                abi.push_str("@repr(C) @derive(Copy)\n")
+                abi.push_str("pub struct $sname {\n")
+                abi.push_str("    pub words: [${ul.0}; ${ul.1}]\n")
+                abi.push_str("}\n")
+                abi.push_str("pub fn $sname.zero() -> $sname {\n")
+                abi.push_str("    $sname { words: [0${ul.0}; ${ul.1}] }\n")
+                abi.push_str("}\n\n")
+            }
+            continue
+        }
+        let mems = parse_struct_members(doc, te_id, api_consts)
+        abi.push_str("@repr(C) @derive(Copy)\n")
+        abi.push_str("pub struct $sname {\n")
+        let zero_fields = Vec.new<str>()
+        for m in mems {
+            let fn_name = escape_ident(m.name)
+            let bt = blood_type_for_member(doc, type_elems, type_aliases, enum_groups, enum_group_idx, m)
+            let has_arr = m.arr_dims.len() > 0u64
+            match default_for_type(enum_groups, enum_group_idx, bt, has_arr, m.values) {
+                .Some(dv) => {
+                    abi.push_str("    pub $fn_name: $bt = $dv\n")
+                    zero_fields.push("$fn_name: $dv")
+                },
+                .None => {
+                    abi.push_str("    pub $fn_name: $bt\n")
+                    let ze = zero_expr_for_type(enum_groups, enum_group_idx, bt)
+                    zero_fields.push("$fn_name: $ze")
+                },
+            }
+        }
+        abi.push_str("}\n")
+        abi.push_str("pub fn $sname.zero() -> $sname {\n")
+        abi.push_str("    $sname { ")
+        for zi in 0u64..zero_fields.len() {
+            if zi > 0u64 { abi.push_str(", ") }
+            abi.push_str(zero_fields[zi])
+        }
+        abi.push_str(" }\n")
+        abi.push_str("}\n\n")
+    }
+
+    abi.push_str("pub fn vk_clear_color_f32(r: f32, g: f32, b: f32, a: f32) -> VkClearValue {\n")
+    abi.push_str("    VkClearValue { words: [r.to_bits(), g.to_bits(), b.to_bits(), a.to_bits()] }\n")
+    abi.push_str("}\n")
+    abi.push_str("pub fn vk_clear_depth_stencil(depth: f32, stencil: u32) -> VkClearValue {\n")
+    abi.push_str("    VkClearValue { words: [depth.to_bits(), stencil, 0u32, 0u32] }\n")
+    abi.push_str("}\n")
+    let abi_lines = count_lines(abi)
+    std.sys.Fs.write("$out_dir/src/vk_abi.blood", std.bytes.Bytes.into_vec(move abi))?
+
+    // 7. Parse commands
+    let cmd_defs = Vec.new<CmdDef>()
+    let cmd_def_idx = Map.new<str, u64>()
+    let cmd_aliases = Map.new<str, str>()
+    if doc.first_child(root, "commands") is .Some(cmds_id) {
+        for c_id in doc.children_named(cmds_id, "command") {
+            let capi = doc.attr_or(c_id, "api", "")
+            if capi != "" && !api_has_vulkan(capi) { continue }
+            if doc.attr(c_id, "alias") is .Some(al) {
+                cmd_aliases.insert(doc.attr_or(c_id, "name", ""), move al)
+                continue
+            }
+            let proto_id = match doc.first_child(c_id, "proto") {
+                .Some(id) => id,
+                .None => continue,
+            }
+            let cname = match doc.first_child(proto_id, "name") {
+                .Some(id) => doc.node_text(id),
+                .None => continue,
+            }
+            let rtype_c = match doc.first_child(proto_id, "type") {
+                .Some(id) => doc.node_text(id),
+                .None => continue,
+            }
+            let rraw = doc.iter_text(proto_id, false)
+            let r_is_ptr = rraw.contains("*")
+            let params = Vec.new<CmdParam>()
+            for p_id in doc.children_named(c_id, "param") {
+                let papi = doc.attr_or(p_id, "api", "")
+                if papi != "" && !api_has_vulkan(papi) { continue }
+                let pt = match doc.first_child(p_id, "type") {
+                    .Some(id) => doc.node_text(id),
+                    .None => continue,
+                }
+                let pn = match doc.first_child(p_id, "name") {
+                    .Some(id) => doc.node_text(id),
+                    .None => continue,
+                }
+                let praw = doc.iter_text(p_id, false)
+                let p_is_ptr = praw.contains("*") || praw.contains("[")
+                params.push(CmdParam { name: move pn, ctype: move pt, is_ptr: p_is_ptr })
+            }
+            let idx = cmd_defs.len()
+            cmd_def_idx.insert(cname.clone(), idx)
+            cmd_defs.push(CmdDef { name: move cname, rtype_c: move rtype_c, r_is_ptr, params: move params })
+        }
+    }
+
+    let dispatch_names = Vec.new<str>()
+    let dispatch_def_idx = Map.new<str, u64>()
+    for cname in wanted_cmds.keys_view() {
+        let target = cname.clone()
+        loop {
+            match cmd_aliases.get_view(target) {
+                .Some(al) => target = al.to_owned(),
+                .None => break,
+            }
+        }
+        if cmd_def_idx.get_view(target) is .Some(di) {
+            dispatch_names.push(cname.clone())
+            dispatch_def_idx.insert(cname.clone(), di.to_owned())
+        }
+    }
+
+    // --- Emit 2: src/vk_dispatch.blood ---
+    let dl = std.bytes.Bytes.with_capacity(65536u64)
+    dl.push_str("namespace blood_vulkan\n\n")
+    dl.push_str("// Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk\n")
+    dl.push_str("// Contains Vulkan 1.0-1.3 core command dispatch table.\n\n")
+    dl.push_str("@repr(C) @derive(Copy)\n")
+    dl.push_str("pub struct VkInstanceDispatch {\n")
+    dl.push_str("    pub vkGetInstanceProcAddr: u64 = 0u64\n")
+    let inst_cmds = Vec.new<str>()
+    let inst_slots = Map.new<str, u64>()
+    for c in dispatch_names {
+        if is_inst_level_cmd(c) {
+            let slot = inst_cmds.len() + 1u64
+            inst_slots.insert(c.clone(), slot)
+            inst_cmds.push(c.clone())
+            dl.push_str("    pub $c: u64 = 0u64\n")
+        }
+    }
+    dl.push_str("}\n\n")
+    dl.push_str("pub fn VkInstanceDispatch.load(gipa: u64, instance: u64) -> VkInstanceDispatch needs { VkIcdDispatch, std.mem.Arena } {\n")
+    dl.push_str("    let d = VkInstanceDispatch { vkGetInstanceProcAddr: gipa }\n")
+    for c in inst_cmds {
+        dl.push_str("    d.$c = load_proc(gipa, instance, \"$c\")\n")
+    }
+    dl.push_str("    d\n}\n\n")
+
+    dl.push_str("@repr(C) @derive(Copy)\n")
+    dl.push_str("pub struct VkDeviceDispatch {\n")
+    let dev_cmds = Vec.new<str>()
+    let dev_slots = Map.new<str, u64>()
+    for c in dispatch_names {
+        if !is_inst_level_cmd(c) && c != "vkCreateInstance" && c != "vkEnumerateInstanceExtensionProperties" &&
+           c != "vkEnumerateInstanceLayerProperties" && c != "vkEnumerateInstanceVersion" && c != "vkGetInstanceProcAddr" {
+            let slot = dev_cmds.len()
+            dev_slots.insert(c.clone(), slot)
+            dev_cmds.push(c.clone())
+            dl.push_str("    pub $c: u64 = 0u64\n")
+        }
+    }
+    dl.push_str("}\n\n")
+    dl.push_str("pub fn VkDeviceDispatch.load(gdpa: u64, device: u64) -> VkDeviceDispatch needs { VkIcdDispatch, std.mem.Arena } {\n")
+    dl.push_str("    let d = VkDeviceDispatch {}\n")
+    for c in dev_cmds {
+        dl.push_str("    d.$c = load_proc(gdpa, device, \"$c\")\n")
+    }
+    dl.push_str("    d\n}\n\n")
+    dl.push_str("pub fn load_proc(resolver: u64, handle: u64, name: str) -> u64 needs { VkIcdDispatch, std.mem.Arena } {\n")
+    dl.push_str("    let cs = try { std.ffi.CStr.from_str(name)? } catch { std.Malformed { .. } => return 0u64 }\n")
+    dl.push_str("    VkIcdDispatch.get_proc_addr(resolver, handle, cs)\n}\n\n")
+    dl.push_str("pub extern service VkIcdDispatch {\n")
+    dl.push_str("    @indirect\n")
+    dl.push_str("    fn get_proc_addr(fp: u64, handle: u64, pName: std.ffi.CStr) -> u64\n")
+    dl.push_str("    @indirect\n")
+    dl.push_str("    fn negotiate_icd(fp: u64, mut pVersion: u32) -> i32\n")
+
+    for cname in dispatch_names {
+        if cname == "vkGetInstanceProcAddr" || cname == "vkGetDeviceProcAddr" { continue }
+        let cdef = cmd_defs[dispatch_def_idx.lookup(cname) ?? 0u64]
+        let ret_bt = if cdef.r_is_ptr {
+            "u64"
+        } else {
+            let rc = resolve_alias(type_aliases, cdef.rtype_c)
+            if rc == "void" {
+                ""
+            } else {
+                match primitive_blood_type(rc) {
+                    .Some(p) => p,
+                    .None => if is_handle(doc, type_elems, type_aliases, rc) {
+                        "u64"
+                    } else if enum_group_idx.contains(rc) {
+                        enum_blood_type(enum_groups, enum_group_idx, type_aliases, rc)
+                    } else if is_bitmask(doc, type_elems, type_aliases, rc) {
+                        bitmask_base(doc, type_elems, type_aliases, rc)
+                    } else {
+                        "u64"
+                    },
+                }
+            }
+        }
+        dl.push_str("    @indirect\n")
+        dl.push_str("    fn $cname(fp: u64")
+        for pr in cdef.params {
+            let epn = escape_ident(pr.name)
+            let pbt = if pr.is_ptr {
+                "u64"
+            } else {
+                let pc = resolve_alias(type_aliases, pr.ctype)
+                match primitive_blood_type(pc) {
+                    .Some(p) => p,
+                    .None => if is_handle(doc, type_elems, type_aliases, pc) {
+                        "u64"
+                    } else if enum_group_idx.contains(pc) {
+                        enum_blood_type(enum_groups, enum_group_idx, type_aliases, pc)
+                    } else if is_bitmask(doc, type_elems, type_aliases, pc) {
+                        bitmask_base(doc, type_elems, type_aliases, pc)
+                    } else {
+                        "u64"
+                    },
+                }
+            }
+            dl.push_str(", $epn: $pbt")
+        }
+        if ret_bt != "" {
+            dl.push_str(") -> $ret_bt\n")
+        } else {
+            dl.push_str(")\n")
+        }
+    }
+    dl.push_str("}\n")
+    let dl_lines = count_lines(dl)
+    std.sys.Fs.write("$out_dir/src/vk_dispatch.blood", std.bytes.Bytes.into_vec(move dl))?
+
+    // --- Emit 3: src/cabi_slots.blood ---
+    let sl = std.bytes.Bytes.with_capacity(2048u64)
+    sl.push_str("namespace blood_vulkan\n\n")
+    sl.push_str("// Dispatch table u64 slot offsets (generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk)\n\n")
+    let inst_slot_names = [
+        "vkDestroyInstance", "vkEnumeratePhysicalDevices", "vkEnumerateDeviceExtensionProperties",
+        "vkEnumeratePhysicalDeviceGroups", "vkEnumeratePhysicalDeviceGroupsKHR",
+        "vkCreateDevice", "vkGetDeviceProcAddr",
+        "vkCreateWaylandSurfaceKHR", "vkCreateXcbSurfaceKHR", "vkCreateXlibSurfaceKHR",
+        "vkCreateHeadlessSurfaceEXT", "vkDestroySurfaceKHR",
+        "vkGetPhysicalDeviceSurfaceSupportKHR", "vkGetPhysicalDeviceSurfaceCapabilitiesKHR",
+        "vkGetPhysicalDeviceSurfaceFormatsKHR", "vkGetPhysicalDeviceSurfacePresentModesKHR",
+        "vkGetPhysicalDeviceSurfaceCapabilities2KHR", "vkGetPhysicalDeviceSurfaceCapabilities2EXT",
+        "vkGetPhysicalDeviceSurfaceFormats2KHR",
+    ]
+    for cname in inst_slot_names {
+        if inst_slots.get_view(cname) is .Some(s) {
+            sl.push_str("pub const INST_SLOT_$cname: u64 = ${s}u64\n")
+        }
+    }
+    let dev_slot_names = ["vkDestroyDevice", "vkGetDeviceQueue", "vkGetDeviceQueue2", "vkAllocateCommandBuffers", "vkCreateSwapchainKHR"]
+    for cname in dev_slot_names {
+        if dev_slots.get_view(cname) is .Some(s) {
+            sl.push_str("pub const DEV_SLOT_$cname: u64 = ${s}u64\n")
+        }
+    }
+    sl.push_str("pub const INST_DISP_SLOTS: u64 = ${1u64 + inst_cmds.len()}u64\n")
+    sl.push_str("pub const DEV_DISP_SLOTS: u64 = ${dev_cmds.len()}u64\n")
+    let sl_lines = count_lines(sl)
+    std.sys.Fs.write("$out_dir/src/cabi_slots.blood", std.bytes.Bytes.into_vec(move sl))?
+
+    // --- Emit 4: asm_trampolines/vk_trampolines.S ---
+    let tr = std.bytes.Bytes.with_capacity(32768u64)
+    tr.push_str("// Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk\n")
+    tr.push_str("// Pure assembly C ABI tail-jump trampolines reading *(u64*)(*(u64*)arg0 + byte_off).\n\n")
+    tr.push_str("#if defined(__x86_64__)\n")
+    tr.push_str(".macro BLOOD_VK_TRAMP name, byte_off\n")
+    tr.push_str("    .text\n")
+    tr.push_str("    .globl \\name\n")
+    tr.push_str("    .type \\name, @function\n")
+    tr.push_str("    .p2align 4\n")
+    tr.push_str("\\name:\n")
+    tr.push_str("    movq (%rdi), %rax\n")
+    tr.push_str("    jmpq *\\byte_off(%rax)\n")
+    tr.push_str("    .size \\name, .-\\name\n")
+    tr.push_str(".endm\n")
+    tr.push_str("#elif defined(__aarch64__)\n")
+    tr.push_str(".macro BLOOD_VK_TRAMP name, byte_off\n")
+    tr.push_str("    .text\n")
+    tr.push_str("    .globl \\name\n")
+    tr.push_str("    .type \\name, @function\n")
+    tr.push_str("    .p2align 4\n")
+    tr.push_str("\\name:\n")
+    tr.push_str("    ldr x16, [x0]\n")
+    tr.push_str("    ldr x16, [x16, #\\byte_off]\n")
+    tr.push_str("    br x16\n")
+    tr.push_str("    .size \\name, .-\\name\n")
+    tr.push_str(".endm\n")
+    tr.push_str("#else\n")
+    tr.push_str("#error \"unsupported architecture for Vulkan trampolines\"\n")
+    tr.push_str("#endif\n\n")
+    let tramp_count: u64 = 0u64
+    let lookup_names = Vec.new<str>()
+    for cname in dispatch_names {
+        if is_custom_cabi(cname) { continue }
+        let slot = if is_inst_level_cmd(cname) {
+            inst_slots.lookup(cname) ?? 0u64
+        } else {
+            dev_slots.lookup(cname) ?? 0u64
+        }
+        tr.push_str("BLOOD_VK_TRAMP $cname, ${slot * 8u64}\n")
+        tramp_count = tramp_count + 1u64
+        if !is_inst_level_cmd(cname) || cname.starts_with("vkGetPhysicalDevice") || cname.starts_with("vkEnumerateDevice") || cname.starts_with("vkGetDisplay") || cname == "vkCreateDisplayModeKHR" {
+            lookup_names.push(cname.clone())
+        }
+    }
+    tr.push_str("\n.section .rodata\n")
+    for idx in 0u64..lookup_names.len() {
+        tr.push_str(".Ltramp_s_$idx:\n    .asciz \"${lookup_names[idx]}\"\n")
+    }
+    tr.push_str("\n.section .data.rel.ro\n.p2align 3\n.Ltramp_table:\n")
+    for idx in 0u64..lookup_names.len() {
+        tr.push_str("    .quad .Ltramp_s_$idx, ${lookup_names[idx]}\n")
+    }
+    tr.push_str("    .quad 0, 0\n\n")
+    tr.push_str("#if defined(__x86_64__)\n")
+    tr.push_str(".text\n.globl blood_vk_pd_tramp_addr\n.type blood_vk_pd_tramp_addr, @function\n.p2align 4\n")
+    tr.push_str("blood_vk_pd_tramp_addr:\n")
+    tr.push_str("    leaq .Ltramp_table(%rip), %rdx\n")
+    tr.push_str(".Ltramp_loop:\n")
+    tr.push_str("    movq (%rdx), %rsi\n")
+    tr.push_str("    testq %rsi, %rsi\n")
+    tr.push_str("    jz .Ltramp_not_found\n")
+    tr.push_str("    movq %rdi, %rcx\n")
+    tr.push_str(".Ltramp_cmp:\n")
+    tr.push_str("    movzbl (%rcx), %eax\n")
+    tr.push_str("    movzbl (%rsi), %r8d\n")
+    tr.push_str("    cmpl %r8d, %eax\n")
+    tr.push_str("    jne .Ltramp_next\n")
+    tr.push_str("    testl %eax, %eax\n")
+    tr.push_str("    jz .Ltramp_found\n")
+    tr.push_str("    incq %rcx\n")
+    tr.push_str("    incq %rsi\n")
+    tr.push_str("    jmp .Ltramp_cmp\n")
+    tr.push_str(".Ltramp_next:\n")
+    tr.push_str("    addq $16, %rdx\n")
+    tr.push_str("    jmp .Ltramp_loop\n")
+    tr.push_str(".Ltramp_found:\n")
+    tr.push_str("    movq 8(%rdx), %rax\n")
+    tr.push_str("    ret\n")
+    tr.push_str(".Ltramp_not_found:\n")
+    tr.push_str("    xorl %eax, %eax\n")
+    tr.push_str("    ret\n")
+    tr.push_str(".size blood_vk_pd_tramp_addr, .-blood_vk_pd_tramp_addr\n")
+    tr.push_str("#elif defined(__aarch64__)\n")
+    tr.push_str(".text\n.globl blood_vk_pd_tramp_addr\n.type blood_vk_pd_tramp_addr, @function\n.p2align 4\n")
+    tr.push_str("blood_vk_pd_tramp_addr:\n")
+    tr.push_str("    adrp x2, .Ltramp_table\n")
+    tr.push_str("    add x2, x2, :lo12:.Ltramp_table\n")
+    tr.push_str(".Ltramp_loop:\n")
+    tr.push_str("    ldr x1, [x2]\n")
+    tr.push_str("    cbz x1, .Ltramp_not_found\n")
+    tr.push_str("    mov x3, x0\n")
+    tr.push_str(".Ltramp_cmp:\n")
+    tr.push_str("    ldrb w4, [x3], #1\n")
+    tr.push_str("    ldrb w5, [x1], #1\n")
+    tr.push_str("    cmp w4, w5\n")
+    tr.push_str("    b.ne .Ltramp_next\n")
+    tr.push_str("    cbz w4, .Ltramp_found\n")
+    tr.push_str("    b .Ltramp_cmp\n")
+    tr.push_str(".Ltramp_next:\n")
+    tr.push_str("    add x2, x2, #16\n")
+    tr.push_str("    b .Ltramp_loop\n")
+    tr.push_str(".Ltramp_found:\n")
+    tr.push_str("    ldr x0, [x2, #8]\n")
+    tr.push_str("    ret\n")
+    tr.push_str(".Ltramp_not_found:\n")
+    tr.push_str("    mov x0, #0\n")
+    tr.push_str("    ret\n")
+    tr.push_str(".size blood_vk_pd_tramp_addr, .-blood_vk_pd_tramp_addr\n")
+    tr.push_str("#endif\n")
+    tr.push_str(".section .note.GNU-stack,\"\",@progbits\n")
+    let tr_lines = count_lines(tr)
+    std.sys.Fs.write("$out_dir/asm_trampolines/vk_trampolines.S", std.bytes.Bytes.into_vec(move tr))?
+
+    // --- Emit 6: src/vk_stateless_val.blood ---
+    let sv = std.bytes.Bytes.with_capacity(131072u64)
+    sv.push_str("namespace blood_vulkan\n\n")
+    sv.push_str("// Auto-generated stateless parameter validator from /usr/share/vulkan/registry/vk.xml\n")
+    sv.push_str("// Checks sType, reserved flags, valid bitmask bits, and required pointers for Vulkan structs.\n")
+    sv.push_str("// Returns 0 on success or a non-zero rule code on failure.\n\n")
+
+    let sv_rules = Vec.new<str>()
+    let n_stype: u64 = 0u64
+    let n_reserved_flags: u64 = 0u64
+    let n_bitmask: u64 = 0u64
+    let n_req_ptr: u64 = 0u64
+    let n_enum: u64 = 0u64
+    let n_structs_val: u64 = 0u64
+
+    for sname in usable_structs {
+        let te_id = type_elems.lookup(sname) ?? 0u32
+        if doc.attr_or(te_id, "category", "") != "struct" { continue }
+        let mems = parse_struct_members(doc, te_id, api_consts)
+        let mem_idx = Map.new<str, u64>()
+        for mi in 0u64..mems.len() {
+            mem_idx.insert(mems[mi].name.clone(), mi)
+        }
+        let checks = Vec.new<str>()
+        for m in mems {
+            let fn_name = escape_ident(m.name)
+            if m.name == "sType" && m.values != "" {
+                if enum_group_get(enum_groups, enum_group_idx, "VkStructureType", m.values) is .Some(v) {
+                    let code = sv_rules.len() + 1u64
+                    sv_rules.push("VUID-$sname-sType-stype")
+                    checks.push("    if s.sType != ${v.to_u64()}u32 { return ${code}i32 }")
+                    n_stype = n_stype + 1u64
+                }
+                continue
+            }
+            if m.is_ptr {
+                let opt0 = if m.optional != "" { m.optional.split(",")[0].trim() } else { "" }
+                if opt0 == "true" || m.name == "pNext" { continue }
+                let len_tok = if m.len_attr != "" { m.len_attr.split(",")[0].trim() } else { "" }
+                if mem_idx.get_view(len_tok) is .Some(lmi) {
+                    let lm = mems[lmi]
+                    if !lm.is_ptr && lm.arr_dims.len() == 0u64 {
+                        let lbt = blood_type_for_member(doc, type_elems, type_aliases, enum_groups, enum_group_idx, lm)
+                        if lbt == "u32" || lbt == "u64" || lbt == "i32" {
+                            let lfn = escape_ident(len_tok)
+                            let code = sv_rules.len() + 1u64
+                            sv_rules.push("VUID-$sname-${m.name}-parameter")
+                            checks.push("    if s.$lfn > 0$lbt && s.$fn_name == 0u64 { return ${code}i32 }")
+                            n_req_ptr = n_req_ptr + 1u64
+                        }
+                    }
+                } else if len_tok == "" || len_tok == "null-terminated" {
+                    let code = sv_rules.len() + 1u64
+                    sv_rules.push("VUID-$sname-${m.name}-parameter")
+                    checks.push("    if s.$fn_name == 0u64 { return ${code}i32 }")
+                    n_req_ptr = n_req_ptr + 1u64
+                }
+                continue
+            }
+            if m.arr_dims.len() == 0u64 && is_bitmask(doc, type_elems, type_aliases, m.ctype) {
+                let r = resolve_alias(type_aliases, m.ctype)
+                let bte = type_elems.lookup(r) ?? 0u32
+                let bw: u32 = if bitmask_base(doc, type_elems, type_aliases, r) == "u64" { 64u32 } else { 32u32 }
+                let fb = doc.attr_or(bte, "requires", "")
+                if fb == "" { fb = doc.attr_or(bte, "bitvalues", "") }
+                let mask: u64 = if fb == "" { 0u64 } else { all_flagbits.lookup(fb) ?? 0u64 }
+                let full: u64 = if bw == 64u32 { 0xFFFFFFFFFFFFFFFFu64 } else { 0xFFFFFFFFu64 }
+                let suf = if bw == 64u32 { "u64" } else { "u32" }
+                if mask == 0u64 {
+                    let code = sv_rules.len() + 1u64
+                    sv_rules.push("VUID-$sname-${m.name}-zerobitmask")
+                    checks.push("    if s.$fn_name != 0$suf { return ${code}i32 }")
+                    n_reserved_flags = n_reserved_flags + 1u64
+                } else if (mask & full) != full {
+                    let inv = (mask ^ full) & full
+                    let code = sv_rules.len() + 1u64
+                    sv_rules.push("VUID-$sname-${m.name}-parameter")
+                    checks.push("    if (s.$fn_name & ${inv}$suf) != 0$suf { return ${code}i32 }")
+                    n_bitmask = n_bitmask + 1u64
+                }
+                continue
+            }
+            if m.arr_dims.len() == 0u64 {
+                let er = resolve_alias(type_aliases, m.ctype)
+                if er != "VkStructureType" && er != "VkFormat" && er != "VkResult" && er != "VkObjectType" {
+                    if enum_group_idx.lookup(er) is .Some(egi) {
+                        if !is_enum_bitmask[egi] {
+                            let vals = all_enum_vals[egi].clone()
+                            if vals.len() > 0u64 && vals.len() <= 32u64 {
+                                let bt = enum_blood_type(enum_groups, enum_group_idx, type_aliases, er)
+                                if bt == "u32" || bt == "i32" {
+                                    vals.sort()
+                                    let is_contig = bt == "u32" && vals[0] == 0i64 && vals[vals.len() - 1u64] == (vals.len() - 1u64).to_i64()
+                                    let code = sv_rules.len() + 1u64
+                                    sv_rules.push("VUID-$sname-${m.name}-parameter")
+                                    if is_contig {
+                                        let max_v = vals[vals.len() - 1u64].to_u64()
+                                        checks.push("    if s.$fn_name > ${max_v}u32 { return ${code}i32 }")
+                                    } else {
+                                        let mb = std.bytes.Bytes.with_capacity(128u64)
+                                        mb.push_str("    match s.$fn_name { ")
+                                        for vi in 0u64..vals.len() {
+                                            if vi > 0u64 { mb.push_str(" | ") }
+                                            if bt == "i32" {
+                                                let cv = if vals[vi] >= 0x80000000i64 { vals[vi] - 0x100000000i64 } else { vals[vi] }
+                                                mb.push_i64(cv)
+                                                mb.push_str("i32")
+                                            } else {
+                                                mb.push_u64(vals[vi].to_u64())
+                                                mb.push_str("u32")
+                                            }
+                                        }
+                                        mb.push_str(" => (), _ => return ${code}i32 }")
+                                        let ms = try { mb.to_str()? } catch { std.Malformed { .. } => "" }
+                                        if ms != "" { checks.push(ms) }
+                                    }
+                                    n_enum = n_enum + 1u64
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if checks.len() > 0u64 {
+            n_structs_val = n_structs_val + 1u64
+            sv.push_str("pub fn validate_$sname(s: $sname) -> i32 {\n")
+            for chk in checks {
+                sv.push_str(chk)
+                sv.push_str("\n")
+            }
+            sv.push_str("    0i32\n}\n\n")
+        }
+    }
+
+    sv.push_str("pub fn stateless_rule_name(code: i32) -> str {\n")
+    sv.push_str("    match code {\n")
+    for idx in 0u64..sv_rules.len() {
+        sv.push_str("        ${idx + 1u64}i32 => \"${sv_rules[idx]}\",\n")
+    }
+    sv.push_str("        _ => \"VUID-unknown-stateless\",\n")
+    sv.push_str("    }\n}\n")
+    let sv_lines = count_lines(sv)
+    std.sys.Fs.write("$out_dir/src/vk_stateless_val.blood", std.bytes.Bytes.into_vec(move sv))?
+
+    // --- Emit 7: src/vk_schema_rules.blood ---
+    let sr = std.bytes.Bytes.with_capacity(131072u64)
+    sr.push_str("namespace blood_vulkan\n\n")
+    sr.push_str("// Auto-generated vk.xml schema rules (pNext chains + command context) by tools/gen_vk\n")
+    sr.push_str("// Provenance: Khronos Vulkan-Docs vk.xml (Apache-2.0 OR MIT). Zero C++ / zero Python.\n\n")
+
+    let struct_stype = Map.new<str, u32>()
+    let allow_dup_stypes = Vec.new<u32>()
+    let allow_dup_seen = Set.new<u32>()
+    let all_vk_struct_ids = Vec.new<u32>()
+    let all_vk_struct_names = Vec.new<str>()
+
+    let all_stypes = Map.new<str, u32>()
+    for eg in enum_groups {
+        if eg.name == "VkStructureType" {
+            for ee in eg.entries {
+                all_stypes.insert(ee.name.clone(), ee.val.to_u64().to_u32())
+            }
+            break
+        }
+    }
+    for es in doc.children_named(root, "enums") {
+        if doc.attr_or(es, "name", "") == "VkStructureType" {
+            for ev in doc.children_named(es, "enum") {
+                if !api_has_vulkan(doc.attr_or(ev, "api", "")) { continue }
+                let en = doc.attr_or(ev, "name", "")
+                if en != "" {
+                    if doc.attr(ev, "value") is .Some(v) {
+                        if parse_int(v) is .Some(iv) {
+                            all_stypes.insert(en, iv.to_u64().to_u32())
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for feat in doc.children_named(root, "feature") {
+        if !api_has_vulkan(doc.attr_or(feat, "api", "")) { continue }
+        for req in doc.children_named(feat, "require") {
+            if !api_has_vulkan(doc.attr_or(req, "api", "")) { continue }
+            for ev in doc.children_named(req, "enum") {
+                if doc.attr_or(ev, "extends", "") != "VkStructureType" { continue }
+                if !api_has_vulkan(doc.attr_or(ev, "api", "")) { continue }
+                let en = doc.attr_or(ev, "name", "")
+                if en == "" { continue }
+                if doc.attr(ev, "value") is .Some(v) {
+                    if parse_int(v) is .Some(iv) { all_stypes.insert(en, iv.to_u64().to_u32()) }
+                } else if doc.attr(ev, "offset") is .Some(off_s) {
+                    if doc.attr(ev, "extnumber") is .Some(en_s) {
+                        if parse_int(en_s) is .Some(enum_n) {
+                            if parse_int(off_s) is .Some(off) {
+                                let val = 1000000000i64 + (enum_n - 1i64) * 1000i64 + off
+                                all_stypes.insert(en, val.to_u64().to_u32())
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for exts in doc.children_named(root, "extensions") {
+        for ext in doc.children_named(exts, "extension") {
+            let sup = doc.attr_or(ext, "supported", "")
+            if sup != "" && !sup.contains("vulkan") { continue }
+            let ext_num: i64 = match parse_int(doc.attr_or(ext, "number", "0")) {
+                .Some(n) => n,
+                .None => 0i64,
+            }
+            for req in doc.children_named(ext, "require") {
+                if !api_has_vulkan(doc.attr_or(req, "api", "")) { continue }
+                for ev in doc.children_named(req, "enum") {
+                    if doc.attr_or(ev, "extends", "") != "VkStructureType" { continue }
+                    if !api_has_vulkan(doc.attr_or(ev, "api", "")) { continue }
+                    let en = doc.attr_or(ev, "name", "")
+                    if en == "" { continue }
+                    if doc.attr(ev, "value") is .Some(v) {
+                        if parse_int(v) is .Some(iv) { all_stypes.insert(en, iv.to_u64().to_u32()) }
+                    } else if doc.attr(ev, "offset") is .Some(off_s) {
+                        let en_num = match doc.attr(ev, "extnumber") {
+                            .Some(es) => parse_int(es) ?? ext_num,
+                            .None => ext_num,
+                        }
+                        if parse_int(off_s) is .Some(off) {
+                            let val = 1000000000i64 + (en_num - 1i64) * 1000i64 + off
+                            all_stypes.insert(en, val.to_u64().to_u32())
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for ts in doc.children_named(root, "types") {
+        for tid in doc.children_named(ts, "type") {
+            if !api_has_vulkan(doc.attr_or(tid, "api", "")) { continue }
+            if doc.attr_or(tid, "category", "") != "struct" { continue }
+            let sn = doc.attr_or(tid, "name", "")
+            if sn == "" || doc.has_attr(tid, "alias") { continue }
+            all_vk_struct_ids.push(tid)
+            all_vk_struct_names.push(sn.clone())
+            for mid in doc.children_named(tid, "member") {
+                if !api_has_vulkan(doc.attr_or(mid, "api", "")) { continue }
+                let mname = match doc.first_child(mid, "name") {
+                    .Some(nid) => doc.node_text(nid).trim(),
+                    .None => "",
+                }
+                if mname == "sType" {
+                    let svals = doc.attr_or(mid, "values", "")
+                    if svals != "" {
+                        if all_stypes.lookup(svals) is .Some(sv_u32) {
+                            struct_stype.insert(sn.clone(), sv_u32)
+                            if doc.attr_or(tid, "allowduplicate", "") == "true" && !allow_dup_seen.contains(sv_u32) {
+                                let _ = allow_dup_seen.insert(sv_u32)
+                                allow_dup_stypes.push(sv_u32)
+                            }
+                        }
+                    }
+                    break
+                }
+            }
+        }
+    }
+
+    let parent_keys = Vec.new<u32>()
+    let parent_idx = Map.new<u32, u64>()
+    let parent_children = Vec.new<Vec<u32>>()
+    let parent_child_seen = Vec.new<Set<u32>>()
+    let pnext_edges: u64 = 0u64
+
+    for si in 0u64..all_vk_struct_ids.len() {
+        let tid = all_vk_struct_ids[si]
+        let sn = all_vk_struct_names[si]
+        let se = doc.attr_or(tid, "structextends", "")
+        if se == "" { continue }
+        let child_st = match struct_stype.lookup(sn) {
+            .Some(v) => v,
+            .None => continue,
+        }
+        let parents = se.split(",")
+        for p_raw in parents {
+            let pname = p_raw.trim()
+            if pname == "" { continue }
+            let parent_st = match struct_stype.lookup(pname) {
+                .Some(v) => v,
+                .None => continue,
+            }
+            let pidx: u64 = match parent_idx.lookup(parent_st) {
+                .Some(ex) => ex,
+                .None => {
+                    let ni = parent_keys.len()
+                    parent_keys.push(parent_st)
+                    parent_idx.insert(parent_st, ni)
+                    parent_children.push(Vec.new<u32>())
+                    parent_child_seen.push(Set.new<u32>())
+                    ni
+                },
+            }
+            if !parent_child_seen[pidx].contains(child_st) {
+                let _ = parent_child_seen[pidx].insert(child_st)
+                parent_children[pidx].push(child_st)
+                pnext_edges = pnext_edges + 1u64
+            }
+        }
+    }
+
+    sr.push_str("pub fn is_valid_pnext_for_parent(parent_stype: u32, child_stype: u32) -> bool {\n")
+    sr.push_str("    match parent_stype {\n")
+    for pi in 0u64..parent_keys.len() {
+        let pst = parent_keys[pi]
+        let kids = parent_children[pi].view_of()
+        if kids.len() == 0u64 { continue }
+        sr.push_str("        ${pst}u32 => match child_stype { ")
+        for ki in 0u64..kids.len() {
+            if ki > 0u64 { sr.push_str(" | ") }
+            sr.push_str("${kids[ki]}u32")
+        }
+        sr.push_str(" => true, _ => false },\n")
+    }
+    sr.push_str("        _ => false,\n")
+    sr.push_str("    }\n}\n\n")
+
+    sr.push_str("pub fn pnext_allows_duplicate(stype: u32) -> bool {\n")
+    if allow_dup_stypes.len() == 0u64 {
+        sr.push_str("    let _ = stype\n    false\n}\n\n")
+    } else {
+        sr.push_str("    match stype {\n        ")
+        for di in 0u64..allow_dup_stypes.len() {
+            if di > 0u64 { sr.push_str(" | ") }
+            sr.push_str("${allow_dup_stypes[di]}u32")
+        }
+        sr.push_str(" => true,\n        _ => false,\n    }\n}\n\n")
+    }
+
+    sr.push_str("pub fn validate_pnext_chain(parent_stype: u32, pnext: u64) -> i32 needs { std.Unsafe } {\n")
+    sr.push_str("    if pnext == 0u64 { return 0i32 }\n")
+    sr.push_str("    let seen = [0u32; 64]\n")
+    sr.push_str("    let seen_n: u64 = 0u64\n")
+    sr.push_str("    loop (cur: u64 = pnext, depth: u32 = 0u32) {\n")
+    sr.push_str("        if cur == 0u64 { return 0i32 }\n")
+    sr.push_str("        if depth >= 64u32 { return 3i32 }\n")
+    sr.push_str("        let child_stype = std.ffi.Ptr.from_raw<u32>(cur).read()\n")
+    sr.push_str("        let next_p = std.ffi.Ptr.from_raw<u64>(cur + 8u64).read()\n")
+    sr.push_str("        if !is_valid_pnext_for_parent(parent_stype, child_stype) { return 1i32 }\n")
+    sr.push_str("        if !pnext_allows_duplicate(child_stype) {\n")
+    sr.push_str("            for i in 0u64..seen_n {\n")
+    sr.push_str("                if seen[i] == child_stype { return 2i32 }\n")
+    sr.push_str("            }\n")
+    sr.push_str("            seen[seen_n] = child_stype\n")
+    sr.push_str("            seen_n = seen_n + 1u64\n")
+    sr.push_str("        }\n")
+    sr.push_str("        continue(next_p, depth + 1u32)\n")
+    sr.push_str("    }\n}\n\n")
+
+    // Part B: Command-buffer context rules across all vkCmd* commands
+    let cmd_ctx_seen = Set.new<str>()
+    let cmd_ctx_count: u64 = 0u64
+    sr.push_str("pub fn cmd_context_spec(cmd_name: str) -> (u8, u8, u8, u32) {\n")
+    sr.push_str("    match cmd_name {\n")
+    for cs in doc.children_named(root, "commands") {
+        for cid in doc.children_named(cs, "command") {
+            if !api_has_vulkan(doc.attr_or(cid, "api", "")) { continue }
+            let rp_attr = doc.attr_or(cid, "renderpass", "")
+            let vid_attr = doc.attr_or(cid, "videocoding", "")
+            let lvl_attr = doc.attr_or(cid, "cmdbufferlevel", "")
+            let q_attr = doc.attr_or(cid, "queues", "")
+            if rp_attr == "" && vid_attr == "" && lvl_attr == "" && q_attr == "" { continue }
+            let cname = match doc.first_child(cid, "proto") {
+                .Some(pid) => match doc.first_child(pid, "name") {
+                    .Some(nid) => doc.node_text(nid).trim(),
+                    .None => "",
+                },
+                .None => doc.attr_or(cid, "name", ""),
+            }
+            if cname == "" || cmd_ctx_seen.contains(cname) { continue }
+            let _ = cmd_ctx_seen.insert(cname.clone())
+            let rp_mode: u8 = if rp_attr == "inside" { 1u8 } else if rp_attr == "outside" { 2u8 } else { 0u8 }
+            let vid_mode: u8 = if vid_attr == "inside" { 1u8 } else if vid_attr == "outside" { 2u8 } else { 0u8 }
+            let lvl_mask: u8 = if lvl_attr == "" {
+                3u8
+            } else {
+                let lm: u8 = 0u8
+                for tok in lvl_attr.split(",") {
+                    let t = tok.trim()
+                    if t == "primary" { lm = lm | 1u8 }
+                    else if t == "secondary" { lm = lm | 2u8 }
+                }
+                if lm == 0u8 { 3u8 } else { lm }
+            }
+            let q_mask: u32 = if q_attr == "" {
+                0u32
+            } else {
+                let qm: u32 = 0u32
+                for tok in q_attr.split(",") {
+                    let t = tok.trim()
+                    if t == "graphics" || t == "VK_QUEUE_GRAPHICS_BIT" { qm = qm | 1u32 }
+                    else if t == "compute" || t == "VK_QUEUE_COMPUTE_BIT" { qm = qm | 2u32 }
+                    else if t == "transfer" || t == "VK_QUEUE_TRANSFER_BIT" { qm = qm | 4u32 }
+                    else if t == "sparse_binding" || t == "VK_QUEUE_SPARSE_BINDING_BIT" { qm = qm | 8u32 }
+                    else if t == "protected" || t == "VK_QUEUE_PROTECTED_BIT" { qm = qm | 16u32 }
+                    else if t == "decode" || t == "VK_QUEUE_VIDEO_DECODE_BIT_KHR" { qm = qm | 32u32 }
+                    else if t == "encode" || t == "VK_QUEUE_VIDEO_ENCODE_BIT_KHR" { qm = qm | 64u32 }
+                    else if t == "opticalflow" || t == "VK_QUEUE_OPTICAL_FLOW_BIT_NV" { qm = qm | 256u32 }
+                    else if t == "data_graph" || t == "VK_QUEUE_DATA_GRAPH_BIT_ARM" { qm = qm | 512u32 }
+                }
+                qm
+            }
+            sr.push_str("        \"$cname\" => (${rp_mode}u8, ${vid_mode}u8, ${lvl_mask}u8, ${q_mask}u32),\n")
+            cmd_ctx_count = cmd_ctx_count + 1u64
+        }
+    }
+    sr.push_str("        _ => (0u8, 0u8, 3u8, 0u32),\n")
+    sr.push_str("    }\n}\n\n")
+
+    sr.push_str("pub fn validate_cmd_context(cmd_name: str, in_rp: bool, in_video: bool, is_secondary: bool, queue_flags: u32) -> i32 {\n")
+    sr.push_str("    let spec = cmd_context_spec(cmd_name)\n")
+    sr.push_str("    if spec.0 == 1u8 && !in_rp { return 10i32 }\n")
+    sr.push_str("    if spec.0 == 2u8 && in_rp { return 11i32 }\n")
+    sr.push_str("    if (spec.1 == 1u8 && !in_video) || (spec.1 == 2u8 && in_video) { return 12i32 }\n")
+    sr.push_str("    let lvl_bit: u8 = if is_secondary { 2u8 } else { 1u8 }\n")
+    sr.push_str("    if (spec.2 & lvl_bit) == 0u8 { return 13i32 }\n")
+    sr.push_str("    if spec.3 != 0u32 && (queue_flags & spec.3) == 0u32 { return 14i32 }\n")
+    sr.push_str("    0i32\n}\n\n")
+
+    sr.push_str("pub fn schema_rule_name(code: i32) -> str {\n")
+    sr.push_str("    match code {\n")
+    sr.push_str("        1i32 => \"VUID-pNext-pNext\",\n")
+    sr.push_str("        2i32 => \"VUID-sType-unique\",\n")
+    sr.push_str("        3i32 => \"VUID-pNext-cycle\",\n")
+    sr.push_str("        10i32 => \"VUID-cmd-renderpass-inside\",\n")
+    sr.push_str("        11i32 => \"VUID-cmd-renderpass-outside\",\n")
+    sr.push_str("        12i32 => \"VUID-cmd-videocoding\",\n")
+    sr.push_str("        13i32 => \"VUID-cmd-cmdbufferlevel\",\n")
+    sr.push_str("        14i32 => \"VUID-cmd-queues\",\n")
+    sr.push_str("        _ => \"VUID-unknown-schema\",\n")
+    sr.push_str("    }\n}\n")
+    let sr_lines = count_lines(sr)
+    std.sys.Fs.write("$out_dir/src/vk_schema_rules.blood", std.bytes.Bytes.into_vec(move sr))?
+
+    // --- Emit 8: src/cabi_syms.blood ---
+    let specs = custom_cabi_specs()
+    let cs_buf = std.bytes.Bytes.with_capacity(8192u64)
+    cs_buf.push_str("namespace blood_vulkan\n\n")
+    cs_buf.push_str("// Generated from custom_cabi_specs() by tools/gen_vk\n\n")
+    cs_buf.push_str("pub extern service SelfVkSyms {\n")
+    for i in 0u64..specs.len() {
+        cs_buf.push_str("    @c_symbol(\"${specs[i].name}\")\n")
+        cs_buf.push_str("    fn sym_exp_$i() -> std.ffi.Ptr<u8>\n")
+    }
+    let emitted_terms = Set.new<str>()
+    for i in 0u64..specs.len() {
+        let ts = specs[i].term_c_sym
+        if ts != "" && !emitted_terms.contains(ts) {
+            let _ = emitted_terms.insert(ts.clone())
+            cs_buf.push_str("    @c_symbol(\"$ts\")\n")
+            cs_buf.push_str("    fn sym_trm_$i() -> std.ffi.Ptr<u8>\n")
+        }
+    }
+    cs_buf.push_str("    @c_symbol(\"blood_term_gipa\")\n    fn sym_term_gipa() -> std.ffi.Ptr<u8>\n")
+    cs_buf.push_str("    @c_symbol(\"blood_term_gdpa\")\n    fn sym_term_gdpa() -> std.ffi.Ptr<u8>\n")
+    cs_buf.push_str("    @c_symbol(\"blood_term_vkCreateSwapchainKHR\")\n    fn sym_term_create_sw() -> std.ffi.Ptr<u8>\n")
+    cs_buf.push_str("    @c_symbol(\"blood_set_instance_loader_data\")\n    fn sym_set_inst_data() -> std.ffi.Ptr<u8>\n")
+    cs_buf.push_str("    @c_symbol(\"blood_set_device_loader_data\")\n    fn sym_set_dev_data() -> std.ffi.Ptr<u8>\n")
+    cs_buf.push_str("}\n\n")
+
+    cs_buf.push_str("pub fn lookup_bootstrap_sym(name: str) -> u64 needs { SelfVkSyms } {\n")
+    for i in 0u64..specs.len() {
+        if specs[i].scope == 1u8 {
+            cs_buf.push_str("    if name == \"${specs[i].name}\" { return SelfVkSyms.sym_exp_$i().raw() }\n")
+        }
+    }
+    cs_buf.push_str("    0u64\n}\n\n")
+
+    cs_buf.push_str("pub fn lookup_instance_sym(name: str) -> u64 needs { SelfVkSyms } {\n")
+    cs_buf.push_str("    let b = lookup_bootstrap_sym(name)\n    if b != 0u64 { return b }\n")
+    for i in 0u64..specs.len() {
+        if specs[i].scope == 2u8 || specs[i].scope == 3u8 {
+            cs_buf.push_str("    if name == \"${specs[i].name}\" { return SelfVkSyms.sym_exp_$i().raw() }\n")
+        }
+    }
+    cs_buf.push_str("    0u64\n}\n\n")
+
+    cs_buf.push_str("pub fn lookup_device_sym(name: str) -> u64 needs { SelfVkSyms } {\n")
+    for i in 0u64..specs.len() {
+        if specs[i].scope == 3u8 {
+            cs_buf.push_str("    if name == \"${specs[i].name}\" { return SelfVkSyms.sym_exp_$i().raw() }\n")
+        }
+    }
+    cs_buf.push_str("    0u64\n}\n\n")
+
+    let term_fn_for = Map.new<str, str>()
+    let seen_t2 = Set.new<str>()
+    for i in 0u64..specs.len() {
+        let ts = specs[i].term_c_sym
+        if ts != "" && !seen_t2.contains(ts) {
+            let _ = seen_t2.insert(ts.clone())
+            term_fn_for.insert(ts.clone(), "sym_trm_$i")
+        }
+    }
+    cs_buf.push_str("pub fn lookup_term_sym(name: str) -> u64 needs { SelfVkSyms } {\n")
+    for i in 0u64..specs.len() {
+        let ts = specs[i].term_c_sym
+        if ts != "" {
+            if term_fn_for.get_view(ts) is .Some(fn_nm) {
+                cs_buf.push_str("    if name == \"${specs[i].name}\" { return SelfVkSyms.$fn_nm().raw() }\n")
+            }
+        }
+    }
+    cs_buf.push_str("    0u64\n}\n")
+    let cs_lines = count_lines(cs_buf)
+    std.sys.Fs.write("$out_dir/src/cabi_syms.blood", std.bytes.Bytes.into_vec(move cs_buf))?
+
+    let hdr_stats = emit_all_c_headers(doc, video_xml_path, out_dir)?
+    let summary = std.bytes.Bytes.with_capacity(512u64)
+    summary.push_str("Generated from $xml_path: ${usable_structs.len()} structs/unions (${skipped_structs.len()} skipped), ${emitted_consts.len()} constants, ${dispatch_names.len()} commands\n")
+    summary.push_str("  src/vk_abi.blood: $abi_lines lines\n")
+    summary.push_str("  src/vk_dispatch.blood: $dl_lines lines\n")
+    summary.push_str("  src/cabi_slots.blood: $sl_lines lines\n")
+    summary.push_str("  src/cabi_syms.blood: $cs_lines lines (${specs.len()} custom exports)\n")
+    summary.push_str("  asm_trampolines/vk_trampolines.S: $tr_lines lines ($tramp_count trampolines)\n")
+    summary.push_str("  src/vk_stateless_val.blood: $sv_lines lines ($n_structs_val structs, ${sv_rules.len()} checks: sType=$n_stype, reserved_flags=$n_reserved_flags, bitmask=$n_bitmask, req_ptr=$n_req_ptr, enums=$n_enum)\n")
+    summary.push_str("  src/vk_schema_rules.blood: $sr_lines lines (pNext parents=${parent_keys.len()}, pNext edges=$pnext_edges, allow_dup=${allow_dup_stypes.len()}, cmd_ctx=$cmd_ctx_count)\n")
+    summary.push_str("  dist/include/: ${hdr_stats.0} vk_video/*.h + 6 vulkan/*.h (${hdr_stats.1} structs/aliases, ${hdr_stats.2} core/ext cmds)\n")
+    std.sys.Stdio.write_out(summary.view_of())?
+    0u8
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    try { run_gen()? } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("gen_vk io error")
+            1u8
+        },
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("gen_vk malformed utf8 error")
+            1u8
+        },
+    }
+}

@@ -1,0 +1,111 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  VULKAN_DOCS_TAG: v1.4.363
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x86_64
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+    name: build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools, Khronos VVL, Mesa llvmpipe, and WSI headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            curl clang gcc g++ binutils pkg-config \
+            vulkan-validationlayers vulkan-tools mesa-vulkan-drivers \
+            libwayland-dev libxcb1-dev libx11-dev libxrandr-dev
+
+      - name: Fetch pinned Khronos Vulkan-Docs registry XML
+        run: |
+          mkdir -p registry
+          curl -fsSL "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/${VULKAN_DOCS_TAG}/xml/vk.xml" -o registry/vk.xml
+          curl -fsSL "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/${VULKAN_DOCS_TAG}/xml/video.xml" -o registry/video.xml
+
+      - name: Install Blood toolchain
+        run: |
+          curl -fsSL https://blood-lang.org/install.sh | sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Build and verify portable release binary
+        env:
+          BLOOD_CPU: generic
+          CI_HEADLESS: "1"
+          VK_XML: registry/vk.xml
+          VIDEO_XML: registry/video.xml
+        run: blood run tools/xtask.blood -- check
+
+      - name: Package and smoke-test release tarball
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          NAME="vkblood-${TAG}-${{ matrix.target }}"
+          STAGE="$(mktemp -d)"
+          PKG="${STAGE}/${NAME}"
+          mkdir -p "${PKG}/lib/pkgconfig" "${PKG}/include" "${PKG}/share"
+          cp dist/lib/libvulkan.so.1 "${PKG}/lib/libvulkan.so.1"
+          ln -s libvulkan.so.1 "${PKG}/lib/libvulkan.so"
+          cp dist/lib/pkgconfig/vulkan.pc "${PKG}/lib/pkgconfig/vulkan.pc"
+          cp -R dist/include/vulkan dist/include/vk_video "${PKG}/include/"
+          cp -R dist/share/cmake "${PKG}/share/"
+          cp README.md LICENSE-MIT LICENSE-APACHE "${PKG}/"
+
+          echo "=== GLIBC symbol versions ==="
+          readelf -V "${PKG}/lib/libvulkan.so.1" | grep -oE 'GLIBC_[0-9.]+' | sort -uV || true
+
+          echo "=== Relocatable pkg-config check ==="
+          PKG_CONFIG_PATH="${PKG}/lib/pkgconfig" pkg-config --cflags --libs vulkan
+
+          echo "=== Smoke test extracted tarball ==="
+          LVP_ICD="$(find /usr/share/vulkan/icd.d /etc/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' 2>/dev/null | head -n 1)"
+          LD_LIBRARY_PATH="${PKG}/lib" VK_ICD_FILENAMES="${LVP_ICD}" vulkaninfo --summary
+
+          mkdir -p /tmp/release-out
+          tar -C "${STAGE}" -czf "/tmp/release-out/${NAME}.tar.gz" "${NAME}"
+          rm -rf "${STAGE}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: /tmp/release-out/*.tar.gz
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate checksums and create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum vkblood-*.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release create "${GITHUB_REF_NAME}" \
+            vkblood-*.tar.gz SHA256SUMS.txt \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "vkblood ${GITHUB_REF_NAME}" \
+            --generate-notes

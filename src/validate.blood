@@ -1,0 +1,1004 @@
+namespace blood_vulkan
+
+@derive(Copy, Eq, Show)
+pub enum ValidationMode {
+    Off,
+    Compact,
+    Full,
+}
+
+@derive(Copy)
+pub struct TrackedBuffer {
+    pub usage: u32
+    pub size: u64
+    pub bound_memory: u64
+    pub memory_offset: u64
+}
+
+@derive(Copy)
+pub struct TrackedImage {
+    pub usage: u32
+    pub width: u32
+    pub height: u32
+    pub depth: u32
+    pub format: u32
+    pub layout: u32
+}
+
+@derive(Copy)
+pub struct TrackedImageView {
+    pub image: u64
+    pub format: u32
+    pub aspect: u32
+    pub width: u32
+    pub height: u32
+}
+
+@derive(Copy)
+pub struct TrackedRenderPass {
+    pub color_format: u32
+    pub depth_format: u32
+    pub samples: u32
+}
+
+@derive(Copy)
+pub struct TrackedFramebuffer {
+    pub render_pass: u64
+    pub color_view: u64
+    pub depth_view: u64
+    pub width: u32
+    pub height: u32
+}
+
+@derive(Show)
+pub struct ResourceSyncState {
+    pub last_stage: u64
+    pub last_access: u64
+    pub last_was_write: bool
+    pub last_op: str
+}
+
+@derive(Copy)
+pub struct MemoryRange {
+    pub handle: u64
+    pub offset: u64
+    pub size: u64
+}
+
+pub struct TrackedMemory {
+    pub size: u64
+    pub ranges: Vec<MemoryRange>
+}
+
+pub struct InFlightSubmission {
+    pub fence: u64
+    pub resources: Vec<u64>
+}
+
+pub struct TrackedPipelineLayout {
+    pub set_layouts: Vec<u64>
+    pub push_ranges: Vec<VkPushConstantRange>
+}
+
+@derive(Copy)
+pub struct TrackedPipeline {
+    pub layout: u64
+    pub push_end: u32
+}
+
+pub struct ValidationState {
+    pub mode: ValidationMode
+    pub limits: VkPhysicalDeviceLimits
+    pub memory_type_count: u32
+    pub queue_family_count: u32
+    pub buffers: Map<u64, TrackedBuffer>
+    pub images: Map<u64, TrackedImage>
+    pub image_views: Map<u64, TrackedImageView>
+    pub render_passes: Map<u64, TrackedRenderPass>
+    pub framebuffers: Map<u64, TrackedFramebuffer>
+    pub memories: Map<u64, TrackedMemory>
+    pub sync_states: Map<u64, ResourceSyncState>
+    pub desc_pools: Set<u64>
+    pub desc_set_pool: Map<u64, u64>
+    pub shaders: Map<u64, SpirvModuleInfo>
+    pub set_layouts: Map<u64, Vec<VkDescriptorSetLayoutBinding>>
+    pub pipeline_layouts: Map<u64, TrackedPipelineLayout>
+    pub pipelines: Map<u64, TrackedPipeline>
+    pub cmd_buffers: Map<u64, u8>
+    pub in_flight: Vec<InFlightSubmission>
+    pub single_fence: u64
+    pub single_res: [u64; 4]
+    pub single_res_count: u32
+    pub state_epoch: u64
+    pub cache_epoch: u64
+    pub cache_cmd: u64
+    pub cache_layout: u64
+    pub cache_pipe: u64
+    pub cache_vb: u64
+    pub cache_ib: u64
+    pub cache_ib_size: u64
+    pub cache_push_end: u32
+    pub checks_executed: u64
+    pub errors_caught: u64
+}
+
+pub fn ValidationState.new(mode: ValidationMode, limits: VkPhysicalDeviceLimits, memory_type_count: u32, queue_family_count: u32) -> ValidationState {
+    ValidationState {
+        mode,
+        limits,
+        memory_type_count,
+        queue_family_count,
+        buffers: Map.new<u64, TrackedBuffer>(),
+        images: Map.new<u64, TrackedImage>(),
+        image_views: Map.new<u64, TrackedImageView>(),
+        render_passes: Map.new<u64, TrackedRenderPass>(),
+        framebuffers: Map.new<u64, TrackedFramebuffer>(),
+        memories: Map.new<u64, TrackedMemory>(),
+        sync_states: Map.new<u64, ResourceSyncState>(),
+        desc_pools: Set.new<u64>(),
+        desc_set_pool: Map.new<u64, u64>(),
+        shaders: Map.new<u64, SpirvModuleInfo>(),
+        set_layouts: Map.new<u64, Vec<VkDescriptorSetLayoutBinding>>(),
+        pipeline_layouts: Map.new<u64, TrackedPipelineLayout>(),
+        pipelines: Map.new<u64, TrackedPipeline>(),
+        cmd_buffers: Map.new<u64, u8>(),
+        in_flight: Vec.new<InFlightSubmission>(),
+        single_fence: 0u64,
+        single_res: [0u64; 4],
+        single_res_count: 0u32,
+        state_epoch: 1u64,
+        cache_epoch: 0u64,
+        cache_cmd: 0u64,
+        cache_layout: 0u64,
+        cache_pipe: 0u64,
+        cache_vb: 0u64,
+        cache_ib: 0u64,
+        cache_ib_size: 0u64,
+        cache_push_end: 0u32,
+        checks_executed: 0u64,
+        errors_caught: 0u64,
+    }
+}
+
+pub fn ValidationState.check_enabled(v: ValidationState) -> bool {
+    v.mode != ValidationMode.Off
+}
+
+pub fn ValidationState.is_full(v: ValidationState) -> bool {
+    v.mode == ValidationMode.Full
+}
+
+pub fn ValidationState.check_stateless(mut v: ValidationState, code: i32) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 1u64
+    if code != 0i32 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: stateless_rule_name(code), detail: "auto-generated vk.xml stateless check failed (code=$code)" }
+    }
+}
+
+pub fn ValidationState.track_pipeline(mut v: ValidationState, pipe_h: u64, layout_h: u64) {
+    if !v.check_enabled() { return }
+    let push_end: u32 = 0u32
+    if v.pipeline_layouts.get_view(layout_h) is .Some(pl) {
+        for pr in pl.push_ranges {
+            if pr.offset == 0u32 && pr.size > push_end {
+                push_end = pr.size
+            }
+        }
+    }
+    v.pipelines.insert(pipe_h, TrackedPipeline { layout: layout_h, push_end })
+    v.state_epoch = v.state_epoch + 1u64
+}
+
+pub fn ValidationState.track_cmd_buffer(mut v: ValidationState, cmd_h: u64, state: u8) {
+    if !v.check_enabled() { return }
+    v.cmd_buffers.insert(cmd_h, state)
+    v.state_epoch = v.state_epoch + 1u64
+}
+
+pub fn ValidationState.set_cmd_state(mut v: ValidationState, cmd_h: u64, state: u8) {
+    if !v.check_enabled() { return }
+    v.cmd_buffers.insert(cmd_h, state)
+    v.state_epoch = v.state_epoch + 1u64
+}
+
+pub fn ValidationState.check_queue_family(mut v: ValidationState, family: u32) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 1u64
+    if family >= v.queue_family_count {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "queue_family_bounds", detail: "queueFamilyIndex $family >= count ${v.queue_family_count}" }
+    }
+}
+
+pub fn ValidationState.check_memory_alloc(mut v: ValidationState, mem_type_index: u32, size: u64) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 2u64
+    if mem_type_index >= v.memory_type_count {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "memory_type_bounds", detail: "memoryTypeIndex $mem_type_index >= count ${v.memory_type_count}" }
+    }
+    if size == 0u64 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "memory_size_nonzero", detail: "allocationSize must be > 0" }
+    }
+}
+
+pub fn ValidationState.check_buffer_create(mut v: ValidationState, size: u64, usage: u32) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 2u64
+    if size == 0u64 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "buffer_size_nonzero", detail: "buffer size must be > 0" }
+    }
+    if usage == 0u32 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "buffer_usage_nonzero", detail: "buffer usage flags must be nonzero" }
+    }
+}
+
+pub fn ValidationState.track_buffer(mut v: ValidationState, handle: u64, size: u64, usage: u32) {
+    if !v.check_enabled() { return }
+    v.buffers.insert(handle, TrackedBuffer { usage, size, bound_memory: 0u64, memory_offset: 0u64 })
+    v.state_epoch = v.state_epoch + 1u64
+}
+
+pub fn ValidationState.check_buffer_usage(mut v: ValidationState, handle: u64, required_bit: u32, op: str) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 1u64
+    let info = v.buffers.get_view(handle)
+    match info {
+        .Some(tb) => {
+            if (tb.usage & required_bit) == 0u32 {
+                v.errors_caught = v.errors_caught + 1u64
+                fail VkError.ValidationFailed { rule: "buffer_usage_flag", detail: "$op requires usage bit $required_bit on buffer $handle (has ${tb.usage})" }
+            }
+        },
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "unknown_buffer", detail: "$op references untracked buffer $handle" }
+        },
+    }
+}
+
+pub fn ValidationState.check_descriptor_buffer_offset(mut v: ValidationState, offset: u64, is_storage: bool) fails { VkError } {
+    if !v.check_enabled() { return }
+    let align = if is_storage { v.limits.minStorageBufferOffsetAlignment } else { v.limits.minUniformBufferOffsetAlignment }
+    if align > 0u64 && (offset % align) != 0u64 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "buffer_offset_align", detail: "offset $offset not aligned to $align" }
+    }
+}
+
+pub fn ValidationState.check_image_create(mut v: ValidationState, width: u32, height: u32, depth: u32, usage: u32) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 3u64
+    if width == 0u32 || height == 0u32 || depth == 0u32 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "image_extent_nonzero", detail: "image extent must be > 0" }
+    }
+    if width > v.limits.maxImageDimension2D || height > v.limits.maxImageDimension2D {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "max_image_dim_2d", detail: "extent ${width}x${height} exceeds maxImageDimension2D ${v.limits.maxImageDimension2D}" }
+    }
+    if usage == 0u32 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "image_usage_nonzero", detail: "image usage flags must be nonzero" }
+    }
+}
+
+pub fn ValidationState.track_image(mut v: ValidationState, handle: u64, width: u32, height: u32, depth: u32, format: u32, usage: u32, initial_layout: u32) {
+    if !v.check_enabled() { return }
+    v.images.insert(handle, TrackedImage { usage, width, height, depth, format, layout: initial_layout })
+}
+
+pub fn ValidationState.check_image_usage(mut v: ValidationState, handle: u64, required_bit: u32, op: str) fails { VkError } {
+    if !v.check_enabled() { return }
+    let info = v.images.get_view(handle)
+    match info {
+        .Some(ti) => {
+            if (ti.usage & required_bit) == 0u32 {
+                v.errors_caught = v.errors_caught + 1u64
+                fail VkError.ValidationFailed { rule: "image_usage_flag", detail: "$op requires usage bit $required_bit on image $handle (has ${ti.usage})" }
+            }
+        },
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "unknown_image", detail: "$op references untracked image $handle" }
+        },
+    }
+}
+
+pub fn ValidationState.transition_image_layout(mut v: ValidationState, handle: u64, old_layout: u32, new_layout: u32) fails { VkError } {
+    if !v.check_enabled() { return }
+    let cur_opt = v.images.get_view(handle)
+    let cur = match cur_opt {
+        .Some(ti) => ti.to_owned(),
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "unknown_image", detail: "layout transition on untracked image $handle" }
+        },
+    }
+    if old_layout != VK_IMAGE_LAYOUT_UNDEFINED && old_layout != cur.layout {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "image_layout_mismatch", detail: "image $handle has layout ${cur.layout}, barrier expected $old_layout" }
+    }
+    v.images.insert(handle, TrackedImage { layout: new_layout, ..cur })
+}
+
+pub fn ValidationState.set_image_layout_unchecked(mut v: ValidationState, handle: u64, new_layout: u32) {
+    if !v.check_enabled() { return }
+    let cur_opt = v.images.get_view(handle)
+    if cur_opt is .Some(cur) {
+        let owned = cur.to_owned()
+        v.images.insert(handle, TrackedImage { layout: new_layout, ..owned })
+    }
+}
+
+pub fn ValidationState.check_push_constants(mut v: ValidationState, offset: u32, size: u32) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 2u64
+    if size == 0u32 || (offset % 4u32) != 0u32 || (size % 4u32) != 0u32 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "push_constant_align", detail: "push constant offset=$offset size=$size must be nonzero and 4-byte aligned" }
+    }
+    if offset + size > v.limits.maxPushConstantsSize {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "max_push_constants_size", detail: "${offset + size} exceeds maxPushConstantsSize ${v.limits.maxPushConstantsSize}" }
+    }
+}
+
+@cold
+priv fn fail_draw_hot(mut v: ValidationState, code: u32) fails { VkError } {
+    v.errors_caught = v.errors_caught + 1u64
+    match code {
+        1u32 => fail VkError.ValidationFailed { rule: "draw_outside_render_pass", detail: "draw called outside active render pass" },
+        2u32 => fail VkError.ValidationFailed { rule: "draw_no_pipeline", detail: "no graphics pipeline bound" },
+        3u32 => fail VkError.ValidationFailed { rule: "draw_missing_vb_ib", detail: "vertex or index buffer not bound" },
+        4u32 => fail VkError.ValidationFailed { rule: "draw_index_oob", detail: "index_count exceeds index buffer bytes" },
+        5u32 => fail VkError.ValidationFailed { rule: "max_push_constants_size", detail: "push constant bounds invalid" },
+        _ => fail VkError.ValidationFailed { rule: "spirv_push_constant_range", detail: "push size < shader requirement" },
+    }
+}
+
+@inline(always)
+pub fn ValidationState.check_draw_indexed_hot(
+    mut v: ValidationState,
+    in_render_pass: bool,
+    bound_pipeline: u64,
+    bound_vb: u64,
+    bound_ib: u64,
+    bound_ib_size: u64,
+    index_count: u32,
+    instance_count: u32,
+    push_offset: u32,
+    push_size: u32,
+    required_push_size: u32,
+) fails { VkError } {
+    v.checks_executed = v.checks_executed + 6u64
+    if !in_render_pass { fail_draw_hot(mut v, 1u32)? }
+    if bound_pipeline == 0u64 { fail_draw_hot(mut v, 2u32)? }
+    if bound_vb == 0u64 || bound_ib == 0u64 { fail_draw_hot(mut v, 3u32)? }
+    if index_count == 0u32 || instance_count == 0u32 || index_count.to_u64() * 4u64 > bound_ib_size { fail_draw_hot(mut v, 4u32)? }
+    if (push_offset & 3u32) != 0u32 || (push_size & 3u32) != 0u32 || push_offset + push_size > v.limits.maxPushConstantsSize { fail_draw_hot(mut v, 5u32)? }
+    if push_size < required_push_size { fail_draw_hot(mut v, 6u32)? }
+}
+
+@cold
+priv fn fail_draw_full(mut v: ValidationState, rule: str, detail: str) fails { VkError } {
+    v.errors_caught = v.errors_caught + 1u64
+    fail VkError.ValidationFailed { rule: rule.clone(), detail: detail.clone() }
+}
+
+@cold
+priv fn ValidationState.check_draw_indexed_full_slow(
+    mut v: ValidationState,
+    cmd_h: u64,
+    layout_h: u64,
+    pipe_h: u64,
+    vb_h: u64,
+    ib_h: u64,
+    index_count: u32,
+    instance_count: u32,
+    push_offset: u32,
+    push_size: u32,
+) fails { VkError } {
+    v.checks_executed = v.checks_executed + 12u64
+    match v.cmd_buffers.get_view(cmd_h) {
+        .Some(st) => {
+            if st != 3u8 { fail_draw_full(mut v, "draw_outside_render_pass", "cmd buffer not in active render pass")? }
+        },
+        .None => fail_draw_full(mut v, "unknown_cmd_buffer", "cmd buffer not tracked")?,
+    }
+    let pipe_push_end: u32 = match v.pipelines.get_view(pipe_h) {
+        .Some(tp) => {
+            if tp.layout != layout_h { fail_draw_full(mut v, "pipeline_layout_mismatch", "push layout != bound pipeline layout")? }
+            tp.push_end
+        },
+        .None => {
+            fail_draw_full(mut v, "draw_no_pipeline", "graphics pipeline not tracked")?
+            0u32
+        },
+    }
+    match v.buffers.get_view(vb_h) {
+        .Some(vb) => {
+            if (vb.usage & VK_BUFFER_USAGE_VERTEX_BUFFER_BIT) == 0u32 { fail_draw_full(mut v, "buffer_usage_flag", "vb missing VERTEX_BUFFER_BIT")? }
+        },
+        .None => fail_draw_full(mut v, "draw_missing_vb_ib", "vertex buffer not tracked")?,
+    }
+    let ib_size: u64 = match v.buffers.get_view(ib_h) {
+        .Some(ib) => {
+            if (ib.usage & VK_BUFFER_USAGE_INDEX_BUFFER_BIT) == 0u32 { fail_draw_full(mut v, "buffer_usage_flag", "ib missing INDEX_BUFFER_BIT")? }
+            if index_count == 0u32 || instance_count == 0u32 || index_count.to_u64() * 4u64 > ib.size { fail_draw_full(mut v, "draw_index_oob", "index count exceeds index buffer")? }
+            ib.size
+        },
+        .None => {
+            fail_draw_full(mut v, "draw_missing_vb_ib", "index buffer not tracked")?
+            0u64
+        },
+    }
+    if push_size == 0u32 || (push_offset & 3u32) != 0u32 || (push_size & 3u32) != 0u32 || push_offset + push_size > v.limits.maxPushConstantsSize {
+        fail_draw_full(mut v, "max_push_constants_size", "push constant offset/size invalid")?
+    }
+    match v.pipeline_layouts.get_view(layout_h) {
+        .Some(pl) => {
+            let covered = false
+            for pr in pl.push_ranges {
+                if pr.offset <= push_offset && pr.offset + pr.size >= push_offset + push_size {
+                    covered = true
+                    break
+                }
+            }
+            if !covered { fail_draw_full(mut v, "spirv_push_constant_range", "push constant range not covered by pipeline layout")? }
+        },
+        .None => fail_draw_full(mut v, "spirv_unknown_pipeline_layout", "pipeline layout not tracked")?,
+    }
+    v.cache_epoch = v.state_epoch
+    v.cache_cmd = cmd_h
+    v.cache_layout = layout_h
+    v.cache_pipe = pipe_h
+    v.cache_vb = vb_h
+    v.cache_ib = ib_h
+    v.cache_ib_size = ib_size
+    v.cache_push_end = pipe_push_end
+}
+
+@inline(always)
+pub fn ValidationState.check_draw_indexed_full(
+    mut v: ValidationState,
+    cmd_h: u64,
+    layout_h: u64,
+    pipe_h: u64,
+    vb_h: u64,
+    ib_h: u64,
+    index_count: u32,
+    instance_count: u32,
+    push_offset: u32,
+    push_size: u32,
+) fails { VkError } {
+    if v.cache_epoch == v.state_epoch &&
+       v.cache_cmd == cmd_h &&
+       v.cache_layout == layout_h &&
+       v.cache_pipe == pipe_h &&
+       v.cache_vb == vb_h &&
+       v.cache_ib == ib_h &&
+       index_count != 0u32 && instance_count != 0u32 &&
+       index_count.to_u64() * 4u64 <= v.cache_ib_size &&
+       push_offset == 0u32 && push_size != 0u32 && (push_size & 3u32) == 0u32 &&
+       push_size <= v.cache_push_end && push_size <= v.limits.maxPushConstantsSize {
+        v.checks_executed = v.checks_executed + 12u64
+        return
+    }
+    v.check_draw_indexed_full_slow(cmd_h, layout_h, pipe_h, vb_h, ib_h, index_count, instance_count, push_offset, push_size)?
+}
+
+pub fn ValidationState.check_dispatch(mut v: ValidationState, gx: u32, gy: u32, gz: u32) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 2u64
+    if gx == 0u32 || gy == 0u32 || gz == 0u32 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "dispatch_nonzero", detail: "dispatch dimensions must be > 0" }
+    }
+    if gx > v.limits.maxComputeWorkGroupCount[0] || gy > v.limits.maxComputeWorkGroupCount[1] || gz > v.limits.maxComputeWorkGroupCount[2] {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "max_compute_workgroup_count", detail: "dispatch ($gx,$gy,$gz) exceeds device limits" }
+    }
+}
+
+pub fn ValidationState.record_submission(mut v: ValidationState, fence: u64, move resources: Vec<u64>) {
+    if !v.check_enabled() || fence == 0u64 { return }
+    v.in_flight.push(InFlightSubmission { fence, resources })
+}
+
+pub fn ValidationState.record_submission_4(mut v: ValidationState, fence: u64, r0: u64, r1: u64, r2: u64, r3: u64) {
+    if !v.check_enabled() || fence == 0u64 { return }
+    if v.single_fence == 0u64 {
+        v.single_fence = fence
+        v.single_res = [r0, r1, r2, r3]
+        v.single_res_count = 4u32
+        return
+    }
+    let res = Vec.new<u64>()
+    res.push(r0); res.push(r1); res.push(r2); res.push(r3)
+    v.in_flight.push(InFlightSubmission { fence, resources: move res })
+}
+
+pub fn ValidationState.mark_fence_signaled(mut v: ValidationState, fence: u64) {
+    if !v.check_enabled() { return }
+    if v.single_fence == fence {
+        v.single_fence = 0u64
+        v.single_res_count = 0u32
+    }
+    if v.in_flight.len() > 0u64 {
+        let all_match = true
+        for sub in v.in_flight {
+            if sub.fence != fence { all_match = false; break }
+        }
+        if all_match {
+            v.in_flight.clear()
+        } else {
+            let kept = Vec.new<InFlightSubmission>()
+            let old = std.mem.replace(mut v.in_flight, Vec.new<InFlightSubmission>())
+            for sub in move old {
+                if sub.fence != fence {
+                    kept.push(move sub)
+                }
+            }
+            v.in_flight = move kept
+        }
+    }
+    v.sync_states.clear()
+    v.state_epoch = v.state_epoch + 1u64
+}
+
+pub fn ValidationState.mark_all_idle(mut v: ValidationState) {
+    if !v.check_enabled() { return }
+    v.single_fence = 0u64
+    v.single_res_count = 0u32
+    v.in_flight.clear()
+    v.sync_states.clear()
+    v.state_epoch = v.state_epoch + 1u64
+}
+
+pub fn ValidationState.check_not_in_flight(mut v: ValidationState, handle: u64, kind: str) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 1u64
+    if v.single_fence != 0u64 {
+        for i in 0u32..v.single_res_count {
+            if v.single_res[i.to_u64()] == handle {
+                v.errors_caught = v.errors_caught + 1u64
+                fail VkError.ValidationFailed { rule: "resource_in_flight", detail: "cannot destroy $kind $handle while fence ${v.single_fence} is unsignaled" }
+            }
+        }
+    }
+    for sub in v.in_flight {
+        for r in sub.resources {
+            if r == handle {
+                v.errors_caught = v.errors_caught + 1u64
+                fail VkError.ValidationFailed { rule: "resource_in_flight", detail: "cannot destroy $kind $handle while fence ${sub.fence} is unsignaled" }
+            }
+        }
+    }
+}
+
+pub fn ValidationState.untrack_buffer(mut v: ValidationState, handle: u64) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.check_not_in_flight(handle, "buffer")?
+    let _ = v.buffers.remove(handle)
+    v.state_epoch = v.state_epoch + 1u64
+}
+
+pub fn ValidationState.untrack_image(mut v: ValidationState, handle: u64) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.check_not_in_flight(handle, "image")?
+    let _ = v.images.remove(handle)
+}
+
+pub fn ValidationState.track_shader(mut v: ValidationState, handle: u64, spv_bytes: [u8]) fails { VkError } {
+    if !v.check_enabled() { return }
+    let info = try { reflect_spirv(spv_bytes)? } catch {
+        e => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail e
+        }
+    }
+    v.shaders.insert(handle, move info)
+}
+
+pub fn ValidationState.track_descriptor_set_layout(mut v: ValidationState, handle: u64, bindings: [VkDescriptorSetLayoutBinding]) {
+    if !v.check_enabled() { return }
+    let copy = Vec.new<VkDescriptorSetLayoutBinding>()
+    for b in bindings { copy.push(b) }
+    v.set_layouts.insert(handle, move copy)
+}
+
+pub fn ValidationState.track_pipeline_layout(mut v: ValidationState, handle: u64, set_layouts: [u64], push_ranges: [VkPushConstantRange]) {
+    if !v.check_enabled() { return }
+    let sl = Vec.new<u64>()
+    for s in set_layouts { sl.push(s) }
+    let pr = Vec.new<VkPushConstantRange>()
+    for p in push_ranges { pr.push(p) }
+    v.pipeline_layouts.insert(handle, TrackedPipelineLayout { set_layouts: move sl, push_ranges: move pr })
+    v.state_epoch = v.state_epoch + 1u64
+}
+
+priv fn check_stage_descriptors(mut v: ValidationState, pl: TrackedPipelineLayout, info: SpirvModuleInfo) fails { VkError } {
+    for d in info.descriptors {
+        if d.set.to_u64() >= pl.set_layouts.len() {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "spirv_missing_set_layout", detail: "shader uses set ${d.set} binding ${d.binding}, pipeline layout has ${pl.set_layouts.len()} sets" }
+        }
+        let dsl_h = pl.set_layouts[d.set.to_u64()]
+        let binds = match v.set_layouts.get_view(dsl_h) {
+            .Some(b) => b.to_owned(),
+            .None => {
+                v.errors_caught = v.errors_caught + 1u64
+                fail VkError.ValidationFailed { rule: "spirv_unknown_set_layout", detail: "descriptor set layout $dsl_h not tracked" }
+            },
+        }
+        let found = false
+        for b in binds {
+            if b.binding == d.binding {
+                if b.descriptorType != d.descriptor_type {
+                    v.errors_caught = v.errors_caught + 1u64
+                    fail VkError.ValidationFailed { rule: "spirv_descriptor_type", detail: "set ${d.set} binding ${d.binding}: shader expects ${d.descriptor_type}, layout has ${b.descriptorType}" }
+                }
+                if (b.stageFlags & info.stage) == 0u32 {
+                    v.errors_caught = v.errors_caught + 1u64
+                    fail VkError.ValidationFailed { rule: "spirv_descriptor_stage", detail: "set ${d.set} binding ${d.binding} missing stage bit ${info.stage}" }
+                }
+                found = true
+                break
+            }
+        }
+        if !found {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "spirv_missing_binding", detail: "shader uses set ${d.set} binding ${d.binding} not declared in layout" }
+        }
+    }
+}
+
+priv fn check_stage_push_constants(mut v: ValidationState, pl: TrackedPipelineLayout, info: SpirvModuleInfo) fails { VkError } {
+    if info.push_constant_size == 0u32 { return }
+    for pr in pl.push_ranges {
+        if (pr.stageFlags & info.stage) != 0u32 && pr.offset == 0u32 && pr.size >= info.push_constant_size {
+            return
+        }
+        if (pr.stageFlags & info.stage) != 0u32 && pr.offset + pr.size >= info.push_constant_size {
+            return
+        }
+    }
+    v.errors_caught = v.errors_caught + 1u64
+    fail VkError.ValidationFailed { rule: "spirv_push_constant_range", detail: "stage ${info.stage} needs ${info.push_constant_size} bytes of push constants, layout does not cover it" }
+}
+
+pub fn ValidationState.check_compute_pipeline(mut v: ValidationState, layout_h: u64, shader_h: u64, entry: str) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 5u64
+    let pl = match v.pipeline_layouts.get_view(layout_h) {
+        .Some(p) => p.to_owned(),
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "spirv_unknown_pipeline_layout", detail: "pipeline layout $layout_h not tracked" }
+        },
+    }
+    let sh = match v.shaders.get_view(shader_h) {
+        .Some(s) => s.to_owned(),
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "spirv_unknown_shader", detail: "shader $shader_h not tracked" }
+        },
+    }
+    if sh.stage != VK_SHADER_STAGE_COMPUTE_BIT {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "spirv_wrong_stage", detail: "compute pipeline requires COMPUTE shader, got stage ${sh.stage}" }
+    }
+    if sh.entry_name != entry {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "spirv_entry_mismatch", detail: "expected entry $entry, shader has ${sh.entry_name}" }
+    }
+    let lx = sh.local_size[0]
+    let ly = sh.local_size[1]
+    let lz = sh.local_size[2]
+    if lx > v.limits.maxComputeWorkGroupSize[0] || ly > v.limits.maxComputeWorkGroupSize[1] || lz > v.limits.maxComputeWorkGroupSize[2] {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "spirv_local_size_limit", detail: "local_size ($lx,$ly,$lz) exceeds device max" }
+    }
+    if lx * ly * lz > v.limits.maxComputeWorkGroupInvocations {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "spirv_invocations_limit", detail: "local_size product exceeds maxComputeWorkGroupInvocations" }
+    }
+    check_stage_push_constants(mut v, pl, sh)?
+    check_stage_descriptors(mut v, pl, sh)?
+}
+
+pub fn ValidationState.check_graphics_pipeline(mut v: ValidationState, layout_h: u64, vert_h: u64, frag_h: u64, entry: str, attrs: [VkVertexInputAttributeDescription]) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 6u64
+    let pl = match v.pipeline_layouts.get_view(layout_h) {
+        .Some(p) => p.to_owned(),
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "spirv_unknown_pipeline_layout", detail: "pipeline layout $layout_h not tracked" }
+        },
+    }
+    let vs = match v.shaders.get_view(vert_h) {
+        .Some(s) => s.to_owned(),
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "spirv_unknown_shader", detail: "vertex shader $vert_h not tracked" }
+        },
+    }
+    let fs = match v.shaders.get_view(frag_h) {
+        .Some(s) => s.to_owned(),
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "spirv_unknown_shader", detail: "fragment shader $frag_h not tracked" }
+        },
+    }
+    if vs.stage != VK_SHADER_STAGE_VERTEX_BIT {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "spirv_wrong_stage", detail: "expected VERTEX shader, got stage ${vs.stage}" }
+    }
+    if fs.stage != VK_SHADER_STAGE_FRAGMENT_BIT {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "spirv_wrong_stage", detail: "expected FRAGMENT shader, got stage ${fs.stage}" }
+    }
+    if vs.entry_name != entry || fs.entry_name != entry {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "spirv_entry_mismatch", detail: "entry mismatch for $entry" }
+    }
+    for inp in vs.inputs {
+        let ok = false
+        for a in attrs {
+            if a.location == inp.location { ok = true; break }
+        }
+        if !ok {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "spirv_missing_vertex_attr", detail: "vertex shader input location ${inp.location} not provided" }
+        }
+    }
+    for finp in fs.inputs {
+        let ok = false
+        for vout in vs.outputs {
+            if vout.location == finp.location { ok = true; break }
+        }
+        if !ok {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "spirv_interface_mismatch", detail: "fragment input location ${finp.location} missing from vertex outputs" }
+        }
+    }
+    check_stage_push_constants(mut v, pl, vs)?
+    check_stage_push_constants(mut v, pl, fs)?
+    check_stage_descriptors(mut v, pl, vs)?
+    check_stage_descriptors(mut v, pl, fs)?
+}
+
+// --- Memory bounds & aliasing ---
+
+pub fn ValidationState.track_memory(mut v: ValidationState, handle: u64, size: u64) {
+    if !v.check_enabled() { return }
+    v.memories.insert(handle, TrackedMemory { size, ranges: Vec.new<MemoryRange>() })
+}
+
+pub fn ValidationState.check_bind_alignment(mut v: ValidationState, offset: u64, alignment: u64) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 1u64
+    if alignment > 1u64 && (offset % alignment) != 0u64 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "bind_memory_alignment", detail: "memoryOffset $offset not aligned to $alignment" }
+    }
+}
+
+pub fn ValidationState.check_and_track_bind(mut v: ValidationState, mem_h: u64, res_h: u64, offset: u64, req_size: u64) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 2u64
+    let cur = match v.memories.get_view(mem_h) {
+        .Some(m) => TrackedMemory { size: m.size, ranges: m.ranges.clone() },
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "unknown_memory", detail: "memory $mem_h not tracked" }
+        },
+    }
+    if offset + req_size > cur.size {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "memory_bind_oob", detail: "bind [$offset..${offset + req_size}) exceeds memory size ${cur.size}" }
+    }
+    for r in cur.ranges {
+        if r.offset < offset + req_size && offset < r.offset + r.size {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "memory_bind_alias", detail: "resource $res_h overlaps existing binding on resource ${r.handle}" }
+        }
+    }
+    cur.ranges.push(MemoryRange { handle: res_h, offset, size: req_size })
+    v.memories.insert(mem_h, move cur)
+}
+
+// --- RenderPass / ImageView / Framebuffer / Dynamic Rendering ---
+
+pub fn ValidationState.track_image_view(mut v: ValidationState, view_h: u64, image_h: u64, format: u32, aspect: u32, width: u32, height: u32) {
+    if !v.check_enabled() { return }
+    v.image_views.insert(view_h, TrackedImageView { image: image_h, format, aspect, width, height })
+}
+
+pub fn ValidationState.track_render_pass(mut v: ValidationState, rp_h: u64, color_format: u32, depth_format: u32, samples: u32) {
+    if !v.check_enabled() { return }
+    v.render_passes.insert(rp_h, TrackedRenderPass { color_format, depth_format, samples })
+}
+
+pub fn ValidationState.check_and_track_framebuffer(mut v: ValidationState, fb_h: u64, rp_h: u64, color_view: u64, depth_view: u64, width: u32, height: u32) fails { VkError } {
+    if !v.check_enabled() { return }
+    let rp = match v.render_passes.get_view(rp_h) {
+        .Some(r) => r.to_owned(),
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "unknown_render_pass", detail: "render pass $rp_h not tracked" }
+        },
+    }
+    if color_view != 0u64 {
+        let cv = match v.image_views.get_view(color_view) {
+            .Some(iv) => iv.to_owned(),
+            .None => {
+                v.errors_caught = v.errors_caught + 1u64
+                fail VkError.ValidationFailed { rule: "unknown_image_view", detail: "color view $color_view not tracked" }
+            },
+        }
+        if cv.width < width || cv.height < height {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "framebuffer_extent", detail: "color view ${cv.width}x${cv.height} smaller than framebuffer ${width}x${height}" }
+        }
+        if cv.format != rp.color_format {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "framebuffer_format_mismatch", detail: "color view format ${cv.format} != render pass ${rp.color_format}" }
+        }
+    }
+    if depth_view != 0u64 {
+        let dv = match v.image_views.get_view(depth_view) {
+            .Some(iv) => iv.to_owned(),
+            .None => {
+                v.errors_caught = v.errors_caught + 1u64
+                fail VkError.ValidationFailed { rule: "unknown_image_view", detail: "depth view $depth_view not tracked" }
+            },
+        }
+        if dv.width < width || dv.height < height {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "framebuffer_extent", detail: "depth view ${dv.width}x${dv.height} smaller than framebuffer ${width}x${height}" }
+        }
+        if rp.depth_format != 0u32 && dv.format != rp.depth_format {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "framebuffer_format_mismatch", detail: "depth view format ${dv.format} != render pass ${rp.depth_format}" }
+        }
+    }
+    v.framebuffers.insert(fb_h, TrackedFramebuffer { render_pass: rp_h, color_view, depth_view, width, height })
+}
+
+pub fn ValidationState.check_begin_render_pass(mut v: ValidationState, rp_h: u64, fb_h: u64, width: u32, height: u32) fails { VkError } {
+    if !v.check_enabled() { return }
+    let fb = match v.framebuffers.get_view(fb_h) {
+        .Some(f) => f.to_owned(),
+        .None => return,
+    }
+    if fb.render_pass != rp_h {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "render_pass_mismatch", detail: "framebuffer $fb_h created for rp ${fb.render_pass}, used with $rp_h" }
+    }
+    if width > fb.width || height > fb.height {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "render_area_oob", detail: "render area ${width}x${height} exceeds framebuffer ${fb.width}x${fb.height}" }
+    }
+}
+
+pub fn ValidationState.check_begin_rendering(mut v: ValidationState, image_h: u64, layout: u32, width: u32, height: u32) fails { VkError } {
+    if !v.check_enabled() { return }
+    let ti = match v.images.get_view(image_h) {
+        .Some(i) => i.to_owned(),
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "unknown_image", detail: "dynamic rendering image $image_h not tracked" }
+        },
+    }
+    if (ti.usage & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) == 0u32 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "dynamic_rendering_usage", detail: "image $image_h missing COLOR_ATTACHMENT_BIT" }
+    }
+    if width > ti.width || height > ti.height {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "dynamic_rendering_extent", detail: "area ${width}x${height} exceeds image ${ti.width}x${ti.height}" }
+    }
+    if layout != VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL && layout != VK_IMAGE_LAYOUT_GENERAL {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: "dynamic_rendering_layout", detail: "invalid color attachment layout $layout" }
+    }
+}
+
+// --- Synchronization2 RAW / WAR / WAW hazard tracker ---
+
+pub fn ValidationState.record_resource_access(mut v: ValidationState, handle: u64, stage: u64, access: u64, is_write: bool, op: str) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 1u64
+    let prev_opt = v.sync_states.get_view(handle)
+    if prev_opt is .Some(prev) {
+        if prev.last_was_write && !is_write {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "sync_hazard_raw", detail: "RAW hazard on $handle: $op reads after unbarriered write by ${prev.last_op}" }
+        }
+        if !prev.last_was_write && is_write {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "sync_hazard_war", detail: "WAR hazard on $handle: $op writes after unbarriered read by ${prev.last_op}" }
+        }
+        if prev.last_was_write && is_write {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "sync_hazard_waw", detail: "WAW hazard on $handle: $op writes after unbarriered write by ${prev.last_op}" }
+        }
+    }
+    v.sync_states.insert(handle, ResourceSyncState { last_stage: stage, last_access: access, last_was_write: is_write, last_op: op.clone() })
+}
+
+pub fn ValidationState.record_barrier(mut v: ValidationState, src_stage: u64, src_access: u64, _dst_stage: u64, _dst_access: u64) {
+    if !v.check_enabled() { return }
+    let all_stages = (src_stage & VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT) != 0u64
+    let cleared = Map.new<u64, ResourceSyncState>()
+    v.sync_states.for_each { k, st =>
+        let stage_covered = all_stages || src_stage == 0u64 || (st.last_stage & src_stage) != 0u64
+        let access_covered = !st.last_was_write || src_access == 0u64 || (st.last_access & src_access) != 0u64
+        if !(stage_covered && access_covered) {
+            cleared.insert(k, st.clone())
+        }
+    }
+    v.sync_states = move cleared
+}
+
+// --- Descriptor pool lifecycle ---
+
+pub fn ValidationState.track_descriptor_pool(mut v: ValidationState, pool_h: u64) {
+    if !v.check_enabled() { return }
+    let _ = v.desc_pools.insert(pool_h)
+}
+
+pub fn ValidationState.track_descriptor_set(mut v: ValidationState, set_h: u64, pool_h: u64) {
+    if !v.check_enabled() { return }
+    v.desc_set_pool.insert(set_h, pool_h)
+}
+
+pub fn ValidationState.check_descriptor_set_valid(mut v: ValidationState, set_h: u64) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 1u64
+    match v.desc_set_pool.get_view(set_h) {
+        .Some(pool_h) => {
+            if !v.desc_pools.contains(pool_h) {
+                v.errors_caught = v.errors_caught + 1u64
+                fail VkError.ValidationFailed { rule: "descriptor_pool_destroyed", detail: "descriptor set $set_h used after pool $pool_h destroyed" }
+            }
+        },
+        .None => {
+            v.errors_caught = v.errors_caught + 1u64
+            fail VkError.ValidationFailed { rule: "unknown_descriptor_set", detail: "descriptor set $set_h not tracked" }
+        },
+    }
+}
+
+pub fn ValidationState.untrack_descriptor_pool(mut v: ValidationState, pool_h: u64) {
+    if !v.check_enabled() { return }
+    let _ = v.desc_pools.remove(pool_h)
+}
+
+pub fn ValidationState.check_pnext(mut v: ValidationState, parent_stype: u32, pnext: u64) needs { std.Unsafe } fails { VkError } {
+    if !v.check_enabled() || pnext == 0u64 { return }
+    v.checks_executed = v.checks_executed + 1u64
+    let rc = validate_pnext_chain(parent_stype, pnext)
+    if rc != 0i32 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: schema_rule_name(rc), detail: "pNext chain invalid for parent sType=$parent_stype (code=$rc)" }
+    }
+}
+
+pub fn ValidationState.check_cmd_context(mut v: ValidationState, cmd_name: str, in_rp: bool, in_video: bool, is_secondary: bool, queue_flags: u32) fails { VkError } {
+    if !v.check_enabled() { return }
+    v.checks_executed = v.checks_executed + 1u64
+    let rc = validate_cmd_context(cmd_name, in_rp, in_video, is_secondary, queue_flags)
+    if rc != 0i32 {
+        v.errors_caught = v.errors_caught + 1u64
+        fail VkError.ValidationFailed { rule: schema_rule_name(rc), detail: "command $cmd_name invalid in current context (code=$rc)" }
+    }
+}

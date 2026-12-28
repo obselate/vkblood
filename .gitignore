@@ -1,0 +1,11 @@
+dist/
+registry/
+pgo_data/
+*.profdata
+*.profraw
+*.a
+*.so
+*.so.*
+tools/gen_vk_bin
+vk_bench_blood
+vk_bench_blood_pgo_gen

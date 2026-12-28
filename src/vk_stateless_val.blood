@@ -1,0 +1,2807 @@
+namespace blood_vulkan
+
+// Auto-generated stateless parameter validator from /usr/share/vulkan/registry/vk.xml
+// Checks sType, reserved flags, valid bitmask bits, and required pointers for Vulkan structs.
+// Returns 0 on success or a non-zero rule code on failure.
+
+pub fn validate_VkAcquireNextImageInfoKHR(s: VkAcquireNextImageInfoKHR) -> i32 {
+    if s.sType != 1000060010u32 { return 1i32 }
+    0i32
+}
+
+pub fn validate_VkApplicationInfo(s: VkApplicationInfo) -> i32 {
+    if s.sType != 0u32 { return 2i32 }
+    0i32
+}
+
+pub fn validate_VkAttachmentDescription(s: VkAttachmentDescription) -> i32 {
+    if (s.flags & 4294967288u32) != 0u32 { return 3i32 }
+    match s.loadOp { 0u32 | 1u32 | 2u32 | 1000400000u32 => (), _ => return 4i32 }
+    match s.storeOp { 0u32 | 1u32 | 1000301000u32 => (), _ => return 5i32 }
+    match s.stencilLoadOp { 0u32 | 1u32 | 2u32 | 1000400000u32 => (), _ => return 6i32 }
+    match s.stencilStoreOp { 0u32 | 1u32 | 1000301000u32 => (), _ => return 7i32 }
+    match s.initialLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 8i32 }
+    match s.finalLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 9i32 }
+    0i32
+}
+
+pub fn validate_VkAttachmentDescription2(s: VkAttachmentDescription2) -> i32 {
+    if s.sType != 1000109000u32 { return 10i32 }
+    if (s.flags & 4294967288u32) != 0u32 { return 11i32 }
+    match s.loadOp { 0u32 | 1u32 | 2u32 | 1000400000u32 => (), _ => return 12i32 }
+    match s.storeOp { 0u32 | 1u32 | 1000301000u32 => (), _ => return 13i32 }
+    match s.stencilLoadOp { 0u32 | 1u32 | 2u32 | 1000400000u32 => (), _ => return 14i32 }
+    match s.stencilStoreOp { 0u32 | 1u32 | 1000301000u32 => (), _ => return 15i32 }
+    match s.initialLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 16i32 }
+    match s.finalLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 17i32 }
+    0i32
+}
+
+pub fn validate_VkAttachmentDescriptionStencilLayout(s: VkAttachmentDescriptionStencilLayout) -> i32 {
+    if s.sType != 1000241002u32 { return 18i32 }
+    match s.stencilInitialLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 19i32 }
+    match s.stencilFinalLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 20i32 }
+    0i32
+}
+
+pub fn validate_VkAttachmentReference(s: VkAttachmentReference) -> i32 {
+    match s.layout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 21i32 }
+    0i32
+}
+
+pub fn validate_VkAttachmentReference2(s: VkAttachmentReference2) -> i32 {
+    if s.sType != 1000109001u32 { return 22i32 }
+    match s.layout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 23i32 }
+    if (s.aspectMask & 4294963200u32) != 0u32 { return 24i32 }
+    0i32
+}
+
+pub fn validate_VkAttachmentReferenceStencilLayout(s: VkAttachmentReferenceStencilLayout) -> i32 {
+    if s.sType != 1000241001u32 { return 25i32 }
+    match s.stencilLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 26i32 }
+    0i32
+}
+
+pub fn validate_VkBindBufferMemoryDeviceGroupInfo(s: VkBindBufferMemoryDeviceGroupInfo) -> i32 {
+    if s.sType != 1000060013u32 { return 27i32 }
+    if s.deviceIndexCount > 0u32 && s.pDeviceIndices == 0u64 { return 28i32 }
+    0i32
+}
+
+pub fn validate_VkBindBufferMemoryInfo(s: VkBindBufferMemoryInfo) -> i32 {
+    if s.sType != 1000157000u32 { return 29i32 }
+    0i32
+}
+
+pub fn validate_VkBindDescriptorSetsInfo(s: VkBindDescriptorSetsInfo) -> i32 {
+    if s.sType != 1000545003u32 { return 30i32 }
+    if (s.stageFlags & 2147483648u32) != 0u32 { return 31i32 }
+    if s.descriptorSetCount > 0u32 && s.pDescriptorSets == 0u64 { return 32i32 }
+    0i32
+}
+
+pub fn validate_VkBindImageMemoryDeviceGroupInfo(s: VkBindImageMemoryDeviceGroupInfo) -> i32 {
+    if s.sType != 1000060014u32 { return 33i32 }
+    if s.deviceIndexCount > 0u32 && s.pDeviceIndices == 0u64 { return 34i32 }
+    if s.splitInstanceBindRegionCount > 0u32 && s.pSplitInstanceBindRegions == 0u64 { return 35i32 }
+    0i32
+}
+
+pub fn validate_VkBindImageMemoryInfo(s: VkBindImageMemoryInfo) -> i32 {
+    if s.sType != 1000157001u32 { return 36i32 }
+    0i32
+}
+
+pub fn validate_VkBindImageMemorySwapchainInfoKHR(s: VkBindImageMemorySwapchainInfoKHR) -> i32 {
+    if s.sType != 1000060009u32 { return 37i32 }
+    0i32
+}
+
+pub fn validate_VkBindImagePlaneMemoryInfo(s: VkBindImagePlaneMemoryInfo) -> i32 {
+    if s.sType != 1000156002u32 { return 38i32 }
+    0i32
+}
+
+pub fn validate_VkBindMemoryStatus(s: VkBindMemoryStatus) -> i32 {
+    if s.sType != 1000545002u32 { return 39i32 }
+    if s.pResult == 0u64 { return 40i32 }
+    0i32
+}
+
+pub fn validate_VkBindSparseInfo(s: VkBindSparseInfo) -> i32 {
+    if s.sType != 7u32 { return 41i32 }
+    if s.waitSemaphoreCount > 0u32 && s.pWaitSemaphores == 0u64 { return 42i32 }
+    if s.bufferBindCount > 0u32 && s.pBufferBinds == 0u64 { return 43i32 }
+    if s.imageOpaqueBindCount > 0u32 && s.pImageOpaqueBinds == 0u64 { return 44i32 }
+    if s.imageBindCount > 0u32 && s.pImageBinds == 0u64 { return 45i32 }
+    if s.signalSemaphoreCount > 0u32 && s.pSignalSemaphores == 0u64 { return 46i32 }
+    0i32
+}
+
+pub fn validate_VkBlitImageInfo2(s: VkBlitImageInfo2) -> i32 {
+    if s.sType != 1000337004u32 { return 47i32 }
+    match s.srcImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 48i32 }
+    match s.dstImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 49i32 }
+    if s.regionCount > 0u32 && s.pRegions == 0u64 { return 50i32 }
+    match s.filter { 0u32 | 1u32 | 1000015000u32 => (), _ => return 51i32 }
+    0i32
+}
+
+pub fn validate_VkBufferCopy2(s: VkBufferCopy2) -> i32 {
+    if s.sType != 1000337006u32 { return 52i32 }
+    0i32
+}
+
+pub fn validate_VkBufferCreateInfo(s: VkBufferCreateInfo) -> i32 {
+    if s.sType != 12u32 { return 53i32 }
+    if (s.flags & 4294967040u32) != 0u32 { return 54i32 }
+    if (s.usage & 3758358528u32) != 0u32 { return 55i32 }
+    if s.sharingMode > 1u32 { return 56i32 }
+    if s.queueFamilyIndexCount > 0u32 && s.pQueueFamilyIndices == 0u64 { return 57i32 }
+    0i32
+}
+
+pub fn validate_VkBufferDeviceAddressInfo(s: VkBufferDeviceAddressInfo) -> i32 {
+    if s.sType != 1000244001u32 { return 58i32 }
+    0i32
+}
+
+pub fn validate_VkImageSubresourceLayers(s: VkImageSubresourceLayers) -> i32 {
+    if (s.aspectMask & 4294963200u32) != 0u32 { return 59i32 }
+    0i32
+}
+
+pub fn validate_VkBufferImageCopy2(s: VkBufferImageCopy2) -> i32 {
+    if s.sType != 1000337009u32 { return 60i32 }
+    0i32
+}
+
+pub fn validate_VkBufferMemoryBarrier(s: VkBufferMemoryBarrier) -> i32 {
+    if s.sType != 44u32 { return 61i32 }
+    if (s.srcAccessMask & 4026531840u32) != 0u32 { return 62i32 }
+    if (s.dstAccessMask & 4026531840u32) != 0u32 { return 63i32 }
+    0i32
+}
+
+pub fn validate_VkBufferMemoryBarrier2(s: VkBufferMemoryBarrier2) -> i32 {
+    if s.sType != 1000314001u32 { return 64i32 }
+    if (s.srcStageMask & 18444492273895866368u64) != 0u64 { return 65i32 }
+    if (s.srcAccessMask & 576460755524648960u64) != 0u64 { return 66i32 }
+    if (s.dstStageMask & 18444492273895866368u64) != 0u64 { return 67i32 }
+    if (s.dstAccessMask & 576460755524648960u64) != 0u64 { return 68i32 }
+    0i32
+}
+
+pub fn validate_VkBufferMemoryRequirementsInfo2(s: VkBufferMemoryRequirementsInfo2) -> i32 {
+    if s.sType != 1000146000u32 { return 69i32 }
+    0i32
+}
+
+pub fn validate_VkBufferOpaqueCaptureAddressCreateInfo(s: VkBufferOpaqueCaptureAddressCreateInfo) -> i32 {
+    if s.sType != 1000257002u32 { return 70i32 }
+    0i32
+}
+
+pub fn validate_VkBufferUsageFlags2CreateInfo(s: VkBufferUsageFlags2CreateInfo) -> i32 {
+    if s.sType != 1000470006u32 { return 71i32 }
+    if (s.usage & 18446743798831644672u64) != 0u64 { return 72i32 }
+    0i32
+}
+
+pub fn validate_VkBufferViewCreateInfo(s: VkBufferViewCreateInfo) -> i32 {
+    if s.sType != 13u32 { return 73i32 }
+    if s.flags != 0u32 { return 74i32 }
+    0i32
+}
+
+pub fn validate_VkClearAttachment(s: VkClearAttachment) -> i32 {
+    if (s.aspectMask & 4294963200u32) != 0u32 { return 75i32 }
+    0i32
+}
+
+pub fn validate_VkCommandBufferAllocateInfo(s: VkCommandBufferAllocateInfo) -> i32 {
+    if s.sType != 40u32 { return 76i32 }
+    if s.level > 1u32 { return 77i32 }
+    0i32
+}
+
+pub fn validate_VkCommandBufferBeginInfo(s: VkCommandBufferBeginInfo) -> i32 {
+    if s.sType != 42u32 { return 78i32 }
+    if (s.flags & 4294967264u32) != 0u32 { return 79i32 }
+    0i32
+}
+
+pub fn validate_VkCommandBufferInheritanceInfo(s: VkCommandBufferInheritanceInfo) -> i32 {
+    if s.sType != 41u32 { return 80i32 }
+    if (s.queryFlags & 4294967294u32) != 0u32 { return 81i32 }
+    if (s.pipelineStatistics & 4294950912u32) != 0u32 { return 82i32 }
+    0i32
+}
+
+pub fn validate_VkCommandBufferInheritanceRenderingInfo(s: VkCommandBufferInheritanceRenderingInfo) -> i32 {
+    if s.sType != 1000044004u32 { return 83i32 }
+    if (s.flags & 4294959104u32) != 0u32 { return 84i32 }
+    if s.colorAttachmentCount > 0u32 && s.pColorAttachmentFormats == 0u64 { return 85i32 }
+    0i32
+}
+
+pub fn validate_VkCommandBufferSubmitInfo(s: VkCommandBufferSubmitInfo) -> i32 {
+    if s.sType != 1000314006u32 { return 86i32 }
+    0i32
+}
+
+pub fn validate_VkCommandPoolCreateInfo(s: VkCommandPoolCreateInfo) -> i32 {
+    if s.sType != 39u32 { return 87i32 }
+    if (s.flags & 4294967288u32) != 0u32 { return 88i32 }
+    0i32
+}
+
+pub fn validate_VkComponentMapping(s: VkComponentMapping) -> i32 {
+    if s.r > 6u32 { return 89i32 }
+    if s.g > 6u32 { return 90i32 }
+    if s.b > 6u32 { return 91i32 }
+    if s.a > 6u32 { return 92i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineShaderStageCreateInfo(s: VkPipelineShaderStageCreateInfo) -> i32 {
+    if s.sType != 18u32 { return 93i32 }
+    if (s.flags & 4294967284u32) != 0u32 { return 94i32 }
+    if s.pName == 0u64 { return 95i32 }
+    0i32
+}
+
+pub fn validate_VkComputePipelineCreateInfo(s: VkComputePipelineCreateInfo) -> i32 {
+    if s.sType != 29u32 { return 96i32 }
+    if (s.flags & 2147483648u32) != 0u32 { return 97i32 }
+    0i32
+}
+
+pub fn validate_VkCopyBufferInfo2(s: VkCopyBufferInfo2) -> i32 {
+    if s.sType != 1000337000u32 { return 98i32 }
+    if s.regionCount > 0u32 && s.pRegions == 0u64 { return 99i32 }
+    0i32
+}
+
+pub fn validate_VkCopyBufferToImageInfo2(s: VkCopyBufferToImageInfo2) -> i32 {
+    if s.sType != 1000337002u32 { return 100i32 }
+    match s.dstImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 101i32 }
+    if s.regionCount > 0u32 && s.pRegions == 0u64 { return 102i32 }
+    0i32
+}
+
+pub fn validate_VkCopyDescriptorSet(s: VkCopyDescriptorSet) -> i32 {
+    if s.sType != 36u32 { return 103i32 }
+    0i32
+}
+
+pub fn validate_VkCopyImageInfo2(s: VkCopyImageInfo2) -> i32 {
+    if s.sType != 1000337001u32 { return 104i32 }
+    match s.srcImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 105i32 }
+    match s.dstImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 106i32 }
+    if s.regionCount > 0u32 && s.pRegions == 0u64 { return 107i32 }
+    0i32
+}
+
+pub fn validate_VkCopyImageToBufferInfo2(s: VkCopyImageToBufferInfo2) -> i32 {
+    if s.sType != 1000337003u32 { return 108i32 }
+    match s.srcImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 109i32 }
+    if s.regionCount > 0u32 && s.pRegions == 0u64 { return 110i32 }
+    0i32
+}
+
+pub fn validate_VkCopyImageToImageInfo(s: VkCopyImageToImageInfo) -> i32 {
+    if s.sType != 1000270007u32 { return 111i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 112i32 }
+    match s.srcImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 113i32 }
+    match s.dstImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 114i32 }
+    if s.regionCount > 0u32 && s.pRegions == 0u64 { return 115i32 }
+    0i32
+}
+
+pub fn validate_VkCopyImageToMemoryInfo(s: VkCopyImageToMemoryInfo) -> i32 {
+    if s.sType != 1000270004u32 { return 116i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 117i32 }
+    match s.srcImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 118i32 }
+    if s.regionCount > 0u32 && s.pRegions == 0u64 { return 119i32 }
+    0i32
+}
+
+pub fn validate_VkCopyMemoryToImageInfo(s: VkCopyMemoryToImageInfo) -> i32 {
+    if s.sType != 1000270005u32 { return 120i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 121i32 }
+    match s.dstImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 122i32 }
+    if s.regionCount > 0u32 && s.pRegions == 0u64 { return 123i32 }
+    0i32
+}
+
+pub fn validate_VkDebugReportCallbackCreateInfoEXT(s: VkDebugReportCallbackCreateInfoEXT) -> i32 {
+    if s.sType != 1000011000u32 { return 124i32 }
+    if (s.flags & 4294967264u32) != 0u32 { return 125i32 }
+    0i32
+}
+
+pub fn validate_VkDebugUtilsLabelEXT(s: VkDebugUtilsLabelEXT) -> i32 {
+    if s.sType != 1000128002u32 { return 126i32 }
+    if s.pLabelName == 0u64 { return 127i32 }
+    0i32
+}
+
+pub fn validate_VkDebugUtilsMessengerCallbackDataEXT(s: VkDebugUtilsMessengerCallbackDataEXT) -> i32 {
+    if s.sType != 1000128003u32 { return 128i32 }
+    if s.flags != 0u32 { return 129i32 }
+    if s.queueLabelCount > 0u32 && s.pQueueLabels == 0u64 { return 130i32 }
+    if s.cmdBufLabelCount > 0u32 && s.pCmdBufLabels == 0u64 { return 131i32 }
+    if s.objectCount > 0u32 && s.pObjects == 0u64 { return 132i32 }
+    0i32
+}
+
+pub fn validate_VkDebugUtilsMessengerCreateInfoEXT(s: VkDebugUtilsMessengerCreateInfoEXT) -> i32 {
+    if s.sType != 1000128004u32 { return 133i32 }
+    if s.flags != 0u32 { return 134i32 }
+    if (s.messageSeverity & 4294962926u32) != 0u32 { return 135i32 }
+    if (s.messageType & 4294967280u32) != 0u32 { return 136i32 }
+    0i32
+}
+
+pub fn validate_VkDebugUtilsObjectNameInfoEXT(s: VkDebugUtilsObjectNameInfoEXT) -> i32 {
+    if s.sType != 1000128000u32 { return 137i32 }
+    0i32
+}
+
+pub fn validate_VkDebugUtilsObjectTagInfoEXT(s: VkDebugUtilsObjectTagInfoEXT) -> i32 {
+    if s.sType != 1000128001u32 { return 138i32 }
+    if s.tagSize > 0u64 && s.pTag == 0u64 { return 139i32 }
+    0i32
+}
+
+pub fn validate_VkDependencyInfo(s: VkDependencyInfo) -> i32 {
+    if s.sType != 1000314003u32 { return 140i32 }
+    if (s.dependencyFlags & 4294967168u32) != 0u32 { return 141i32 }
+    if s.memoryBarrierCount > 0u32 && s.pMemoryBarriers == 0u64 { return 142i32 }
+    if s.bufferMemoryBarrierCount > 0u32 && s.pBufferMemoryBarriers == 0u64 { return 143i32 }
+    if s.imageMemoryBarrierCount > 0u32 && s.pImageMemoryBarriers == 0u64 { return 144i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorImageInfo(s: VkDescriptorImageInfo) -> i32 {
+    match s.imageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 145i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorPoolCreateInfo(s: VkDescriptorPoolCreateInfo) -> i32 {
+    if s.sType != 33u32 { return 146i32 }
+    if (s.flags & 4294967264u32) != 0u32 { return 147i32 }
+    if s.poolSizeCount > 0u32 && s.pPoolSizes == 0u64 { return 148i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorPoolInlineUniformBlockCreateInfo(s: VkDescriptorPoolInlineUniformBlockCreateInfo) -> i32 {
+    if s.sType != 1000138003u32 { return 149i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorPoolSize(s: VkDescriptorPoolSize) -> i32 {
+    match s.r#type { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 9u32 | 10u32 | 1000138000u32 | 1000150000u32 | 1000165000u32 | 1000351000u32 | 1000440000u32 | 1000440001u32 | 1000460000u32 | 1000570000u32 => (), _ => return 150i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorSetAllocateInfo(s: VkDescriptorSetAllocateInfo) -> i32 {
+    if s.sType != 34u32 { return 151i32 }
+    if s.descriptorSetCount > 0u32 && s.pSetLayouts == 0u64 { return 152i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorSetLayoutBinding(s: VkDescriptorSetLayoutBinding) -> i32 {
+    match s.descriptorType { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 9u32 | 10u32 | 1000138000u32 | 1000150000u32 | 1000165000u32 | 1000351000u32 | 1000440000u32 | 1000440001u32 | 1000460000u32 | 1000570000u32 => (), _ => return 153i32 }
+    if (s.stageFlags & 2147483648u32) != 0u32 { return 154i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorSetLayoutBindingFlagsCreateInfo(s: VkDescriptorSetLayoutBindingFlagsCreateInfo) -> i32 {
+    if s.sType != 1000161000u32 { return 155i32 }
+    if s.bindingCount > 0u32 && s.pBindingFlags == 0u64 { return 156i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorSetLayoutCreateInfo(s: VkDescriptorSetLayoutCreateInfo) -> i32 {
+    if s.sType != 32u32 { return 157i32 }
+    if (s.flags & 4294967048u32) != 0u32 { return 158i32 }
+    if s.bindingCount > 0u32 && s.pBindings == 0u64 { return 159i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorSetLayoutSupport(s: VkDescriptorSetLayoutSupport) -> i32 {
+    if s.sType != 1000168001u32 { return 160i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorSetVariableDescriptorCountAllocateInfo(s: VkDescriptorSetVariableDescriptorCountAllocateInfo) -> i32 {
+    if s.sType != 1000161003u32 { return 161i32 }
+    if s.descriptorSetCount > 0u32 && s.pDescriptorCounts == 0u64 { return 162i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorSetVariableDescriptorCountLayoutSupport(s: VkDescriptorSetVariableDescriptorCountLayoutSupport) -> i32 {
+    if s.sType != 1000161004u32 { return 163i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorUpdateTemplateCreateInfo(s: VkDescriptorUpdateTemplateCreateInfo) -> i32 {
+    if s.sType != 1000085000u32 { return 164i32 }
+    if s.flags != 0u32 { return 165i32 }
+    if s.descriptorUpdateEntryCount > 0u32 && s.pDescriptorUpdateEntries == 0u64 { return 166i32 }
+    if s.templateType > 1u32 { return 167i32 }
+    match s.pipelineBindPoint { 0u32 | 1u32 | 1000134000u32 | 1000165000u32 | 1000369003u32 | 1000507000u32 => (), _ => return 168i32 }
+    0i32
+}
+
+pub fn validate_VkDescriptorUpdateTemplateEntry(s: VkDescriptorUpdateTemplateEntry) -> i32 {
+    match s.descriptorType { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 9u32 | 10u32 | 1000138000u32 | 1000150000u32 | 1000165000u32 | 1000351000u32 | 1000440000u32 | 1000440001u32 | 1000460000u32 | 1000570000u32 => (), _ => return 169i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceBufferMemoryRequirements(s: VkDeviceBufferMemoryRequirements) -> i32 {
+    if s.sType != 1000413002u32 { return 170i32 }
+    if s.pCreateInfo == 0u64 { return 171i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceCreateInfo(s: VkDeviceCreateInfo) -> i32 {
+    if s.sType != 3u32 { return 172i32 }
+    if s.flags != 0u32 { return 173i32 }
+    if s.queueCreateInfoCount > 0u32 && s.pQueueCreateInfos == 0u64 { return 174i32 }
+    if s.enabledLayerCount > 0u32 && s.ppEnabledLayerNames == 0u64 { return 175i32 }
+    if s.enabledExtensionCount > 0u32 && s.ppEnabledExtensionNames == 0u64 { return 176i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceGroupBindSparseInfo(s: VkDeviceGroupBindSparseInfo) -> i32 {
+    if s.sType != 1000060006u32 { return 177i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceGroupCommandBufferBeginInfo(s: VkDeviceGroupCommandBufferBeginInfo) -> i32 {
+    if s.sType != 1000060004u32 { return 178i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceGroupDeviceCreateInfo(s: VkDeviceGroupDeviceCreateInfo) -> i32 {
+    if s.sType != 1000070001u32 { return 179i32 }
+    if s.physicalDeviceCount > 0u32 && s.pPhysicalDevices == 0u64 { return 180i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceGroupPresentCapabilitiesKHR(s: VkDeviceGroupPresentCapabilitiesKHR) -> i32 {
+    if s.sType != 1000060007u32 { return 181i32 }
+    if (s.modes & 4294967280u32) != 0u32 { return 182i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceGroupPresentInfoKHR(s: VkDeviceGroupPresentInfoKHR) -> i32 {
+    if s.sType != 1000060011u32 { return 183i32 }
+    if s.swapchainCount > 0u32 && s.pDeviceMasks == 0u64 { return 184i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceGroupRenderPassBeginInfo(s: VkDeviceGroupRenderPassBeginInfo) -> i32 {
+    if s.sType != 1000060003u32 { return 185i32 }
+    if s.deviceRenderAreaCount > 0u32 && s.pDeviceRenderAreas == 0u64 { return 186i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceGroupSubmitInfo(s: VkDeviceGroupSubmitInfo) -> i32 {
+    if s.sType != 1000060005u32 { return 187i32 }
+    if s.waitSemaphoreCount > 0u32 && s.pWaitSemaphoreDeviceIndices == 0u64 { return 188i32 }
+    if s.commandBufferCount > 0u32 && s.pCommandBufferDeviceMasks == 0u64 { return 189i32 }
+    if s.signalSemaphoreCount > 0u32 && s.pSignalSemaphoreDeviceIndices == 0u64 { return 190i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceGroupSwapchainCreateInfoKHR(s: VkDeviceGroupSwapchainCreateInfoKHR) -> i32 {
+    if s.sType != 1000060012u32 { return 191i32 }
+    if (s.modes & 4294967280u32) != 0u32 { return 192i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceImageMemoryRequirements(s: VkDeviceImageMemoryRequirements) -> i32 {
+    if s.sType != 1000413003u32 { return 193i32 }
+    if s.pCreateInfo == 0u64 { return 194i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceImageSubresourceInfo(s: VkDeviceImageSubresourceInfo) -> i32 {
+    if s.sType != 1000470004u32 { return 195i32 }
+    if s.pCreateInfo == 0u64 { return 196i32 }
+    if s.pSubresource == 0u64 { return 197i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceMemoryOpaqueCaptureAddressInfo(s: VkDeviceMemoryOpaqueCaptureAddressInfo) -> i32 {
+    if s.sType != 1000257004u32 { return 198i32 }
+    0i32
+}
+
+pub fn validate_VkDevicePrivateDataCreateInfo(s: VkDevicePrivateDataCreateInfo) -> i32 {
+    if s.sType != 1000295001u32 { return 199i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceQueueCreateInfo(s: VkDeviceQueueCreateInfo) -> i32 {
+    if s.sType != 2u32 { return 200i32 }
+    if (s.flags & 4294967288u32) != 0u32 { return 201i32 }
+    if s.queueCount > 0u32 && s.pQueuePriorities == 0u64 { return 202i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceQueueGlobalPriorityCreateInfo(s: VkDeviceQueueGlobalPriorityCreateInfo) -> i32 {
+    if s.sType != 1000174000u32 { return 203i32 }
+    match s.globalPriority { 128u32 | 256u32 | 512u32 | 1024u32 => (), _ => return 204i32 }
+    0i32
+}
+
+pub fn validate_VkDeviceQueueInfo2(s: VkDeviceQueueInfo2) -> i32 {
+    if s.sType != 1000145003u32 { return 205i32 }
+    if (s.flags & 4294967288u32) != 0u32 { return 206i32 }
+    0i32
+}
+
+pub fn validate_VkDisplayModeCreateInfoKHR(s: VkDisplayModeCreateInfoKHR) -> i32 {
+    if s.sType != 1000002000u32 { return 207i32 }
+    if s.flags != 0u32 { return 208i32 }
+    0i32
+}
+
+pub fn validate_VkDisplayModeProperties2KHR(s: VkDisplayModeProperties2KHR) -> i32 {
+    if s.sType != 1000121002u32 { return 209i32 }
+    0i32
+}
+
+pub fn validate_VkDisplayPlaneCapabilitiesKHR(s: VkDisplayPlaneCapabilitiesKHR) -> i32 {
+    if (s.supportedAlpha & 4294967280u32) != 0u32 { return 210i32 }
+    0i32
+}
+
+pub fn validate_VkDisplayPlaneCapabilities2KHR(s: VkDisplayPlaneCapabilities2KHR) -> i32 {
+    if s.sType != 1000121004u32 { return 211i32 }
+    0i32
+}
+
+pub fn validate_VkDisplayPlaneInfo2KHR(s: VkDisplayPlaneInfo2KHR) -> i32 {
+    if s.sType != 1000121003u32 { return 212i32 }
+    0i32
+}
+
+pub fn validate_VkDisplayPlaneProperties2KHR(s: VkDisplayPlaneProperties2KHR) -> i32 {
+    if s.sType != 1000121001u32 { return 213i32 }
+    0i32
+}
+
+pub fn validate_VkDisplayPresentInfoKHR(s: VkDisplayPresentInfoKHR) -> i32 {
+    if s.sType != 1000003000u32 { return 214i32 }
+    0i32
+}
+
+pub fn validate_VkDisplayPropertiesKHR(s: VkDisplayPropertiesKHR) -> i32 {
+    if s.displayName == 0u64 { return 215i32 }
+    if (s.supportedTransforms & 4294966784u32) != 0u32 { return 216i32 }
+    0i32
+}
+
+pub fn validate_VkDisplayProperties2KHR(s: VkDisplayProperties2KHR) -> i32 {
+    if s.sType != 1000121000u32 { return 217i32 }
+    0i32
+}
+
+pub fn validate_VkDisplaySurfaceCreateInfoKHR(s: VkDisplaySurfaceCreateInfoKHR) -> i32 {
+    if s.sType != 1000002001u32 { return 218i32 }
+    if s.flags != 0u32 { return 219i32 }
+    0i32
+}
+
+pub fn validate_VkEventCreateInfo(s: VkEventCreateInfo) -> i32 {
+    if s.sType != 10u32 { return 220i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 221i32 }
+    0i32
+}
+
+pub fn validate_VkExportFenceCreateInfo(s: VkExportFenceCreateInfo) -> i32 {
+    if s.sType != 1000113000u32 { return 222i32 }
+    if (s.handleTypes & 4294967232u32) != 0u32 { return 223i32 }
+    0i32
+}
+
+pub fn validate_VkExportMemoryAllocateInfo(s: VkExportMemoryAllocateInfo) -> i32 {
+    if s.sType != 1000072002u32 { return 224i32 }
+    if (s.handleTypes & 4294443008u32) != 0u32 { return 225i32 }
+    0i32
+}
+
+pub fn validate_VkExportSemaphoreCreateInfo(s: VkExportSemaphoreCreateInfo) -> i32 {
+    if s.sType != 1000077000u32 { return 226i32 }
+    if (s.handleTypes & 4294967104u32) != 0u32 { return 227i32 }
+    0i32
+}
+
+pub fn validate_VkExternalMemoryProperties(s: VkExternalMemoryProperties) -> i32 {
+    if (s.externalMemoryFeatures & 4294967288u32) != 0u32 { return 228i32 }
+    if (s.exportFromImportedHandleTypes & 4294443008u32) != 0u32 { return 229i32 }
+    if (s.compatibleHandleTypes & 4294443008u32) != 0u32 { return 230i32 }
+    0i32
+}
+
+pub fn validate_VkExternalBufferProperties(s: VkExternalBufferProperties) -> i32 {
+    if s.sType != 1000071003u32 { return 231i32 }
+    0i32
+}
+
+pub fn validate_VkExternalFenceProperties(s: VkExternalFenceProperties) -> i32 {
+    if s.sType != 1000112001u32 { return 232i32 }
+    if (s.exportFromImportedHandleTypes & 4294967232u32) != 0u32 { return 233i32 }
+    if (s.compatibleHandleTypes & 4294967232u32) != 0u32 { return 234i32 }
+    if (s.externalFenceFeatures & 4294967292u32) != 0u32 { return 235i32 }
+    0i32
+}
+
+pub fn validate_VkExternalImageFormatProperties(s: VkExternalImageFormatProperties) -> i32 {
+    if s.sType != 1000071001u32 { return 236i32 }
+    0i32
+}
+
+pub fn validate_VkExternalMemoryBufferCreateInfo(s: VkExternalMemoryBufferCreateInfo) -> i32 {
+    if s.sType != 1000072000u32 { return 237i32 }
+    if (s.handleTypes & 4294443008u32) != 0u32 { return 238i32 }
+    0i32
+}
+
+pub fn validate_VkExternalMemoryImageCreateInfo(s: VkExternalMemoryImageCreateInfo) -> i32 {
+    if s.sType != 1000072001u32 { return 239i32 }
+    if (s.handleTypes & 4294443008u32) != 0u32 { return 240i32 }
+    0i32
+}
+
+pub fn validate_VkExternalSemaphoreProperties(s: VkExternalSemaphoreProperties) -> i32 {
+    if s.sType != 1000076001u32 { return 241i32 }
+    if (s.exportFromImportedHandleTypes & 4294967104u32) != 0u32 { return 242i32 }
+    if (s.compatibleHandleTypes & 4294967104u32) != 0u32 { return 243i32 }
+    if (s.externalSemaphoreFeatures & 4294967292u32) != 0u32 { return 244i32 }
+    0i32
+}
+
+pub fn validate_VkFenceCreateInfo(s: VkFenceCreateInfo) -> i32 {
+    if s.sType != 8u32 { return 245i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 246i32 }
+    0i32
+}
+
+pub fn validate_VkFormatProperties(s: VkFormatProperties) -> i32 {
+    if (s.linearTilingFeatures & 2147483648u32) != 0u32 { return 247i32 }
+    if (s.optimalTilingFeatures & 2147483648u32) != 0u32 { return 248i32 }
+    if (s.bufferFeatures & 2147483648u32) != 0u32 { return 249i32 }
+    0i32
+}
+
+pub fn validate_VkFormatProperties2(s: VkFormatProperties2) -> i32 {
+    if s.sType != 1000059002u32 { return 250i32 }
+    0i32
+}
+
+pub fn validate_VkFormatProperties3(s: VkFormatProperties3) -> i32 {
+    if s.sType != 1000360000u32 { return 251i32 }
+    if (s.linearTilingFeatures & 13835058055282163712u64) != 0u64 { return 252i32 }
+    if (s.optimalTilingFeatures & 13835058055282163712u64) != 0u64 { return 253i32 }
+    if (s.bufferFeatures & 13835058055282163712u64) != 0u64 { return 254i32 }
+    0i32
+}
+
+pub fn validate_VkFramebufferAttachmentImageInfo(s: VkFramebufferAttachmentImageInfo) -> i32 {
+    if s.sType != 1000108002u32 { return 255i32 }
+    if (s.flags & 4286578688u32) != 0u32 { return 256i32 }
+    if (s.usage & 2147483648u32) != 0u32 { return 257i32 }
+    if s.viewFormatCount > 0u32 && s.pViewFormats == 0u64 { return 258i32 }
+    0i32
+}
+
+pub fn validate_VkFramebufferAttachmentsCreateInfo(s: VkFramebufferAttachmentsCreateInfo) -> i32 {
+    if s.sType != 1000108001u32 { return 259i32 }
+    if s.attachmentImageInfoCount > 0u32 && s.pAttachmentImageInfos == 0u64 { return 260i32 }
+    0i32
+}
+
+pub fn validate_VkFramebufferCreateInfo(s: VkFramebufferCreateInfo) -> i32 {
+    if s.sType != 37u32 { return 261i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 262i32 }
+    if s.attachmentCount > 0u32 && s.pAttachments == 0u64 { return 263i32 }
+    0i32
+}
+
+pub fn validate_VkGraphicsPipelineCreateInfo(s: VkGraphicsPipelineCreateInfo) -> i32 {
+    if s.sType != 28u32 { return 264i32 }
+    if (s.flags & 2147483648u32) != 0u32 { return 265i32 }
+    0i32
+}
+
+pub fn validate_VkHeadlessSurfaceCreateInfoEXT(s: VkHeadlessSurfaceCreateInfoEXT) -> i32 {
+    if s.sType != 1000256000u32 { return 266i32 }
+    if s.flags != 0u32 { return 267i32 }
+    0i32
+}
+
+pub fn validate_VkHostImageCopyDevicePerformanceQuery(s: VkHostImageCopyDevicePerformanceQuery) -> i32 {
+    if s.sType != 1000270009u32 { return 268i32 }
+    0i32
+}
+
+pub fn validate_VkImageSubresourceRange(s: VkImageSubresourceRange) -> i32 {
+    if (s.aspectMask & 4294963200u32) != 0u32 { return 269i32 }
+    0i32
+}
+
+pub fn validate_VkHostImageLayoutTransitionInfo(s: VkHostImageLayoutTransitionInfo) -> i32 {
+    if s.sType != 1000270006u32 { return 270i32 }
+    match s.oldLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 271i32 }
+    match s.newLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 272i32 }
+    0i32
+}
+
+pub fn validate_VkImageBlit2(s: VkImageBlit2) -> i32 {
+    if s.sType != 1000337008u32 { return 273i32 }
+    0i32
+}
+
+pub fn validate_VkImageCopy2(s: VkImageCopy2) -> i32 {
+    if s.sType != 1000337007u32 { return 274i32 }
+    0i32
+}
+
+pub fn validate_VkImageCreateInfo(s: VkImageCreateInfo) -> i32 {
+    if s.sType != 14u32 { return 275i32 }
+    if (s.flags & 4286578688u32) != 0u32 { return 276i32 }
+    if s.imageType > 2u32 { return 277i32 }
+    match s.tiling { 0u32 | 1u32 | 1000158000u32 => (), _ => return 278i32 }
+    if (s.usage & 2147483648u32) != 0u32 { return 279i32 }
+    if s.sharingMode > 1u32 { return 280i32 }
+    if s.queueFamilyIndexCount > 0u32 && s.pQueueFamilyIndices == 0u64 { return 281i32 }
+    match s.initialLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 282i32 }
+    0i32
+}
+
+pub fn validate_VkImageFormatListCreateInfo(s: VkImageFormatListCreateInfo) -> i32 {
+    if s.sType != 1000147000u32 { return 283i32 }
+    if s.viewFormatCount > 0u32 && s.pViewFormats == 0u64 { return 284i32 }
+    0i32
+}
+
+pub fn validate_VkImageFormatProperties(s: VkImageFormatProperties) -> i32 {
+    if (s.sampleCounts & 4294967168u32) != 0u32 { return 285i32 }
+    0i32
+}
+
+pub fn validate_VkImageFormatProperties2(s: VkImageFormatProperties2) -> i32 {
+    if s.sType != 1000059003u32 { return 286i32 }
+    0i32
+}
+
+pub fn validate_VkImageMemoryBarrier(s: VkImageMemoryBarrier) -> i32 {
+    if s.sType != 45u32 { return 287i32 }
+    if (s.srcAccessMask & 4026531840u32) != 0u32 { return 288i32 }
+    if (s.dstAccessMask & 4026531840u32) != 0u32 { return 289i32 }
+    match s.oldLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 290i32 }
+    match s.newLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 291i32 }
+    0i32
+}
+
+pub fn validate_VkImageMemoryBarrier2(s: VkImageMemoryBarrier2) -> i32 {
+    if s.sType != 1000314002u32 { return 292i32 }
+    if (s.srcStageMask & 18444492273895866368u64) != 0u64 { return 293i32 }
+    if (s.srcAccessMask & 576460755524648960u64) != 0u64 { return 294i32 }
+    if (s.dstStageMask & 18444492273895866368u64) != 0u64 { return 295i32 }
+    if (s.dstAccessMask & 576460755524648960u64) != 0u64 { return 296i32 }
+    match s.oldLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 297i32 }
+    match s.newLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 298i32 }
+    0i32
+}
+
+pub fn validate_VkImageMemoryRequirementsInfo2(s: VkImageMemoryRequirementsInfo2) -> i32 {
+    if s.sType != 1000146001u32 { return 299i32 }
+    0i32
+}
+
+pub fn validate_VkImagePlaneMemoryRequirementsInfo(s: VkImagePlaneMemoryRequirementsInfo) -> i32 {
+    if s.sType != 1000156003u32 { return 300i32 }
+    0i32
+}
+
+pub fn validate_VkImageResolve2(s: VkImageResolve2) -> i32 {
+    if s.sType != 1000337010u32 { return 301i32 }
+    0i32
+}
+
+pub fn validate_VkImageSparseMemoryRequirementsInfo2(s: VkImageSparseMemoryRequirementsInfo2) -> i32 {
+    if s.sType != 1000146002u32 { return 302i32 }
+    0i32
+}
+
+pub fn validate_VkImageStencilUsageCreateInfo(s: VkImageStencilUsageCreateInfo) -> i32 {
+    if s.sType != 1000246000u32 { return 303i32 }
+    if (s.stencilUsage & 2147483648u32) != 0u32 { return 304i32 }
+    0i32
+}
+
+pub fn validate_VkImageSubresource(s: VkImageSubresource) -> i32 {
+    if (s.aspectMask & 4294963200u32) != 0u32 { return 305i32 }
+    0i32
+}
+
+pub fn validate_VkImageSubresource2(s: VkImageSubresource2) -> i32 {
+    if s.sType != 1000338003u32 { return 306i32 }
+    0i32
+}
+
+pub fn validate_VkImageSwapchainCreateInfoKHR(s: VkImageSwapchainCreateInfoKHR) -> i32 {
+    if s.sType != 1000060008u32 { return 307i32 }
+    0i32
+}
+
+pub fn validate_VkImageToMemoryCopy(s: VkImageToMemoryCopy) -> i32 {
+    if s.sType != 1000270003u32 { return 308i32 }
+    if s.pHostPointer == 0u64 { return 309i32 }
+    0i32
+}
+
+pub fn validate_VkImageViewCreateInfo(s: VkImageViewCreateInfo) -> i32 {
+    if s.sType != 15u32 { return 310i32 }
+    if (s.flags & 4294967288u32) != 0u32 { return 311i32 }
+    if s.viewType > 6u32 { return 312i32 }
+    0i32
+}
+
+pub fn validate_VkImageViewUsageCreateInfo(s: VkImageViewUsageCreateInfo) -> i32 {
+    if s.sType != 1000117002u32 { return 313i32 }
+    if (s.usage & 2147483648u32) != 0u32 { return 314i32 }
+    0i32
+}
+
+pub fn validate_VkImportMemoryFdInfoKHR(s: VkImportMemoryFdInfoKHR) -> i32 {
+    if s.sType != 1000074000u32 { return 315i32 }
+    0i32
+}
+
+pub fn validate_VkInputAttachmentAspectReference(s: VkInputAttachmentAspectReference) -> i32 {
+    if (s.aspectMask & 4294963200u32) != 0u32 { return 316i32 }
+    0i32
+}
+
+pub fn validate_VkInstanceCreateInfo(s: VkInstanceCreateInfo) -> i32 {
+    if s.sType != 1u32 { return 317i32 }
+    if (s.flags & 4294967292u32) != 0u32 { return 318i32 }
+    if s.enabledLayerCount > 0u32 && s.ppEnabledLayerNames == 0u64 { return 319i32 }
+    if s.enabledExtensionCount > 0u32 && s.ppEnabledExtensionNames == 0u64 { return 320i32 }
+    0i32
+}
+
+pub fn validate_VkMappedMemoryRange(s: VkMappedMemoryRange) -> i32 {
+    if s.sType != 6u32 { return 321i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryAllocateFlagsInfo(s: VkMemoryAllocateFlagsInfo) -> i32 {
+    if s.sType != 1000060000u32 { return 322i32 }
+    if (s.flags & 4294967280u32) != 0u32 { return 323i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryAllocateInfo(s: VkMemoryAllocateInfo) -> i32 {
+    if s.sType != 5u32 { return 324i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryBarrier(s: VkMemoryBarrier) -> i32 {
+    if s.sType != 46u32 { return 325i32 }
+    if (s.srcAccessMask & 4026531840u32) != 0u32 { return 326i32 }
+    if (s.dstAccessMask & 4026531840u32) != 0u32 { return 327i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryBarrier2(s: VkMemoryBarrier2) -> i32 {
+    if s.sType != 1000314000u32 { return 328i32 }
+    if (s.srcStageMask & 18444492273895866368u64) != 0u64 { return 329i32 }
+    if (s.srcAccessMask & 576460755524648960u64) != 0u64 { return 330i32 }
+    if (s.dstStageMask & 18444492273895866368u64) != 0u64 { return 331i32 }
+    if (s.dstAccessMask & 576460755524648960u64) != 0u64 { return 332i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryDedicatedAllocateInfo(s: VkMemoryDedicatedAllocateInfo) -> i32 {
+    if s.sType != 1000127001u32 { return 333i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryDedicatedRequirements(s: VkMemoryDedicatedRequirements) -> i32 {
+    if s.sType != 1000127000u32 { return 334i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryFdPropertiesKHR(s: VkMemoryFdPropertiesKHR) -> i32 {
+    if s.sType != 1000074001u32 { return 335i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryGetFdInfoKHR(s: VkMemoryGetFdInfoKHR) -> i32 {
+    if s.sType != 1000074002u32 { return 336i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryHeap(s: VkMemoryHeap) -> i32 {
+    if (s.flags & 4294967284u32) != 0u32 { return 337i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryMapInfo(s: VkMemoryMapInfo) -> i32 {
+    if s.sType != 1000271000u32 { return 338i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 339i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryOpaqueCaptureAddressAllocateInfo(s: VkMemoryOpaqueCaptureAddressAllocateInfo) -> i32 {
+    if s.sType != 1000257003u32 { return 340i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryRequirements2(s: VkMemoryRequirements2) -> i32 {
+    if s.sType != 1000146003u32 { return 341i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryToImageCopy(s: VkMemoryToImageCopy) -> i32 {
+    if s.sType != 1000270002u32 { return 342i32 }
+    if s.pHostPointer == 0u64 { return 343i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryType(s: VkMemoryType) -> i32 {
+    if (s.propertyFlags & 4294966784u32) != 0u32 { return 344i32 }
+    0i32
+}
+
+pub fn validate_VkMemoryUnmapInfo(s: VkMemoryUnmapInfo) -> i32 {
+    if s.sType != 1000271001u32 { return 345i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 346i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDevice16BitStorageFeatures(s: VkPhysicalDevice16BitStorageFeatures) -> i32 {
+    if s.sType != 1000083000u32 { return 347i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDevice8BitStorageFeatures(s: VkPhysicalDevice8BitStorageFeatures) -> i32 {
+    if s.sType != 1000177000u32 { return 348i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceBufferDeviceAddressFeatures(s: VkPhysicalDeviceBufferDeviceAddressFeatures) -> i32 {
+    if s.sType != 1000257000u32 { return 349i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceDepthStencilResolveProperties(s: VkPhysicalDeviceDepthStencilResolveProperties) -> i32 {
+    if s.sType != 1000199000u32 { return 350i32 }
+    if (s.supportedDepthResolveModes & 4294967232u32) != 0u32 { return 351i32 }
+    if (s.supportedStencilResolveModes & 4294967232u32) != 0u32 { return 352i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceDescriptorIndexingFeatures(s: VkPhysicalDeviceDescriptorIndexingFeatures) -> i32 {
+    if s.sType != 1000161001u32 { return 353i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceDescriptorIndexingProperties(s: VkPhysicalDeviceDescriptorIndexingProperties) -> i32 {
+    if s.sType != 1000161002u32 { return 354i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceDriverProperties(s: VkPhysicalDeviceDriverProperties) -> i32 {
+    if s.sType != 1000196000u32 { return 355i32 }
+    match s.driverID { 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 9u32 | 10u32 | 11u32 | 12u32 | 13u32 | 14u32 | 15u32 | 16u32 | 17u32 | 18u32 | 19u32 | 20u32 | 21u32 | 22u32 | 23u32 | 24u32 | 25u32 | 26u32 | 27u32 | 28u32 | 29u32 | 30u32 | 31u32 => (), _ => return 356i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceDynamicRenderingFeatures(s: VkPhysicalDeviceDynamicRenderingFeatures) -> i32 {
+    if s.sType != 1000044003u32 { return 357i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceDynamicRenderingLocalReadFeatures(s: VkPhysicalDeviceDynamicRenderingLocalReadFeatures) -> i32 {
+    if s.sType != 1000232000u32 { return 358i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceExternalBufferInfo(s: VkPhysicalDeviceExternalBufferInfo) -> i32 {
+    if s.sType != 1000071002u32 { return 359i32 }
+    if (s.flags & 4294967040u32) != 0u32 { return 360i32 }
+    if (s.usage & 3758358528u32) != 0u32 { return 361i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceExternalFenceInfo(s: VkPhysicalDeviceExternalFenceInfo) -> i32 {
+    if s.sType != 1000112000u32 { return 362i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceExternalImageFormatInfo(s: VkPhysicalDeviceExternalImageFormatInfo) -> i32 {
+    if s.sType != 1000071000u32 { return 363i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceExternalSemaphoreInfo(s: VkPhysicalDeviceExternalSemaphoreInfo) -> i32 {
+    if s.sType != 1000076000u32 { return 364i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceFeatures2(s: VkPhysicalDeviceFeatures2) -> i32 {
+    if s.sType != 1000059000u32 { return 365i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceFloatControlsProperties(s: VkPhysicalDeviceFloatControlsProperties) -> i32 {
+    if s.sType != 1000197000u32 { return 366i32 }
+    if s.denormBehaviorIndependence > 2u32 { return 367i32 }
+    if s.roundingModeIndependence > 2u32 { return 368i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceGlobalPriorityQueryFeatures(s: VkPhysicalDeviceGlobalPriorityQueryFeatures) -> i32 {
+    if s.sType != 1000388000u32 { return 369i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceGroupProperties(s: VkPhysicalDeviceGroupProperties) -> i32 {
+    if s.sType != 1000070000u32 { return 370i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceHostImageCopyFeatures(s: VkPhysicalDeviceHostImageCopyFeatures) -> i32 {
+    if s.sType != 1000270000u32 { return 371i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceHostImageCopyProperties(s: VkPhysicalDeviceHostImageCopyProperties) -> i32 {
+    if s.sType != 1000270001u32 { return 372i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceHostQueryResetFeatures(s: VkPhysicalDeviceHostQueryResetFeatures) -> i32 {
+    if s.sType != 1000261000u32 { return 373i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceIDProperties(s: VkPhysicalDeviceIDProperties) -> i32 {
+    if s.sType != 1000071004u32 { return 374i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceImageFormatInfo2(s: VkPhysicalDeviceImageFormatInfo2) -> i32 {
+    if s.sType != 1000059004u32 { return 375i32 }
+    if s.r#type > 2u32 { return 376i32 }
+    match s.tiling { 0u32 | 1u32 | 1000158000u32 => (), _ => return 377i32 }
+    if (s.usage & 2147483648u32) != 0u32 { return 378i32 }
+    if (s.flags & 4286578688u32) != 0u32 { return 379i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceImageRobustnessFeatures(s: VkPhysicalDeviceImageRobustnessFeatures) -> i32 {
+    if s.sType != 1000335000u32 { return 380i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceImagelessFramebufferFeatures(s: VkPhysicalDeviceImagelessFramebufferFeatures) -> i32 {
+    if s.sType != 1000108000u32 { return 381i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceIndexTypeUint8Features(s: VkPhysicalDeviceIndexTypeUint8Features) -> i32 {
+    if s.sType != 1000265000u32 { return 382i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceInlineUniformBlockFeatures(s: VkPhysicalDeviceInlineUniformBlockFeatures) -> i32 {
+    if s.sType != 1000138000u32 { return 383i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceInlineUniformBlockProperties(s: VkPhysicalDeviceInlineUniformBlockProperties) -> i32 {
+    if s.sType != 1000138001u32 { return 384i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceLimits(s: VkPhysicalDeviceLimits) -> i32 {
+    if (s.framebufferColorSampleCounts & 4294967168u32) != 0u32 { return 385i32 }
+    if (s.framebufferDepthSampleCounts & 4294967168u32) != 0u32 { return 386i32 }
+    if (s.framebufferStencilSampleCounts & 4294967168u32) != 0u32 { return 387i32 }
+    if (s.framebufferNoAttachmentsSampleCounts & 4294967168u32) != 0u32 { return 388i32 }
+    if (s.sampledImageColorSampleCounts & 4294967168u32) != 0u32 { return 389i32 }
+    if (s.sampledImageIntegerSampleCounts & 4294967168u32) != 0u32 { return 390i32 }
+    if (s.sampledImageDepthSampleCounts & 4294967168u32) != 0u32 { return 391i32 }
+    if (s.sampledImageStencilSampleCounts & 4294967168u32) != 0u32 { return 392i32 }
+    if (s.storageImageSampleCounts & 4294967168u32) != 0u32 { return 393i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceLineRasterizationFeatures(s: VkPhysicalDeviceLineRasterizationFeatures) -> i32 {
+    if s.sType != 1000259000u32 { return 394i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceLineRasterizationProperties(s: VkPhysicalDeviceLineRasterizationProperties) -> i32 {
+    if s.sType != 1000259002u32 { return 395i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceMaintenance3Properties(s: VkPhysicalDeviceMaintenance3Properties) -> i32 {
+    if s.sType != 1000168000u32 { return 396i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceMaintenance4Features(s: VkPhysicalDeviceMaintenance4Features) -> i32 {
+    if s.sType != 1000413000u32 { return 397i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceMaintenance4Properties(s: VkPhysicalDeviceMaintenance4Properties) -> i32 {
+    if s.sType != 1000413001u32 { return 398i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceMaintenance5Features(s: VkPhysicalDeviceMaintenance5Features) -> i32 {
+    if s.sType != 1000470000u32 { return 399i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceMaintenance5Properties(s: VkPhysicalDeviceMaintenance5Properties) -> i32 {
+    if s.sType != 1000470001u32 { return 400i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceMaintenance6Features(s: VkPhysicalDeviceMaintenance6Features) -> i32 {
+    if s.sType != 1000545000u32 { return 401i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceMaintenance6Properties(s: VkPhysicalDeviceMaintenance6Properties) -> i32 {
+    if s.sType != 1000545001u32 { return 402i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceMemoryProperties2(s: VkPhysicalDeviceMemoryProperties2) -> i32 {
+    if s.sType != 1000059006u32 { return 403i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceMultiviewFeatures(s: VkPhysicalDeviceMultiviewFeatures) -> i32 {
+    if s.sType != 1000053001u32 { return 404i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceMultiviewProperties(s: VkPhysicalDeviceMultiviewProperties) -> i32 {
+    if s.sType != 1000053002u32 { return 405i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDevicePipelineCreationCacheControlFeatures(s: VkPhysicalDevicePipelineCreationCacheControlFeatures) -> i32 {
+    if s.sType != 1000297000u32 { return 406i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDevicePipelineProtectedAccessFeatures(s: VkPhysicalDevicePipelineProtectedAccessFeatures) -> i32 {
+    if s.sType != 1000466000u32 { return 407i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDevicePipelineRobustnessFeatures(s: VkPhysicalDevicePipelineRobustnessFeatures) -> i32 {
+    if s.sType != 1000068001u32 { return 408i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDevicePipelineRobustnessProperties(s: VkPhysicalDevicePipelineRobustnessProperties) -> i32 {
+    if s.sType != 1000068002u32 { return 409i32 }
+    if s.defaultRobustnessStorageBuffers > 3u32 { return 410i32 }
+    if s.defaultRobustnessUniformBuffers > 3u32 { return 411i32 }
+    if s.defaultRobustnessVertexInputs > 3u32 { return 412i32 }
+    if s.defaultRobustnessImages > 3u32 { return 413i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDevicePointClippingProperties(s: VkPhysicalDevicePointClippingProperties) -> i32 {
+    if s.sType != 1000117000u32 { return 414i32 }
+    if s.pointClippingBehavior > 1u32 { return 415i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDevicePrivateDataFeatures(s: VkPhysicalDevicePrivateDataFeatures) -> i32 {
+    if s.sType != 1000295000u32 { return 416i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceProperties(s: VkPhysicalDeviceProperties) -> i32 {
+    if s.deviceType > 4u32 { return 417i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceProperties2(s: VkPhysicalDeviceProperties2) -> i32 {
+    if s.sType != 1000059001u32 { return 418i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceProtectedMemoryFeatures(s: VkPhysicalDeviceProtectedMemoryFeatures) -> i32 {
+    if s.sType != 1000145001u32 { return 419i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceProtectedMemoryProperties(s: VkPhysicalDeviceProtectedMemoryProperties) -> i32 {
+    if s.sType != 1000145002u32 { return 420i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDevicePushDescriptorProperties(s: VkPhysicalDevicePushDescriptorProperties) -> i32 {
+    if s.sType != 1000080000u32 { return 421i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceSamplerFilterMinmaxProperties(s: VkPhysicalDeviceSamplerFilterMinmaxProperties) -> i32 {
+    if s.sType != 1000130000u32 { return 422i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceSamplerYcbcrConversionFeatures(s: VkPhysicalDeviceSamplerYcbcrConversionFeatures) -> i32 {
+    if s.sType != 1000156004u32 { return 423i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceScalarBlockLayoutFeatures(s: VkPhysicalDeviceScalarBlockLayoutFeatures) -> i32 {
+    if s.sType != 1000221000u32 { return 424i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures(s: VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures) -> i32 {
+    if s.sType != 1000241000u32 { return 425i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderAtomicInt64Features(s: VkPhysicalDeviceShaderAtomicInt64Features) -> i32 {
+    if s.sType != 1000180000u32 { return 426i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures(s: VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures) -> i32 {
+    if s.sType != 1000276000u32 { return 427i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderDrawParametersFeatures(s: VkPhysicalDeviceShaderDrawParametersFeatures) -> i32 {
+    if s.sType != 1000063000u32 { return 428i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderExpectAssumeFeatures(s: VkPhysicalDeviceShaderExpectAssumeFeatures) -> i32 {
+    if s.sType != 1000544000u32 { return 429i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderFloat16Int8Features(s: VkPhysicalDeviceShaderFloat16Int8Features) -> i32 {
+    if s.sType != 1000082000u32 { return 430i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderFloatControls2Features(s: VkPhysicalDeviceShaderFloatControls2Features) -> i32 {
+    if s.sType != 1000528000u32 { return 431i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderIntegerDotProductFeatures(s: VkPhysicalDeviceShaderIntegerDotProductFeatures) -> i32 {
+    if s.sType != 1000280000u32 { return 432i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderIntegerDotProductProperties(s: VkPhysicalDeviceShaderIntegerDotProductProperties) -> i32 {
+    if s.sType != 1000280001u32 { return 433i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures(s: VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures) -> i32 {
+    if s.sType != 1000175000u32 { return 434i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderSubgroupRotateFeatures(s: VkPhysicalDeviceShaderSubgroupRotateFeatures) -> i32 {
+    if s.sType != 1000416000u32 { return 435i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceShaderTerminateInvocationFeatures(s: VkPhysicalDeviceShaderTerminateInvocationFeatures) -> i32 {
+    if s.sType != 1000215000u32 { return 436i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceSparseImageFormatInfo2(s: VkPhysicalDeviceSparseImageFormatInfo2) -> i32 {
+    if s.sType != 1000059008u32 { return 437i32 }
+    if s.r#type > 2u32 { return 438i32 }
+    if (s.usage & 2147483648u32) != 0u32 { return 439i32 }
+    match s.tiling { 0u32 | 1u32 | 1000158000u32 => (), _ => return 440i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceSubgroupProperties(s: VkPhysicalDeviceSubgroupProperties) -> i32 {
+    if s.sType != 1000094000u32 { return 441i32 }
+    if (s.supportedStages & 2147483648u32) != 0u32 { return 442i32 }
+    if (s.supportedOperations & 4294965248u32) != 0u32 { return 443i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceSubgroupSizeControlFeatures(s: VkPhysicalDeviceSubgroupSizeControlFeatures) -> i32 {
+    if s.sType != 1000225002u32 { return 444i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceSubgroupSizeControlProperties(s: VkPhysicalDeviceSubgroupSizeControlProperties) -> i32 {
+    if s.sType != 1000225000u32 { return 445i32 }
+    if (s.requiredSubgroupSizeStages & 2147483648u32) != 0u32 { return 446i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceSurfaceInfo2KHR(s: VkPhysicalDeviceSurfaceInfo2KHR) -> i32 {
+    if s.sType != 1000119000u32 { return 447i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceSynchronization2Features(s: VkPhysicalDeviceSynchronization2Features) -> i32 {
+    if s.sType != 1000314007u32 { return 448i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceTexelBufferAlignmentProperties(s: VkPhysicalDeviceTexelBufferAlignmentProperties) -> i32 {
+    if s.sType != 1000281001u32 { return 449i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceTextureCompressionASTCHDRFeatures(s: VkPhysicalDeviceTextureCompressionASTCHDRFeatures) -> i32 {
+    if s.sType != 1000066000u32 { return 450i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceTimelineSemaphoreFeatures(s: VkPhysicalDeviceTimelineSemaphoreFeatures) -> i32 {
+    if s.sType != 1000207000u32 { return 451i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceTimelineSemaphoreProperties(s: VkPhysicalDeviceTimelineSemaphoreProperties) -> i32 {
+    if s.sType != 1000207001u32 { return 452i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceToolProperties(s: VkPhysicalDeviceToolProperties) -> i32 {
+    if s.sType != 1000245000u32 { return 453i32 }
+    if (s.purposes & 4294967168u32) != 0u32 { return 454i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceUniformBufferStandardLayoutFeatures(s: VkPhysicalDeviceUniformBufferStandardLayoutFeatures) -> i32 {
+    if s.sType != 1000253000u32 { return 455i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVariablePointersFeatures(s: VkPhysicalDeviceVariablePointersFeatures) -> i32 {
+    if s.sType != 1000120000u32 { return 456i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVertexAttributeDivisorFeatures(s: VkPhysicalDeviceVertexAttributeDivisorFeatures) -> i32 {
+    if s.sType != 1000190002u32 { return 457i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVertexAttributeDivisorProperties(s: VkPhysicalDeviceVertexAttributeDivisorProperties) -> i32 {
+    if s.sType != 1000525000u32 { return 458i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVulkan11Features(s: VkPhysicalDeviceVulkan11Features) -> i32 {
+    if s.sType != 49u32 { return 459i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVulkan11Properties(s: VkPhysicalDeviceVulkan11Properties) -> i32 {
+    if s.sType != 50u32 { return 460i32 }
+    if (s.subgroupSupportedStages & 2147483648u32) != 0u32 { return 461i32 }
+    if (s.subgroupSupportedOperations & 4294965248u32) != 0u32 { return 462i32 }
+    if s.pointClippingBehavior > 1u32 { return 463i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVulkan12Features(s: VkPhysicalDeviceVulkan12Features) -> i32 {
+    if s.sType != 51u32 { return 464i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVulkan12Properties(s: VkPhysicalDeviceVulkan12Properties) -> i32 {
+    if s.sType != 52u32 { return 465i32 }
+    match s.driverID { 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 9u32 | 10u32 | 11u32 | 12u32 | 13u32 | 14u32 | 15u32 | 16u32 | 17u32 | 18u32 | 19u32 | 20u32 | 21u32 | 22u32 | 23u32 | 24u32 | 25u32 | 26u32 | 27u32 | 28u32 | 29u32 | 30u32 | 31u32 => (), _ => return 466i32 }
+    if s.denormBehaviorIndependence > 2u32 { return 467i32 }
+    if s.roundingModeIndependence > 2u32 { return 468i32 }
+    if (s.supportedDepthResolveModes & 4294967232u32) != 0u32 { return 469i32 }
+    if (s.supportedStencilResolveModes & 4294967232u32) != 0u32 { return 470i32 }
+    if (s.framebufferIntegerColorSampleCounts & 4294967168u32) != 0u32 { return 471i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVulkan13Features(s: VkPhysicalDeviceVulkan13Features) -> i32 {
+    if s.sType != 53u32 { return 472i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVulkan13Properties(s: VkPhysicalDeviceVulkan13Properties) -> i32 {
+    if s.sType != 54u32 { return 473i32 }
+    if (s.requiredSubgroupSizeStages & 2147483648u32) != 0u32 { return 474i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVulkan14Features(s: VkPhysicalDeviceVulkan14Features) -> i32 {
+    if s.sType != 55u32 { return 475i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVulkan14Properties(s: VkPhysicalDeviceVulkan14Properties) -> i32 {
+    if s.sType != 56u32 { return 476i32 }
+    if s.defaultRobustnessStorageBuffers > 3u32 { return 477i32 }
+    if s.defaultRobustnessUniformBuffers > 3u32 { return 478i32 }
+    if s.defaultRobustnessVertexInputs > 3u32 { return 479i32 }
+    if s.defaultRobustnessImages > 3u32 { return 480i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceVulkanMemoryModelFeatures(s: VkPhysicalDeviceVulkanMemoryModelFeatures) -> i32 {
+    if s.sType != 1000211000u32 { return 481i32 }
+    0i32
+}
+
+pub fn validate_VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures(s: VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures) -> i32 {
+    if s.sType != 1000325000u32 { return 482i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineCacheCreateInfo(s: VkPipelineCacheCreateInfo) -> i32 {
+    if s.sType != 17u32 { return 483i32 }
+    if (s.flags & 4294967286u32) != 0u32 { return 484i32 }
+    if s.initialDataSize > 0u64 && s.pInitialData == 0u64 { return 485i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineCacheHeaderVersionOne(s: VkPipelineCacheHeaderVersionOne) -> i32 {
+    match s.headerVersion { 1u32 | 1000629000u32 => (), _ => return 486i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineColorBlendAttachmentState(s: VkPipelineColorBlendAttachmentState) -> i32 {
+    if s.srcColorBlendFactor > 18u32 { return 487i32 }
+    if s.dstColorBlendFactor > 18u32 { return 488i32 }
+    if s.srcAlphaBlendFactor > 18u32 { return 489i32 }
+    if s.dstAlphaBlendFactor > 18u32 { return 490i32 }
+    if (s.colorWriteMask & 4294967280u32) != 0u32 { return 491i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineColorBlendStateCreateInfo(s: VkPipelineColorBlendStateCreateInfo) -> i32 {
+    if s.sType != 26u32 { return 492i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 493i32 }
+    if s.logicOp > 15u32 { return 494i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineCreateFlags2CreateInfo(s: VkPipelineCreateFlags2CreateInfo) -> i32 {
+    if s.sType != 1000470005u32 { return 495i32 }
+    if (s.flags & 18446181123756130304u64) != 0u64 { return 496i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineCreationFeedback(s: VkPipelineCreationFeedback) -> i32 {
+    if (s.flags & 4294967288u32) != 0u32 { return 497i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineCreationFeedbackCreateInfo(s: VkPipelineCreationFeedbackCreateInfo) -> i32 {
+    if s.sType != 1000192000u32 { return 498i32 }
+    if s.pPipelineCreationFeedback == 0u64 { return 499i32 }
+    if s.pipelineStageCreationFeedbackCount > 0u32 && s.pPipelineStageCreationFeedbacks == 0u64 { return 500i32 }
+    0i32
+}
+
+pub fn validate_VkStencilOpState(s: VkStencilOpState) -> i32 {
+    if s.failOp > 7u32 { return 501i32 }
+    if s.passOp > 7u32 { return 502i32 }
+    if s.depthFailOp > 7u32 { return 503i32 }
+    if s.compareOp > 7u32 { return 504i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineDepthStencilStateCreateInfo(s: VkPipelineDepthStencilStateCreateInfo) -> i32 {
+    if s.sType != 25u32 { return 505i32 }
+    if (s.flags & 4294967292u32) != 0u32 { return 506i32 }
+    if s.depthCompareOp > 7u32 { return 507i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineDynamicStateCreateInfo(s: VkPipelineDynamicStateCreateInfo) -> i32 {
+    if s.sType != 27u32 { return 508i32 }
+    if s.flags != 0u32 { return 509i32 }
+    if s.dynamicStateCount > 0u32 && s.pDynamicStates == 0u64 { return 510i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineInputAssemblyStateCreateInfo(s: VkPipelineInputAssemblyStateCreateInfo) -> i32 {
+    if s.sType != 20u32 { return 511i32 }
+    if s.flags != 0u32 { return 512i32 }
+    if s.topology > 10u32 { return 513i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineLayoutCreateInfo(s: VkPipelineLayoutCreateInfo) -> i32 {
+    if s.sType != 30u32 { return 514i32 }
+    if (s.flags & 4294967289u32) != 0u32 { return 515i32 }
+    if s.setLayoutCount > 0u32 && s.pSetLayouts == 0u64 { return 516i32 }
+    if s.pushConstantRangeCount > 0u32 && s.pPushConstantRanges == 0u64 { return 517i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineMultisampleStateCreateInfo(s: VkPipelineMultisampleStateCreateInfo) -> i32 {
+    if s.sType != 24u32 { return 518i32 }
+    if s.flags != 0u32 { return 519i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineRasterizationLineStateCreateInfo(s: VkPipelineRasterizationLineStateCreateInfo) -> i32 {
+    if s.sType != 1000259001u32 { return 520i32 }
+    if s.lineRasterizationMode > 3u32 { return 521i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineRasterizationStateCreateInfo(s: VkPipelineRasterizationStateCreateInfo) -> i32 {
+    if s.sType != 23u32 { return 522i32 }
+    if s.flags != 0u32 { return 523i32 }
+    match s.polygonMode { 0u32 | 1u32 | 2u32 | 1000153000u32 => (), _ => return 524i32 }
+    if (s.cullMode & 4294967292u32) != 0u32 { return 525i32 }
+    if s.frontFace > 1u32 { return 526i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineRenderingCreateInfo(s: VkPipelineRenderingCreateInfo) -> i32 {
+    if s.sType != 1000044002u32 { return 527i32 }
+    if s.colorAttachmentCount > 0u32 && s.pColorAttachmentFormats == 0u64 { return 528i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineRobustnessCreateInfo(s: VkPipelineRobustnessCreateInfo) -> i32 {
+    if s.sType != 1000068000u32 { return 529i32 }
+    if s.storageBuffers > 3u32 { return 530i32 }
+    if s.uniformBuffers > 3u32 { return 531i32 }
+    if s.vertexInputs > 3u32 { return 532i32 }
+    if s.images > 3u32 { return 533i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineShaderStageRequiredSubgroupSizeCreateInfo(s: VkPipelineShaderStageRequiredSubgroupSizeCreateInfo) -> i32 {
+    if s.sType != 1000225001u32 { return 534i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineTessellationDomainOriginStateCreateInfo(s: VkPipelineTessellationDomainOriginStateCreateInfo) -> i32 {
+    if s.sType != 1000117003u32 { return 535i32 }
+    if s.domainOrigin > 1u32 { return 536i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineTessellationStateCreateInfo(s: VkPipelineTessellationStateCreateInfo) -> i32 {
+    if s.sType != 21u32 { return 537i32 }
+    if s.flags != 0u32 { return 538i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineVertexInputDivisorStateCreateInfo(s: VkPipelineVertexInputDivisorStateCreateInfo) -> i32 {
+    if s.sType != 1000190001u32 { return 539i32 }
+    if s.vertexBindingDivisorCount > 0u32 && s.pVertexBindingDivisors == 0u64 { return 540i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineVertexInputStateCreateInfo(s: VkPipelineVertexInputStateCreateInfo) -> i32 {
+    if s.sType != 19u32 { return 541i32 }
+    if s.flags != 0u32 { return 542i32 }
+    if s.vertexBindingDescriptionCount > 0u32 && s.pVertexBindingDescriptions == 0u64 { return 543i32 }
+    if s.vertexAttributeDescriptionCount > 0u32 && s.pVertexAttributeDescriptions == 0u64 { return 544i32 }
+    0i32
+}
+
+pub fn validate_VkPipelineViewportStateCreateInfo(s: VkPipelineViewportStateCreateInfo) -> i32 {
+    if s.sType != 22u32 { return 545i32 }
+    if s.flags != 0u32 { return 546i32 }
+    0i32
+}
+
+pub fn validate_VkPresentInfoKHR(s: VkPresentInfoKHR) -> i32 {
+    if s.sType != 1000001001u32 { return 547i32 }
+    if s.waitSemaphoreCount > 0u32 && s.pWaitSemaphores == 0u64 { return 548i32 }
+    if s.swapchainCount > 0u32 && s.pSwapchains == 0u64 { return 549i32 }
+    if s.swapchainCount > 0u32 && s.pImageIndices == 0u64 { return 550i32 }
+    0i32
+}
+
+pub fn validate_VkPrivateDataSlotCreateInfo(s: VkPrivateDataSlotCreateInfo) -> i32 {
+    if s.sType != 1000295002u32 { return 551i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 552i32 }
+    0i32
+}
+
+pub fn validate_VkProtectedSubmitInfo(s: VkProtectedSubmitInfo) -> i32 {
+    if s.sType != 1000145000u32 { return 553i32 }
+    0i32
+}
+
+pub fn validate_VkPushConstantRange(s: VkPushConstantRange) -> i32 {
+    if (s.stageFlags & 2147483648u32) != 0u32 { return 554i32 }
+    0i32
+}
+
+pub fn validate_VkPushConstantsInfo(s: VkPushConstantsInfo) -> i32 {
+    if s.sType != 1000545004u32 { return 555i32 }
+    if (s.stageFlags & 2147483648u32) != 0u32 { return 556i32 }
+    if s.size > 0u32 && s.pValues == 0u64 { return 557i32 }
+    0i32
+}
+
+pub fn validate_VkPushDescriptorSetInfo(s: VkPushDescriptorSetInfo) -> i32 {
+    if s.sType != 1000545005u32 { return 558i32 }
+    if (s.stageFlags & 2147483648u32) != 0u32 { return 559i32 }
+    if s.descriptorWriteCount > 0u32 && s.pDescriptorWrites == 0u64 { return 560i32 }
+    0i32
+}
+
+pub fn validate_VkPushDescriptorSetWithTemplateInfo(s: VkPushDescriptorSetWithTemplateInfo) -> i32 {
+    if s.sType != 1000545006u32 { return 561i32 }
+    if s.pData == 0u64 { return 562i32 }
+    0i32
+}
+
+pub fn validate_VkQueryPoolCreateInfo(s: VkQueryPoolCreateInfo) -> i32 {
+    if s.sType != 11u32 { return 563i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 564i32 }
+    match s.queryType { 0u32 | 1u32 | 2u32 | 1000023000u32 | 1000028004u32 | 1000116000u32 | 1000150000u32 | 1000150001u32 | 1000165000u32 | 1000173000u32 | 1000210000u32 | 1000299000u32 | 1000328000u32 | 1000382000u32 | 1000386000u32 | 1000386001u32 | 1000396000u32 | 1000396001u32 => (), _ => return 565i32 }
+    if (s.pipelineStatistics & 4294950912u32) != 0u32 { return 566i32 }
+    0i32
+}
+
+pub fn validate_VkQueueFamilyGlobalPriorityProperties(s: VkQueueFamilyGlobalPriorityProperties) -> i32 {
+    if s.sType != 1000388001u32 { return 567i32 }
+    0i32
+}
+
+pub fn validate_VkQueueFamilyProperties(s: VkQueueFamilyProperties) -> i32 {
+    if (s.queueFlags & 4294934528u32) != 0u32 { return 568i32 }
+    0i32
+}
+
+pub fn validate_VkQueueFamilyProperties2(s: VkQueueFamilyProperties2) -> i32 {
+    if s.sType != 1000059005u32 { return 569i32 }
+    0i32
+}
+
+pub fn validate_VkRenderPassAttachmentBeginInfo(s: VkRenderPassAttachmentBeginInfo) -> i32 {
+    if s.sType != 1000108003u32 { return 570i32 }
+    if s.attachmentCount > 0u32 && s.pAttachments == 0u64 { return 571i32 }
+    0i32
+}
+
+pub fn validate_VkRenderPassBeginInfo(s: VkRenderPassBeginInfo) -> i32 {
+    if s.sType != 43u32 { return 572i32 }
+    if s.clearValueCount > 0u32 && s.pClearValues == 0u64 { return 573i32 }
+    0i32
+}
+
+pub fn validate_VkRenderPassCreateInfo(s: VkRenderPassCreateInfo) -> i32 {
+    if s.sType != 38u32 { return 574i32 }
+    if (s.flags & 4294967280u32) != 0u32 { return 575i32 }
+    if s.attachmentCount > 0u32 && s.pAttachments == 0u64 { return 576i32 }
+    if s.subpassCount > 0u32 && s.pSubpasses == 0u64 { return 577i32 }
+    if s.dependencyCount > 0u32 && s.pDependencies == 0u64 { return 578i32 }
+    0i32
+}
+
+pub fn validate_VkRenderPassCreateInfo2(s: VkRenderPassCreateInfo2) -> i32 {
+    if s.sType != 1000109004u32 { return 579i32 }
+    if (s.flags & 4294967280u32) != 0u32 { return 580i32 }
+    if s.attachmentCount > 0u32 && s.pAttachments == 0u64 { return 581i32 }
+    if s.subpassCount > 0u32 && s.pSubpasses == 0u64 { return 582i32 }
+    if s.dependencyCount > 0u32 && s.pDependencies == 0u64 { return 583i32 }
+    if s.correlatedViewMaskCount > 0u32 && s.pCorrelatedViewMasks == 0u64 { return 584i32 }
+    0i32
+}
+
+pub fn validate_VkRenderPassInputAttachmentAspectCreateInfo(s: VkRenderPassInputAttachmentAspectCreateInfo) -> i32 {
+    if s.sType != 1000117001u32 { return 585i32 }
+    if s.aspectReferenceCount > 0u32 && s.pAspectReferences == 0u64 { return 586i32 }
+    0i32
+}
+
+pub fn validate_VkRenderPassMultiviewCreateInfo(s: VkRenderPassMultiviewCreateInfo) -> i32 {
+    if s.sType != 1000053000u32 { return 587i32 }
+    if s.subpassCount > 0u32 && s.pViewMasks == 0u64 { return 588i32 }
+    if s.dependencyCount > 0u32 && s.pViewOffsets == 0u64 { return 589i32 }
+    if s.correlationMaskCount > 0u32 && s.pCorrelationMasks == 0u64 { return 590i32 }
+    0i32
+}
+
+pub fn validate_VkRenderingAreaInfo(s: VkRenderingAreaInfo) -> i32 {
+    if s.sType != 1000470003u32 { return 591i32 }
+    if s.colorAttachmentCount > 0u32 && s.pColorAttachmentFormats == 0u64 { return 592i32 }
+    0i32
+}
+
+pub fn validate_VkRenderingAttachmentInfo(s: VkRenderingAttachmentInfo) -> i32 {
+    if s.sType != 1000044001u32 { return 593i32 }
+    match s.imageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 594i32 }
+    match s.resolveImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 595i32 }
+    match s.loadOp { 0u32 | 1u32 | 2u32 | 1000400000u32 => (), _ => return 596i32 }
+    match s.storeOp { 0u32 | 1u32 | 1000301000u32 => (), _ => return 597i32 }
+    0i32
+}
+
+pub fn validate_VkRenderingAttachmentLocationInfo(s: VkRenderingAttachmentLocationInfo) -> i32 {
+    if s.sType != 1000232001u32 { return 598i32 }
+    if s.colorAttachmentCount > 0u32 && s.pColorAttachmentLocations == 0u64 { return 599i32 }
+    0i32
+}
+
+pub fn validate_VkRenderingInfo(s: VkRenderingInfo) -> i32 {
+    if s.sType != 1000044000u32 { return 600i32 }
+    if (s.flags & 4294959104u32) != 0u32 { return 601i32 }
+    if s.colorAttachmentCount > 0u32 && s.pColorAttachments == 0u64 { return 602i32 }
+    0i32
+}
+
+pub fn validate_VkRenderingInputAttachmentIndexInfo(s: VkRenderingInputAttachmentIndexInfo) -> i32 {
+    if s.sType != 1000232002u32 { return 603i32 }
+    0i32
+}
+
+pub fn validate_VkResolveImageInfo2(s: VkResolveImageInfo2) -> i32 {
+    if s.sType != 1000337005u32 { return 604i32 }
+    match s.srcImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 605i32 }
+    match s.dstImageLayout { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 1000001002u32 | 1000024000u32 | 1000024001u32 | 1000024002u32 | 1000111000u32 | 1000117000u32 | 1000117001u32 | 1000164003u32 | 1000218000u32 | 1000232000u32 | 1000241000u32 | 1000241001u32 | 1000241002u32 | 1000241003u32 | 1000299000u32 | 1000299001u32 | 1000299002u32 | 1000314000u32 | 1000314001u32 | 1000339000u32 | 1000460000u32 | 1000553000u32 | 1000620000u32 => (), _ => return 606i32 }
+    if s.regionCount > 0u32 && s.pRegions == 0u64 { return 607i32 }
+    0i32
+}
+
+pub fn validate_VkSamplerCreateInfo(s: VkSamplerCreateInfo) -> i32 {
+    if s.sType != 31u32 { return 608i32 }
+    if (s.flags & 4294967264u32) != 0u32 { return 609i32 }
+    match s.magFilter { 0u32 | 1u32 | 1000015000u32 => (), _ => return 610i32 }
+    match s.minFilter { 0u32 | 1u32 | 1000015000u32 => (), _ => return 611i32 }
+    if s.mipmapMode > 1u32 { return 612i32 }
+    if s.addressModeU > 4u32 { return 613i32 }
+    if s.addressModeV > 4u32 { return 614i32 }
+    if s.addressModeW > 4u32 { return 615i32 }
+    if s.compareOp > 7u32 { return 616i32 }
+    match s.borderColor { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 1000287003u32 | 1000287004u32 => (), _ => return 617i32 }
+    0i32
+}
+
+pub fn validate_VkSamplerReductionModeCreateInfo(s: VkSamplerReductionModeCreateInfo) -> i32 {
+    if s.sType != 1000130001u32 { return 618i32 }
+    match s.reductionMode { 0u32 | 1u32 | 2u32 | 1000521000u32 => (), _ => return 619i32 }
+    0i32
+}
+
+pub fn validate_VkSamplerYcbcrConversionCreateInfo(s: VkSamplerYcbcrConversionCreateInfo) -> i32 {
+    if s.sType != 1000156000u32 { return 620i32 }
+    if s.ycbcrModel > 4u32 { return 621i32 }
+    if s.ycbcrRange > 1u32 { return 622i32 }
+    if s.xChromaOffset > 1u32 { return 623i32 }
+    if s.yChromaOffset > 1u32 { return 624i32 }
+    match s.chromaFilter { 0u32 | 1u32 | 1000015000u32 => (), _ => return 625i32 }
+    0i32
+}
+
+pub fn validate_VkSamplerYcbcrConversionImageFormatProperties(s: VkSamplerYcbcrConversionImageFormatProperties) -> i32 {
+    if s.sType != 1000156005u32 { return 626i32 }
+    0i32
+}
+
+pub fn validate_VkSamplerYcbcrConversionInfo(s: VkSamplerYcbcrConversionInfo) -> i32 {
+    if s.sType != 1000156001u32 { return 627i32 }
+    0i32
+}
+
+pub fn validate_VkSemaphoreCreateInfo(s: VkSemaphoreCreateInfo) -> i32 {
+    if s.sType != 9u32 { return 628i32 }
+    if s.flags != 0u32 { return 629i32 }
+    0i32
+}
+
+pub fn validate_VkSemaphoreSignalInfo(s: VkSemaphoreSignalInfo) -> i32 {
+    if s.sType != 1000207005u32 { return 630i32 }
+    0i32
+}
+
+pub fn validate_VkSemaphoreSubmitInfo(s: VkSemaphoreSubmitInfo) -> i32 {
+    if s.sType != 1000314005u32 { return 631i32 }
+    if (s.stageMask & 18444492273895866368u64) != 0u64 { return 632i32 }
+    0i32
+}
+
+pub fn validate_VkSemaphoreTypeCreateInfo(s: VkSemaphoreTypeCreateInfo) -> i32 {
+    if s.sType != 1000207002u32 { return 633i32 }
+    if s.semaphoreType > 1u32 { return 634i32 }
+    0i32
+}
+
+pub fn validate_VkSemaphoreWaitInfo(s: VkSemaphoreWaitInfo) -> i32 {
+    if s.sType != 1000207004u32 { return 635i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 636i32 }
+    if s.semaphoreCount > 0u32 && s.pSemaphores == 0u64 { return 637i32 }
+    if s.semaphoreCount > 0u32 && s.pValues == 0u64 { return 638i32 }
+    0i32
+}
+
+pub fn validate_VkShaderModuleCreateInfo(s: VkShaderModuleCreateInfo) -> i32 {
+    if s.sType != 16u32 { return 639i32 }
+    if s.flags != 0u32 { return 640i32 }
+    0i32
+}
+
+pub fn validate_VkSparseBufferMemoryBindInfo(s: VkSparseBufferMemoryBindInfo) -> i32 {
+    if s.bindCount > 0u32 && s.pBinds == 0u64 { return 641i32 }
+    0i32
+}
+
+pub fn validate_VkSparseImageFormatProperties(s: VkSparseImageFormatProperties) -> i32 {
+    if (s.aspectMask & 4294963200u32) != 0u32 { return 642i32 }
+    if (s.flags & 4294967288u32) != 0u32 { return 643i32 }
+    0i32
+}
+
+pub fn validate_VkSparseImageFormatProperties2(s: VkSparseImageFormatProperties2) -> i32 {
+    if s.sType != 1000059007u32 { return 644i32 }
+    0i32
+}
+
+pub fn validate_VkSparseImageMemoryBind(s: VkSparseImageMemoryBind) -> i32 {
+    if (s.flags & 4294967294u32) != 0u32 { return 645i32 }
+    0i32
+}
+
+pub fn validate_VkSparseImageMemoryBindInfo(s: VkSparseImageMemoryBindInfo) -> i32 {
+    if s.bindCount > 0u32 && s.pBinds == 0u64 { return 646i32 }
+    0i32
+}
+
+pub fn validate_VkSparseImageMemoryRequirements2(s: VkSparseImageMemoryRequirements2) -> i32 {
+    if s.sType != 1000146004u32 { return 647i32 }
+    0i32
+}
+
+pub fn validate_VkSparseImageOpaqueMemoryBindInfo(s: VkSparseImageOpaqueMemoryBindInfo) -> i32 {
+    if s.bindCount > 0u32 && s.pBinds == 0u64 { return 648i32 }
+    0i32
+}
+
+pub fn validate_VkSparseMemoryBind(s: VkSparseMemoryBind) -> i32 {
+    if (s.flags & 4294967294u32) != 0u32 { return 649i32 }
+    0i32
+}
+
+pub fn validate_VkSpecializationInfo(s: VkSpecializationInfo) -> i32 {
+    if s.mapEntryCount > 0u32 && s.pMapEntries == 0u64 { return 650i32 }
+    if s.dataSize > 0u64 && s.pData == 0u64 { return 651i32 }
+    0i32
+}
+
+pub fn validate_VkSubmitInfo(s: VkSubmitInfo) -> i32 {
+    if s.sType != 4u32 { return 652i32 }
+    if s.waitSemaphoreCount > 0u32 && s.pWaitSemaphores == 0u64 { return 653i32 }
+    if s.waitSemaphoreCount > 0u32 && s.pWaitDstStageMask == 0u64 { return 654i32 }
+    if s.commandBufferCount > 0u32 && s.pCommandBuffers == 0u64 { return 655i32 }
+    if s.signalSemaphoreCount > 0u32 && s.pSignalSemaphores == 0u64 { return 656i32 }
+    0i32
+}
+
+pub fn validate_VkSubmitInfo2(s: VkSubmitInfo2) -> i32 {
+    if s.sType != 1000314004u32 { return 657i32 }
+    if (s.flags & 4294967294u32) != 0u32 { return 658i32 }
+    if s.waitSemaphoreInfoCount > 0u32 && s.pWaitSemaphoreInfos == 0u64 { return 659i32 }
+    if s.commandBufferInfoCount > 0u32 && s.pCommandBufferInfos == 0u64 { return 660i32 }
+    if s.signalSemaphoreInfoCount > 0u32 && s.pSignalSemaphoreInfos == 0u64 { return 661i32 }
+    0i32
+}
+
+pub fn validate_VkSubpassBeginInfo(s: VkSubpassBeginInfo) -> i32 {
+    if s.sType != 1000109005u32 { return 662i32 }
+    match s.contents { 0u32 | 1u32 | 1000451000u32 => (), _ => return 663i32 }
+    0i32
+}
+
+pub fn validate_VkSubpassDependency(s: VkSubpassDependency) -> i32 {
+    if (s.srcStageMask & 4227858432u32) != 0u32 { return 664i32 }
+    if (s.dstStageMask & 4227858432u32) != 0u32 { return 665i32 }
+    if (s.srcAccessMask & 4026531840u32) != 0u32 { return 666i32 }
+    if (s.dstAccessMask & 4026531840u32) != 0u32 { return 667i32 }
+    if (s.dependencyFlags & 4294967168u32) != 0u32 { return 668i32 }
+    0i32
+}
+
+pub fn validate_VkSubpassDependency2(s: VkSubpassDependency2) -> i32 {
+    if s.sType != 1000109003u32 { return 669i32 }
+    if (s.srcStageMask & 4227858432u32) != 0u32 { return 670i32 }
+    if (s.dstStageMask & 4227858432u32) != 0u32 { return 671i32 }
+    if (s.srcAccessMask & 4026531840u32) != 0u32 { return 672i32 }
+    if (s.dstAccessMask & 4026531840u32) != 0u32 { return 673i32 }
+    if (s.dependencyFlags & 4294967168u32) != 0u32 { return 674i32 }
+    0i32
+}
+
+pub fn validate_VkSubpassDescription(s: VkSubpassDescription) -> i32 {
+    if (s.flags & 4294966784u32) != 0u32 { return 675i32 }
+    match s.pipelineBindPoint { 0u32 | 1u32 | 1000134000u32 | 1000165000u32 | 1000369003u32 | 1000507000u32 => (), _ => return 676i32 }
+    if s.inputAttachmentCount > 0u32 && s.pInputAttachments == 0u64 { return 677i32 }
+    if s.colorAttachmentCount > 0u32 && s.pColorAttachments == 0u64 { return 678i32 }
+    if s.preserveAttachmentCount > 0u32 && s.pPreserveAttachments == 0u64 { return 679i32 }
+    0i32
+}
+
+pub fn validate_VkSubpassDescription2(s: VkSubpassDescription2) -> i32 {
+    if s.sType != 1000109002u32 { return 680i32 }
+    if (s.flags & 4294966784u32) != 0u32 { return 681i32 }
+    match s.pipelineBindPoint { 0u32 | 1u32 | 1000134000u32 | 1000165000u32 | 1000369003u32 | 1000507000u32 => (), _ => return 682i32 }
+    if s.inputAttachmentCount > 0u32 && s.pInputAttachments == 0u64 { return 683i32 }
+    if s.colorAttachmentCount > 0u32 && s.pColorAttachments == 0u64 { return 684i32 }
+    if s.preserveAttachmentCount > 0u32 && s.pPreserveAttachments == 0u64 { return 685i32 }
+    0i32
+}
+
+pub fn validate_VkSubpassDescriptionDepthStencilResolve(s: VkSubpassDescriptionDepthStencilResolve) -> i32 {
+    if s.sType != 1000199001u32 { return 686i32 }
+    0i32
+}
+
+pub fn validate_VkSubpassEndInfo(s: VkSubpassEndInfo) -> i32 {
+    if s.sType != 1000109006u32 { return 687i32 }
+    0i32
+}
+
+pub fn validate_VkSubresourceHostMemcpySize(s: VkSubresourceHostMemcpySize) -> i32 {
+    if s.sType != 1000270008u32 { return 688i32 }
+    0i32
+}
+
+pub fn validate_VkSubresourceLayout2(s: VkSubresourceLayout2) -> i32 {
+    if s.sType != 1000338002u32 { return 689i32 }
+    0i32
+}
+
+pub fn validate_VkSurfaceCapabilities2EXT(s: VkSurfaceCapabilities2EXT) -> i32 {
+    if s.sType != 1000090000u32 { return 690i32 }
+    if (s.supportedTransforms & 4294966784u32) != 0u32 { return 691i32 }
+    if (s.supportedCompositeAlpha & 4294967280u32) != 0u32 { return 692i32 }
+    if (s.supportedUsageFlags & 2147483648u32) != 0u32 { return 693i32 }
+    if (s.supportedSurfaceCounters & 4294967294u32) != 0u32 { return 694i32 }
+    0i32
+}
+
+pub fn validate_VkSurfaceCapabilitiesKHR(s: VkSurfaceCapabilitiesKHR) -> i32 {
+    if (s.supportedTransforms & 4294966784u32) != 0u32 { return 695i32 }
+    if (s.supportedCompositeAlpha & 4294967280u32) != 0u32 { return 696i32 }
+    if (s.supportedUsageFlags & 2147483648u32) != 0u32 { return 697i32 }
+    0i32
+}
+
+pub fn validate_VkSurfaceCapabilities2KHR(s: VkSurfaceCapabilities2KHR) -> i32 {
+    if s.sType != 1000119001u32 { return 698i32 }
+    0i32
+}
+
+pub fn validate_VkSurfaceFormatKHR(s: VkSurfaceFormatKHR) -> i32 {
+    match s.colorSpace { 0u32 | 1000104001u32 | 1000104002u32 | 1000104003u32 | 1000104004u32 | 1000104005u32 | 1000104006u32 | 1000104007u32 | 1000104008u32 | 1000104009u32 | 1000104010u32 | 1000104011u32 | 1000104012u32 | 1000104013u32 | 1000104014u32 | 1000213000u32 => (), _ => return 699i32 }
+    0i32
+}
+
+pub fn validate_VkSurfaceFormat2KHR(s: VkSurfaceFormat2KHR) -> i32 {
+    if s.sType != 1000119002u32 { return 700i32 }
+    0i32
+}
+
+pub fn validate_VkSwapchainCreateInfoKHR(s: VkSwapchainCreateInfoKHR) -> i32 {
+    if s.sType != 1000001000u32 { return 701i32 }
+    if (s.flags & 4294965248u32) != 0u32 { return 702i32 }
+    match s.imageColorSpace { 0u32 | 1000104001u32 | 1000104002u32 | 1000104003u32 | 1000104004u32 | 1000104005u32 | 1000104006u32 | 1000104007u32 | 1000104008u32 | 1000104009u32 | 1000104010u32 | 1000104011u32 | 1000104012u32 | 1000104013u32 | 1000104014u32 | 1000213000u32 => (), _ => return 703i32 }
+    if (s.imageUsage & 2147483648u32) != 0u32 { return 704i32 }
+    if s.imageSharingMode > 1u32 { return 705i32 }
+    if s.queueFamilyIndexCount > 0u32 && s.pQueueFamilyIndices == 0u64 { return 706i32 }
+    match s.presentMode { 0u32 | 1u32 | 2u32 | 3u32 | 1000111000u32 | 1000111001u32 | 1000361000u32 => (), _ => return 707i32 }
+    0i32
+}
+
+pub fn validate_VkTimelineSemaphoreSubmitInfo(s: VkTimelineSemaphoreSubmitInfo) -> i32 {
+    if s.sType != 1000207003u32 { return 708i32 }
+    0i32
+}
+
+pub fn validate_VkVertexInputBindingDescription(s: VkVertexInputBindingDescription) -> i32 {
+    if s.inputRate > 1u32 { return 709i32 }
+    0i32
+}
+
+pub fn validate_VkWaylandSurfaceCreateInfoKHR(s: VkWaylandSurfaceCreateInfoKHR) -> i32 {
+    if s.sType != 1000006000u32 { return 710i32 }
+    if s.flags != 0u32 { return 711i32 }
+    if s.display == 0u64 { return 712i32 }
+    if s.surface == 0u64 { return 713i32 }
+    0i32
+}
+
+pub fn validate_VkWriteDescriptorSet(s: VkWriteDescriptorSet) -> i32 {
+    if s.sType != 35u32 { return 714i32 }
+    match s.descriptorType { 0u32 | 1u32 | 2u32 | 3u32 | 4u32 | 5u32 | 6u32 | 7u32 | 8u32 | 9u32 | 10u32 | 1000138000u32 | 1000150000u32 | 1000165000u32 | 1000351000u32 | 1000440000u32 | 1000440001u32 | 1000460000u32 | 1000570000u32 => (), _ => return 715i32 }
+    if s.descriptorCount > 0u32 && s.pImageInfo == 0u64 { return 716i32 }
+    if s.descriptorCount > 0u32 && s.pBufferInfo == 0u64 { return 717i32 }
+    if s.descriptorCount > 0u32 && s.pTexelBufferView == 0u64 { return 718i32 }
+    0i32
+}
+
+pub fn validate_VkWriteDescriptorSetInlineUniformBlock(s: VkWriteDescriptorSetInlineUniformBlock) -> i32 {
+    if s.sType != 1000138002u32 { return 719i32 }
+    if s.dataSize > 0u32 && s.pData == 0u64 { return 720i32 }
+    0i32
+}
+
+pub fn validate_VkXcbSurfaceCreateInfoKHR(s: VkXcbSurfaceCreateInfoKHR) -> i32 {
+    if s.sType != 1000005000u32 { return 721i32 }
+    if s.flags != 0u32 { return 722i32 }
+    if s.connection == 0u64 { return 723i32 }
+    0i32
+}
+
+pub fn validate_VkXlibSurfaceCreateInfoKHR(s: VkXlibSurfaceCreateInfoKHR) -> i32 {
+    if s.sType != 1000004000u32 { return 724i32 }
+    if s.flags != 0u32 { return 725i32 }
+    if s.dpy == 0u64 { return 726i32 }
+    0i32
+}
+
+pub fn stateless_rule_name(code: i32) -> str {
+    match code {
+        1i32 => "VUID-VkAcquireNextImageInfoKHR-sType-stype",
+        2i32 => "VUID-VkApplicationInfo-sType-stype",
+        3i32 => "VUID-VkAttachmentDescription-flags-parameter",
+        4i32 => "VUID-VkAttachmentDescription-loadOp-parameter",
+        5i32 => "VUID-VkAttachmentDescription-storeOp-parameter",
+        6i32 => "VUID-VkAttachmentDescription-stencilLoadOp-parameter",
+        7i32 => "VUID-VkAttachmentDescription-stencilStoreOp-parameter",
+        8i32 => "VUID-VkAttachmentDescription-initialLayout-parameter",
+        9i32 => "VUID-VkAttachmentDescription-finalLayout-parameter",
+        10i32 => "VUID-VkAttachmentDescription2-sType-stype",
+        11i32 => "VUID-VkAttachmentDescription2-flags-parameter",
+        12i32 => "VUID-VkAttachmentDescription2-loadOp-parameter",
+        13i32 => "VUID-VkAttachmentDescription2-storeOp-parameter",
+        14i32 => "VUID-VkAttachmentDescription2-stencilLoadOp-parameter",
+        15i32 => "VUID-VkAttachmentDescription2-stencilStoreOp-parameter",
+        16i32 => "VUID-VkAttachmentDescription2-initialLayout-parameter",
+        17i32 => "VUID-VkAttachmentDescription2-finalLayout-parameter",
+        18i32 => "VUID-VkAttachmentDescriptionStencilLayout-sType-stype",
+        19i32 => "VUID-VkAttachmentDescriptionStencilLayout-stencilInitialLayout-parameter",
+        20i32 => "VUID-VkAttachmentDescriptionStencilLayout-stencilFinalLayout-parameter",
+        21i32 => "VUID-VkAttachmentReference-layout-parameter",
+        22i32 => "VUID-VkAttachmentReference2-sType-stype",
+        23i32 => "VUID-VkAttachmentReference2-layout-parameter",
+        24i32 => "VUID-VkAttachmentReference2-aspectMask-parameter",
+        25i32 => "VUID-VkAttachmentReferenceStencilLayout-sType-stype",
+        26i32 => "VUID-VkAttachmentReferenceStencilLayout-stencilLayout-parameter",
+        27i32 => "VUID-VkBindBufferMemoryDeviceGroupInfo-sType-stype",
+        28i32 => "VUID-VkBindBufferMemoryDeviceGroupInfo-pDeviceIndices-parameter",
+        29i32 => "VUID-VkBindBufferMemoryInfo-sType-stype",
+        30i32 => "VUID-VkBindDescriptorSetsInfo-sType-stype",
+        31i32 => "VUID-VkBindDescriptorSetsInfo-stageFlags-parameter",
+        32i32 => "VUID-VkBindDescriptorSetsInfo-pDescriptorSets-parameter",
+        33i32 => "VUID-VkBindImageMemoryDeviceGroupInfo-sType-stype",
+        34i32 => "VUID-VkBindImageMemoryDeviceGroupInfo-pDeviceIndices-parameter",
+        35i32 => "VUID-VkBindImageMemoryDeviceGroupInfo-pSplitInstanceBindRegions-parameter",
+        36i32 => "VUID-VkBindImageMemoryInfo-sType-stype",
+        37i32 => "VUID-VkBindImageMemorySwapchainInfoKHR-sType-stype",
+        38i32 => "VUID-VkBindImagePlaneMemoryInfo-sType-stype",
+        39i32 => "VUID-VkBindMemoryStatus-sType-stype",
+        40i32 => "VUID-VkBindMemoryStatus-pResult-parameter",
+        41i32 => "VUID-VkBindSparseInfo-sType-stype",
+        42i32 => "VUID-VkBindSparseInfo-pWaitSemaphores-parameter",
+        43i32 => "VUID-VkBindSparseInfo-pBufferBinds-parameter",
+        44i32 => "VUID-VkBindSparseInfo-pImageOpaqueBinds-parameter",
+        45i32 => "VUID-VkBindSparseInfo-pImageBinds-parameter",
+        46i32 => "VUID-VkBindSparseInfo-pSignalSemaphores-parameter",
+        47i32 => "VUID-VkBlitImageInfo2-sType-stype",
+        48i32 => "VUID-VkBlitImageInfo2-srcImageLayout-parameter",
+        49i32 => "VUID-VkBlitImageInfo2-dstImageLayout-parameter",
+        50i32 => "VUID-VkBlitImageInfo2-pRegions-parameter",
+        51i32 => "VUID-VkBlitImageInfo2-filter-parameter",
+        52i32 => "VUID-VkBufferCopy2-sType-stype",
+        53i32 => "VUID-VkBufferCreateInfo-sType-stype",
+        54i32 => "VUID-VkBufferCreateInfo-flags-parameter",
+        55i32 => "VUID-VkBufferCreateInfo-usage-parameter",
+        56i32 => "VUID-VkBufferCreateInfo-sharingMode-parameter",
+        57i32 => "VUID-VkBufferCreateInfo-pQueueFamilyIndices-parameter",
+        58i32 => "VUID-VkBufferDeviceAddressInfo-sType-stype",
+        59i32 => "VUID-VkImageSubresourceLayers-aspectMask-parameter",
+        60i32 => "VUID-VkBufferImageCopy2-sType-stype",
+        61i32 => "VUID-VkBufferMemoryBarrier-sType-stype",
+        62i32 => "VUID-VkBufferMemoryBarrier-srcAccessMask-parameter",
+        63i32 => "VUID-VkBufferMemoryBarrier-dstAccessMask-parameter",
+        64i32 => "VUID-VkBufferMemoryBarrier2-sType-stype",
+        65i32 => "VUID-VkBufferMemoryBarrier2-srcStageMask-parameter",
+        66i32 => "VUID-VkBufferMemoryBarrier2-srcAccessMask-parameter",
+        67i32 => "VUID-VkBufferMemoryBarrier2-dstStageMask-parameter",
+        68i32 => "VUID-VkBufferMemoryBarrier2-dstAccessMask-parameter",
+        69i32 => "VUID-VkBufferMemoryRequirementsInfo2-sType-stype",
+        70i32 => "VUID-VkBufferOpaqueCaptureAddressCreateInfo-sType-stype",
+        71i32 => "VUID-VkBufferUsageFlags2CreateInfo-sType-stype",
+        72i32 => "VUID-VkBufferUsageFlags2CreateInfo-usage-parameter",
+        73i32 => "VUID-VkBufferViewCreateInfo-sType-stype",
+        74i32 => "VUID-VkBufferViewCreateInfo-flags-zerobitmask",
+        75i32 => "VUID-VkClearAttachment-aspectMask-parameter",
+        76i32 => "VUID-VkCommandBufferAllocateInfo-sType-stype",
+        77i32 => "VUID-VkCommandBufferAllocateInfo-level-parameter",
+        78i32 => "VUID-VkCommandBufferBeginInfo-sType-stype",
+        79i32 => "VUID-VkCommandBufferBeginInfo-flags-parameter",
+        80i32 => "VUID-VkCommandBufferInheritanceInfo-sType-stype",
+        81i32 => "VUID-VkCommandBufferInheritanceInfo-queryFlags-parameter",
+        82i32 => "VUID-VkCommandBufferInheritanceInfo-pipelineStatistics-parameter",
+        83i32 => "VUID-VkCommandBufferInheritanceRenderingInfo-sType-stype",
+        84i32 => "VUID-VkCommandBufferInheritanceRenderingInfo-flags-parameter",
+        85i32 => "VUID-VkCommandBufferInheritanceRenderingInfo-pColorAttachmentFormats-parameter",
+        86i32 => "VUID-VkCommandBufferSubmitInfo-sType-stype",
+        87i32 => "VUID-VkCommandPoolCreateInfo-sType-stype",
+        88i32 => "VUID-VkCommandPoolCreateInfo-flags-parameter",
+        89i32 => "VUID-VkComponentMapping-r-parameter",
+        90i32 => "VUID-VkComponentMapping-g-parameter",
+        91i32 => "VUID-VkComponentMapping-b-parameter",
+        92i32 => "VUID-VkComponentMapping-a-parameter",
+        93i32 => "VUID-VkPipelineShaderStageCreateInfo-sType-stype",
+        94i32 => "VUID-VkPipelineShaderStageCreateInfo-flags-parameter",
+        95i32 => "VUID-VkPipelineShaderStageCreateInfo-pName-parameter",
+        96i32 => "VUID-VkComputePipelineCreateInfo-sType-stype",
+        97i32 => "VUID-VkComputePipelineCreateInfo-flags-parameter",
+        98i32 => "VUID-VkCopyBufferInfo2-sType-stype",
+        99i32 => "VUID-VkCopyBufferInfo2-pRegions-parameter",
+        100i32 => "VUID-VkCopyBufferToImageInfo2-sType-stype",
+        101i32 => "VUID-VkCopyBufferToImageInfo2-dstImageLayout-parameter",
+        102i32 => "VUID-VkCopyBufferToImageInfo2-pRegions-parameter",
+        103i32 => "VUID-VkCopyDescriptorSet-sType-stype",
+        104i32 => "VUID-VkCopyImageInfo2-sType-stype",
+        105i32 => "VUID-VkCopyImageInfo2-srcImageLayout-parameter",
+        106i32 => "VUID-VkCopyImageInfo2-dstImageLayout-parameter",
+        107i32 => "VUID-VkCopyImageInfo2-pRegions-parameter",
+        108i32 => "VUID-VkCopyImageToBufferInfo2-sType-stype",
+        109i32 => "VUID-VkCopyImageToBufferInfo2-srcImageLayout-parameter",
+        110i32 => "VUID-VkCopyImageToBufferInfo2-pRegions-parameter",
+        111i32 => "VUID-VkCopyImageToImageInfo-sType-stype",
+        112i32 => "VUID-VkCopyImageToImageInfo-flags-parameter",
+        113i32 => "VUID-VkCopyImageToImageInfo-srcImageLayout-parameter",
+        114i32 => "VUID-VkCopyImageToImageInfo-dstImageLayout-parameter",
+        115i32 => "VUID-VkCopyImageToImageInfo-pRegions-parameter",
+        116i32 => "VUID-VkCopyImageToMemoryInfo-sType-stype",
+        117i32 => "VUID-VkCopyImageToMemoryInfo-flags-parameter",
+        118i32 => "VUID-VkCopyImageToMemoryInfo-srcImageLayout-parameter",
+        119i32 => "VUID-VkCopyImageToMemoryInfo-pRegions-parameter",
+        120i32 => "VUID-VkCopyMemoryToImageInfo-sType-stype",
+        121i32 => "VUID-VkCopyMemoryToImageInfo-flags-parameter",
+        122i32 => "VUID-VkCopyMemoryToImageInfo-dstImageLayout-parameter",
+        123i32 => "VUID-VkCopyMemoryToImageInfo-pRegions-parameter",
+        124i32 => "VUID-VkDebugReportCallbackCreateInfoEXT-sType-stype",
+        125i32 => "VUID-VkDebugReportCallbackCreateInfoEXT-flags-parameter",
+        126i32 => "VUID-VkDebugUtilsLabelEXT-sType-stype",
+        127i32 => "VUID-VkDebugUtilsLabelEXT-pLabelName-parameter",
+        128i32 => "VUID-VkDebugUtilsMessengerCallbackDataEXT-sType-stype",
+        129i32 => "VUID-VkDebugUtilsMessengerCallbackDataEXT-flags-zerobitmask",
+        130i32 => "VUID-VkDebugUtilsMessengerCallbackDataEXT-pQueueLabels-parameter",
+        131i32 => "VUID-VkDebugUtilsMessengerCallbackDataEXT-pCmdBufLabels-parameter",
+        132i32 => "VUID-VkDebugUtilsMessengerCallbackDataEXT-pObjects-parameter",
+        133i32 => "VUID-VkDebugUtilsMessengerCreateInfoEXT-sType-stype",
+        134i32 => "VUID-VkDebugUtilsMessengerCreateInfoEXT-flags-zerobitmask",
+        135i32 => "VUID-VkDebugUtilsMessengerCreateInfoEXT-messageSeverity-parameter",
+        136i32 => "VUID-VkDebugUtilsMessengerCreateInfoEXT-messageType-parameter",
+        137i32 => "VUID-VkDebugUtilsObjectNameInfoEXT-sType-stype",
+        138i32 => "VUID-VkDebugUtilsObjectTagInfoEXT-sType-stype",
+        139i32 => "VUID-VkDebugUtilsObjectTagInfoEXT-pTag-parameter",
+        140i32 => "VUID-VkDependencyInfo-sType-stype",
+        141i32 => "VUID-VkDependencyInfo-dependencyFlags-parameter",
+        142i32 => "VUID-VkDependencyInfo-pMemoryBarriers-parameter",
+        143i32 => "VUID-VkDependencyInfo-pBufferMemoryBarriers-parameter",
+        144i32 => "VUID-VkDependencyInfo-pImageMemoryBarriers-parameter",
+        145i32 => "VUID-VkDescriptorImageInfo-imageLayout-parameter",
+        146i32 => "VUID-VkDescriptorPoolCreateInfo-sType-stype",
+        147i32 => "VUID-VkDescriptorPoolCreateInfo-flags-parameter",
+        148i32 => "VUID-VkDescriptorPoolCreateInfo-pPoolSizes-parameter",
+        149i32 => "VUID-VkDescriptorPoolInlineUniformBlockCreateInfo-sType-stype",
+        150i32 => "VUID-VkDescriptorPoolSize-type-parameter",
+        151i32 => "VUID-VkDescriptorSetAllocateInfo-sType-stype",
+        152i32 => "VUID-VkDescriptorSetAllocateInfo-pSetLayouts-parameter",
+        153i32 => "VUID-VkDescriptorSetLayoutBinding-descriptorType-parameter",
+        154i32 => "VUID-VkDescriptorSetLayoutBinding-stageFlags-parameter",
+        155i32 => "VUID-VkDescriptorSetLayoutBindingFlagsCreateInfo-sType-stype",
+        156i32 => "VUID-VkDescriptorSetLayoutBindingFlagsCreateInfo-pBindingFlags-parameter",
+        157i32 => "VUID-VkDescriptorSetLayoutCreateInfo-sType-stype",
+        158i32 => "VUID-VkDescriptorSetLayoutCreateInfo-flags-parameter",
+        159i32 => "VUID-VkDescriptorSetLayoutCreateInfo-pBindings-parameter",
+        160i32 => "VUID-VkDescriptorSetLayoutSupport-sType-stype",
+        161i32 => "VUID-VkDescriptorSetVariableDescriptorCountAllocateInfo-sType-stype",
+        162i32 => "VUID-VkDescriptorSetVariableDescriptorCountAllocateInfo-pDescriptorCounts-parameter",
+        163i32 => "VUID-VkDescriptorSetVariableDescriptorCountLayoutSupport-sType-stype",
+        164i32 => "VUID-VkDescriptorUpdateTemplateCreateInfo-sType-stype",
+        165i32 => "VUID-VkDescriptorUpdateTemplateCreateInfo-flags-zerobitmask",
+        166i32 => "VUID-VkDescriptorUpdateTemplateCreateInfo-pDescriptorUpdateEntries-parameter",
+        167i32 => "VUID-VkDescriptorUpdateTemplateCreateInfo-templateType-parameter",
+        168i32 => "VUID-VkDescriptorUpdateTemplateCreateInfo-pipelineBindPoint-parameter",
+        169i32 => "VUID-VkDescriptorUpdateTemplateEntry-descriptorType-parameter",
+        170i32 => "VUID-VkDeviceBufferMemoryRequirements-sType-stype",
+        171i32 => "VUID-VkDeviceBufferMemoryRequirements-pCreateInfo-parameter",
+        172i32 => "VUID-VkDeviceCreateInfo-sType-stype",
+        173i32 => "VUID-VkDeviceCreateInfo-flags-zerobitmask",
+        174i32 => "VUID-VkDeviceCreateInfo-pQueueCreateInfos-parameter",
+        175i32 => "VUID-VkDeviceCreateInfo-ppEnabledLayerNames-parameter",
+        176i32 => "VUID-VkDeviceCreateInfo-ppEnabledExtensionNames-parameter",
+        177i32 => "VUID-VkDeviceGroupBindSparseInfo-sType-stype",
+        178i32 => "VUID-VkDeviceGroupCommandBufferBeginInfo-sType-stype",
+        179i32 => "VUID-VkDeviceGroupDeviceCreateInfo-sType-stype",
+        180i32 => "VUID-VkDeviceGroupDeviceCreateInfo-pPhysicalDevices-parameter",
+        181i32 => "VUID-VkDeviceGroupPresentCapabilitiesKHR-sType-stype",
+        182i32 => "VUID-VkDeviceGroupPresentCapabilitiesKHR-modes-parameter",
+        183i32 => "VUID-VkDeviceGroupPresentInfoKHR-sType-stype",
+        184i32 => "VUID-VkDeviceGroupPresentInfoKHR-pDeviceMasks-parameter",
+        185i32 => "VUID-VkDeviceGroupRenderPassBeginInfo-sType-stype",
+        186i32 => "VUID-VkDeviceGroupRenderPassBeginInfo-pDeviceRenderAreas-parameter",
+        187i32 => "VUID-VkDeviceGroupSubmitInfo-sType-stype",
+        188i32 => "VUID-VkDeviceGroupSubmitInfo-pWaitSemaphoreDeviceIndices-parameter",
+        189i32 => "VUID-VkDeviceGroupSubmitInfo-pCommandBufferDeviceMasks-parameter",
+        190i32 => "VUID-VkDeviceGroupSubmitInfo-pSignalSemaphoreDeviceIndices-parameter",
+        191i32 => "VUID-VkDeviceGroupSwapchainCreateInfoKHR-sType-stype",
+        192i32 => "VUID-VkDeviceGroupSwapchainCreateInfoKHR-modes-parameter",
+        193i32 => "VUID-VkDeviceImageMemoryRequirements-sType-stype",
+        194i32 => "VUID-VkDeviceImageMemoryRequirements-pCreateInfo-parameter",
+        195i32 => "VUID-VkDeviceImageSubresourceInfo-sType-stype",
+        196i32 => "VUID-VkDeviceImageSubresourceInfo-pCreateInfo-parameter",
+        197i32 => "VUID-VkDeviceImageSubresourceInfo-pSubresource-parameter",
+        198i32 => "VUID-VkDeviceMemoryOpaqueCaptureAddressInfo-sType-stype",
+        199i32 => "VUID-VkDevicePrivateDataCreateInfo-sType-stype",
+        200i32 => "VUID-VkDeviceQueueCreateInfo-sType-stype",
+        201i32 => "VUID-VkDeviceQueueCreateInfo-flags-parameter",
+        202i32 => "VUID-VkDeviceQueueCreateInfo-pQueuePriorities-parameter",
+        203i32 => "VUID-VkDeviceQueueGlobalPriorityCreateInfo-sType-stype",
+        204i32 => "VUID-VkDeviceQueueGlobalPriorityCreateInfo-globalPriority-parameter",
+        205i32 => "VUID-VkDeviceQueueInfo2-sType-stype",
+        206i32 => "VUID-VkDeviceQueueInfo2-flags-parameter",
+        207i32 => "VUID-VkDisplayModeCreateInfoKHR-sType-stype",
+        208i32 => "VUID-VkDisplayModeCreateInfoKHR-flags-zerobitmask",
+        209i32 => "VUID-VkDisplayModeProperties2KHR-sType-stype",
+        210i32 => "VUID-VkDisplayPlaneCapabilitiesKHR-supportedAlpha-parameter",
+        211i32 => "VUID-VkDisplayPlaneCapabilities2KHR-sType-stype",
+        212i32 => "VUID-VkDisplayPlaneInfo2KHR-sType-stype",
+        213i32 => "VUID-VkDisplayPlaneProperties2KHR-sType-stype",
+        214i32 => "VUID-VkDisplayPresentInfoKHR-sType-stype",
+        215i32 => "VUID-VkDisplayPropertiesKHR-displayName-parameter",
+        216i32 => "VUID-VkDisplayPropertiesKHR-supportedTransforms-parameter",
+        217i32 => "VUID-VkDisplayProperties2KHR-sType-stype",
+        218i32 => "VUID-VkDisplaySurfaceCreateInfoKHR-sType-stype",
+        219i32 => "VUID-VkDisplaySurfaceCreateInfoKHR-flags-zerobitmask",
+        220i32 => "VUID-VkEventCreateInfo-sType-stype",
+        221i32 => "VUID-VkEventCreateInfo-flags-parameter",
+        222i32 => "VUID-VkExportFenceCreateInfo-sType-stype",
+        223i32 => "VUID-VkExportFenceCreateInfo-handleTypes-parameter",
+        224i32 => "VUID-VkExportMemoryAllocateInfo-sType-stype",
+        225i32 => "VUID-VkExportMemoryAllocateInfo-handleTypes-parameter",
+        226i32 => "VUID-VkExportSemaphoreCreateInfo-sType-stype",
+        227i32 => "VUID-VkExportSemaphoreCreateInfo-handleTypes-parameter",
+        228i32 => "VUID-VkExternalMemoryProperties-externalMemoryFeatures-parameter",
+        229i32 => "VUID-VkExternalMemoryProperties-exportFromImportedHandleTypes-parameter",
+        230i32 => "VUID-VkExternalMemoryProperties-compatibleHandleTypes-parameter",
+        231i32 => "VUID-VkExternalBufferProperties-sType-stype",
+        232i32 => "VUID-VkExternalFenceProperties-sType-stype",
+        233i32 => "VUID-VkExternalFenceProperties-exportFromImportedHandleTypes-parameter",
+        234i32 => "VUID-VkExternalFenceProperties-compatibleHandleTypes-parameter",
+        235i32 => "VUID-VkExternalFenceProperties-externalFenceFeatures-parameter",
+        236i32 => "VUID-VkExternalImageFormatProperties-sType-stype",
+        237i32 => "VUID-VkExternalMemoryBufferCreateInfo-sType-stype",
+        238i32 => "VUID-VkExternalMemoryBufferCreateInfo-handleTypes-parameter",
+        239i32 => "VUID-VkExternalMemoryImageCreateInfo-sType-stype",
+        240i32 => "VUID-VkExternalMemoryImageCreateInfo-handleTypes-parameter",
+        241i32 => "VUID-VkExternalSemaphoreProperties-sType-stype",
+        242i32 => "VUID-VkExternalSemaphoreProperties-exportFromImportedHandleTypes-parameter",
+        243i32 => "VUID-VkExternalSemaphoreProperties-compatibleHandleTypes-parameter",
+        244i32 => "VUID-VkExternalSemaphoreProperties-externalSemaphoreFeatures-parameter",
+        245i32 => "VUID-VkFenceCreateInfo-sType-stype",
+        246i32 => "VUID-VkFenceCreateInfo-flags-parameter",
+        247i32 => "VUID-VkFormatProperties-linearTilingFeatures-parameter",
+        248i32 => "VUID-VkFormatProperties-optimalTilingFeatures-parameter",
+        249i32 => "VUID-VkFormatProperties-bufferFeatures-parameter",
+        250i32 => "VUID-VkFormatProperties2-sType-stype",
+        251i32 => "VUID-VkFormatProperties3-sType-stype",
+        252i32 => "VUID-VkFormatProperties3-linearTilingFeatures-parameter",
+        253i32 => "VUID-VkFormatProperties3-optimalTilingFeatures-parameter",
+        254i32 => "VUID-VkFormatProperties3-bufferFeatures-parameter",
+        255i32 => "VUID-VkFramebufferAttachmentImageInfo-sType-stype",
+        256i32 => "VUID-VkFramebufferAttachmentImageInfo-flags-parameter",
+        257i32 => "VUID-VkFramebufferAttachmentImageInfo-usage-parameter",
+        258i32 => "VUID-VkFramebufferAttachmentImageInfo-pViewFormats-parameter",
+        259i32 => "VUID-VkFramebufferAttachmentsCreateInfo-sType-stype",
+        260i32 => "VUID-VkFramebufferAttachmentsCreateInfo-pAttachmentImageInfos-parameter",
+        261i32 => "VUID-VkFramebufferCreateInfo-sType-stype",
+        262i32 => "VUID-VkFramebufferCreateInfo-flags-parameter",
+        263i32 => "VUID-VkFramebufferCreateInfo-pAttachments-parameter",
+        264i32 => "VUID-VkGraphicsPipelineCreateInfo-sType-stype",
+        265i32 => "VUID-VkGraphicsPipelineCreateInfo-flags-parameter",
+        266i32 => "VUID-VkHeadlessSurfaceCreateInfoEXT-sType-stype",
+        267i32 => "VUID-VkHeadlessSurfaceCreateInfoEXT-flags-zerobitmask",
+        268i32 => "VUID-VkHostImageCopyDevicePerformanceQuery-sType-stype",
+        269i32 => "VUID-VkImageSubresourceRange-aspectMask-parameter",
+        270i32 => "VUID-VkHostImageLayoutTransitionInfo-sType-stype",
+        271i32 => "VUID-VkHostImageLayoutTransitionInfo-oldLayout-parameter",
+        272i32 => "VUID-VkHostImageLayoutTransitionInfo-newLayout-parameter",
+        273i32 => "VUID-VkImageBlit2-sType-stype",
+        274i32 => "VUID-VkImageCopy2-sType-stype",
+        275i32 => "VUID-VkImageCreateInfo-sType-stype",
+        276i32 => "VUID-VkImageCreateInfo-flags-parameter",
+        277i32 => "VUID-VkImageCreateInfo-imageType-parameter",
+        278i32 => "VUID-VkImageCreateInfo-tiling-parameter",
+        279i32 => "VUID-VkImageCreateInfo-usage-parameter",
+        280i32 => "VUID-VkImageCreateInfo-sharingMode-parameter",
+        281i32 => "VUID-VkImageCreateInfo-pQueueFamilyIndices-parameter",
+        282i32 => "VUID-VkImageCreateInfo-initialLayout-parameter",
+        283i32 => "VUID-VkImageFormatListCreateInfo-sType-stype",
+        284i32 => "VUID-VkImageFormatListCreateInfo-pViewFormats-parameter",
+        285i32 => "VUID-VkImageFormatProperties-sampleCounts-parameter",
+        286i32 => "VUID-VkImageFormatProperties2-sType-stype",
+        287i32 => "VUID-VkImageMemoryBarrier-sType-stype",
+        288i32 => "VUID-VkImageMemoryBarrier-srcAccessMask-parameter",
+        289i32 => "VUID-VkImageMemoryBarrier-dstAccessMask-parameter",
+        290i32 => "VUID-VkImageMemoryBarrier-oldLayout-parameter",
+        291i32 => "VUID-VkImageMemoryBarrier-newLayout-parameter",
+        292i32 => "VUID-VkImageMemoryBarrier2-sType-stype",
+        293i32 => "VUID-VkImageMemoryBarrier2-srcStageMask-parameter",
+        294i32 => "VUID-VkImageMemoryBarrier2-srcAccessMask-parameter",
+        295i32 => "VUID-VkImageMemoryBarrier2-dstStageMask-parameter",
+        296i32 => "VUID-VkImageMemoryBarrier2-dstAccessMask-parameter",
+        297i32 => "VUID-VkImageMemoryBarrier2-oldLayout-parameter",
+        298i32 => "VUID-VkImageMemoryBarrier2-newLayout-parameter",
+        299i32 => "VUID-VkImageMemoryRequirementsInfo2-sType-stype",
+        300i32 => "VUID-VkImagePlaneMemoryRequirementsInfo-sType-stype",
+        301i32 => "VUID-VkImageResolve2-sType-stype",
+        302i32 => "VUID-VkImageSparseMemoryRequirementsInfo2-sType-stype",
+        303i32 => "VUID-VkImageStencilUsageCreateInfo-sType-stype",
+        304i32 => "VUID-VkImageStencilUsageCreateInfo-stencilUsage-parameter",
+        305i32 => "VUID-VkImageSubresource-aspectMask-parameter",
+        306i32 => "VUID-VkImageSubresource2-sType-stype",
+        307i32 => "VUID-VkImageSwapchainCreateInfoKHR-sType-stype",
+        308i32 => "VUID-VkImageToMemoryCopy-sType-stype",
+        309i32 => "VUID-VkImageToMemoryCopy-pHostPointer-parameter",
+        310i32 => "VUID-VkImageViewCreateInfo-sType-stype",
+        311i32 => "VUID-VkImageViewCreateInfo-flags-parameter",
+        312i32 => "VUID-VkImageViewCreateInfo-viewType-parameter",
+        313i32 => "VUID-VkImageViewUsageCreateInfo-sType-stype",
+        314i32 => "VUID-VkImageViewUsageCreateInfo-usage-parameter",
+        315i32 => "VUID-VkImportMemoryFdInfoKHR-sType-stype",
+        316i32 => "VUID-VkInputAttachmentAspectReference-aspectMask-parameter",
+        317i32 => "VUID-VkInstanceCreateInfo-sType-stype",
+        318i32 => "VUID-VkInstanceCreateInfo-flags-parameter",
+        319i32 => "VUID-VkInstanceCreateInfo-ppEnabledLayerNames-parameter",
+        320i32 => "VUID-VkInstanceCreateInfo-ppEnabledExtensionNames-parameter",
+        321i32 => "VUID-VkMappedMemoryRange-sType-stype",
+        322i32 => "VUID-VkMemoryAllocateFlagsInfo-sType-stype",
+        323i32 => "VUID-VkMemoryAllocateFlagsInfo-flags-parameter",
+        324i32 => "VUID-VkMemoryAllocateInfo-sType-stype",
+        325i32 => "VUID-VkMemoryBarrier-sType-stype",
+        326i32 => "VUID-VkMemoryBarrier-srcAccessMask-parameter",
+        327i32 => "VUID-VkMemoryBarrier-dstAccessMask-parameter",
+        328i32 => "VUID-VkMemoryBarrier2-sType-stype",
+        329i32 => "VUID-VkMemoryBarrier2-srcStageMask-parameter",
+        330i32 => "VUID-VkMemoryBarrier2-srcAccessMask-parameter",
+        331i32 => "VUID-VkMemoryBarrier2-dstStageMask-parameter",
+        332i32 => "VUID-VkMemoryBarrier2-dstAccessMask-parameter",
+        333i32 => "VUID-VkMemoryDedicatedAllocateInfo-sType-stype",
+        334i32 => "VUID-VkMemoryDedicatedRequirements-sType-stype",
+        335i32 => "VUID-VkMemoryFdPropertiesKHR-sType-stype",
+        336i32 => "VUID-VkMemoryGetFdInfoKHR-sType-stype",
+        337i32 => "VUID-VkMemoryHeap-flags-parameter",
+        338i32 => "VUID-VkMemoryMapInfo-sType-stype",
+        339i32 => "VUID-VkMemoryMapInfo-flags-parameter",
+        340i32 => "VUID-VkMemoryOpaqueCaptureAddressAllocateInfo-sType-stype",
+        341i32 => "VUID-VkMemoryRequirements2-sType-stype",
+        342i32 => "VUID-VkMemoryToImageCopy-sType-stype",
+        343i32 => "VUID-VkMemoryToImageCopy-pHostPointer-parameter",
+        344i32 => "VUID-VkMemoryType-propertyFlags-parameter",
+        345i32 => "VUID-VkMemoryUnmapInfo-sType-stype",
+        346i32 => "VUID-VkMemoryUnmapInfo-flags-parameter",
+        347i32 => "VUID-VkPhysicalDevice16BitStorageFeatures-sType-stype",
+        348i32 => "VUID-VkPhysicalDevice8BitStorageFeatures-sType-stype",
+        349i32 => "VUID-VkPhysicalDeviceBufferDeviceAddressFeatures-sType-stype",
+        350i32 => "VUID-VkPhysicalDeviceDepthStencilResolveProperties-sType-stype",
+        351i32 => "VUID-VkPhysicalDeviceDepthStencilResolveProperties-supportedDepthResolveModes-parameter",
+        352i32 => "VUID-VkPhysicalDeviceDepthStencilResolveProperties-supportedStencilResolveModes-parameter",
+        353i32 => "VUID-VkPhysicalDeviceDescriptorIndexingFeatures-sType-stype",
+        354i32 => "VUID-VkPhysicalDeviceDescriptorIndexingProperties-sType-stype",
+        355i32 => "VUID-VkPhysicalDeviceDriverProperties-sType-stype",
+        356i32 => "VUID-VkPhysicalDeviceDriverProperties-driverID-parameter",
+        357i32 => "VUID-VkPhysicalDeviceDynamicRenderingFeatures-sType-stype",
+        358i32 => "VUID-VkPhysicalDeviceDynamicRenderingLocalReadFeatures-sType-stype",
+        359i32 => "VUID-VkPhysicalDeviceExternalBufferInfo-sType-stype",
+        360i32 => "VUID-VkPhysicalDeviceExternalBufferInfo-flags-parameter",
+        361i32 => "VUID-VkPhysicalDeviceExternalBufferInfo-usage-parameter",
+        362i32 => "VUID-VkPhysicalDeviceExternalFenceInfo-sType-stype",
+        363i32 => "VUID-VkPhysicalDeviceExternalImageFormatInfo-sType-stype",
+        364i32 => "VUID-VkPhysicalDeviceExternalSemaphoreInfo-sType-stype",
+        365i32 => "VUID-VkPhysicalDeviceFeatures2-sType-stype",
+        366i32 => "VUID-VkPhysicalDeviceFloatControlsProperties-sType-stype",
+        367i32 => "VUID-VkPhysicalDeviceFloatControlsProperties-denormBehaviorIndependence-parameter",
+        368i32 => "VUID-VkPhysicalDeviceFloatControlsProperties-roundingModeIndependence-parameter",
+        369i32 => "VUID-VkPhysicalDeviceGlobalPriorityQueryFeatures-sType-stype",
+        370i32 => "VUID-VkPhysicalDeviceGroupProperties-sType-stype",
+        371i32 => "VUID-VkPhysicalDeviceHostImageCopyFeatures-sType-stype",
+        372i32 => "VUID-VkPhysicalDeviceHostImageCopyProperties-sType-stype",
+        373i32 => "VUID-VkPhysicalDeviceHostQueryResetFeatures-sType-stype",
+        374i32 => "VUID-VkPhysicalDeviceIDProperties-sType-stype",
+        375i32 => "VUID-VkPhysicalDeviceImageFormatInfo2-sType-stype",
+        376i32 => "VUID-VkPhysicalDeviceImageFormatInfo2-type-parameter",
+        377i32 => "VUID-VkPhysicalDeviceImageFormatInfo2-tiling-parameter",
+        378i32 => "VUID-VkPhysicalDeviceImageFormatInfo2-usage-parameter",
+        379i32 => "VUID-VkPhysicalDeviceImageFormatInfo2-flags-parameter",
+        380i32 => "VUID-VkPhysicalDeviceImageRobustnessFeatures-sType-stype",
+        381i32 => "VUID-VkPhysicalDeviceImagelessFramebufferFeatures-sType-stype",
+        382i32 => "VUID-VkPhysicalDeviceIndexTypeUint8Features-sType-stype",
+        383i32 => "VUID-VkPhysicalDeviceInlineUniformBlockFeatures-sType-stype",
+        384i32 => "VUID-VkPhysicalDeviceInlineUniformBlockProperties-sType-stype",
+        385i32 => "VUID-VkPhysicalDeviceLimits-framebufferColorSampleCounts-parameter",
+        386i32 => "VUID-VkPhysicalDeviceLimits-framebufferDepthSampleCounts-parameter",
+        387i32 => "VUID-VkPhysicalDeviceLimits-framebufferStencilSampleCounts-parameter",
+        388i32 => "VUID-VkPhysicalDeviceLimits-framebufferNoAttachmentsSampleCounts-parameter",
+        389i32 => "VUID-VkPhysicalDeviceLimits-sampledImageColorSampleCounts-parameter",
+        390i32 => "VUID-VkPhysicalDeviceLimits-sampledImageIntegerSampleCounts-parameter",
+        391i32 => "VUID-VkPhysicalDeviceLimits-sampledImageDepthSampleCounts-parameter",
+        392i32 => "VUID-VkPhysicalDeviceLimits-sampledImageStencilSampleCounts-parameter",
+        393i32 => "VUID-VkPhysicalDeviceLimits-storageImageSampleCounts-parameter",
+        394i32 => "VUID-VkPhysicalDeviceLineRasterizationFeatures-sType-stype",
+        395i32 => "VUID-VkPhysicalDeviceLineRasterizationProperties-sType-stype",
+        396i32 => "VUID-VkPhysicalDeviceMaintenance3Properties-sType-stype",
+        397i32 => "VUID-VkPhysicalDeviceMaintenance4Features-sType-stype",
+        398i32 => "VUID-VkPhysicalDeviceMaintenance4Properties-sType-stype",
+        399i32 => "VUID-VkPhysicalDeviceMaintenance5Features-sType-stype",
+        400i32 => "VUID-VkPhysicalDeviceMaintenance5Properties-sType-stype",
+        401i32 => "VUID-VkPhysicalDeviceMaintenance6Features-sType-stype",
+        402i32 => "VUID-VkPhysicalDeviceMaintenance6Properties-sType-stype",
+        403i32 => "VUID-VkPhysicalDeviceMemoryProperties2-sType-stype",
+        404i32 => "VUID-VkPhysicalDeviceMultiviewFeatures-sType-stype",
+        405i32 => "VUID-VkPhysicalDeviceMultiviewProperties-sType-stype",
+        406i32 => "VUID-VkPhysicalDevicePipelineCreationCacheControlFeatures-sType-stype",
+        407i32 => "VUID-VkPhysicalDevicePipelineProtectedAccessFeatures-sType-stype",
+        408i32 => "VUID-VkPhysicalDevicePipelineRobustnessFeatures-sType-stype",
+        409i32 => "VUID-VkPhysicalDevicePipelineRobustnessProperties-sType-stype",
+        410i32 => "VUID-VkPhysicalDevicePipelineRobustnessProperties-defaultRobustnessStorageBuffers-parameter",
+        411i32 => "VUID-VkPhysicalDevicePipelineRobustnessProperties-defaultRobustnessUniformBuffers-parameter",
+        412i32 => "VUID-VkPhysicalDevicePipelineRobustnessProperties-defaultRobustnessVertexInputs-parameter",
+        413i32 => "VUID-VkPhysicalDevicePipelineRobustnessProperties-defaultRobustnessImages-parameter",
+        414i32 => "VUID-VkPhysicalDevicePointClippingProperties-sType-stype",
+        415i32 => "VUID-VkPhysicalDevicePointClippingProperties-pointClippingBehavior-parameter",
+        416i32 => "VUID-VkPhysicalDevicePrivateDataFeatures-sType-stype",
+        417i32 => "VUID-VkPhysicalDeviceProperties-deviceType-parameter",
+        418i32 => "VUID-VkPhysicalDeviceProperties2-sType-stype",
+        419i32 => "VUID-VkPhysicalDeviceProtectedMemoryFeatures-sType-stype",
+        420i32 => "VUID-VkPhysicalDeviceProtectedMemoryProperties-sType-stype",
+        421i32 => "VUID-VkPhysicalDevicePushDescriptorProperties-sType-stype",
+        422i32 => "VUID-VkPhysicalDeviceSamplerFilterMinmaxProperties-sType-stype",
+        423i32 => "VUID-VkPhysicalDeviceSamplerYcbcrConversionFeatures-sType-stype",
+        424i32 => "VUID-VkPhysicalDeviceScalarBlockLayoutFeatures-sType-stype",
+        425i32 => "VUID-VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures-sType-stype",
+        426i32 => "VUID-VkPhysicalDeviceShaderAtomicInt64Features-sType-stype",
+        427i32 => "VUID-VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures-sType-stype",
+        428i32 => "VUID-VkPhysicalDeviceShaderDrawParametersFeatures-sType-stype",
+        429i32 => "VUID-VkPhysicalDeviceShaderExpectAssumeFeatures-sType-stype",
+        430i32 => "VUID-VkPhysicalDeviceShaderFloat16Int8Features-sType-stype",
+        431i32 => "VUID-VkPhysicalDeviceShaderFloatControls2Features-sType-stype",
+        432i32 => "VUID-VkPhysicalDeviceShaderIntegerDotProductFeatures-sType-stype",
+        433i32 => "VUID-VkPhysicalDeviceShaderIntegerDotProductProperties-sType-stype",
+        434i32 => "VUID-VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures-sType-stype",
+        435i32 => "VUID-VkPhysicalDeviceShaderSubgroupRotateFeatures-sType-stype",
+        436i32 => "VUID-VkPhysicalDeviceShaderTerminateInvocationFeatures-sType-stype",
+        437i32 => "VUID-VkPhysicalDeviceSparseImageFormatInfo2-sType-stype",
+        438i32 => "VUID-VkPhysicalDeviceSparseImageFormatInfo2-type-parameter",
+        439i32 => "VUID-VkPhysicalDeviceSparseImageFormatInfo2-usage-parameter",
+        440i32 => "VUID-VkPhysicalDeviceSparseImageFormatInfo2-tiling-parameter",
+        441i32 => "VUID-VkPhysicalDeviceSubgroupProperties-sType-stype",
+        442i32 => "VUID-VkPhysicalDeviceSubgroupProperties-supportedStages-parameter",
+        443i32 => "VUID-VkPhysicalDeviceSubgroupProperties-supportedOperations-parameter",
+        444i32 => "VUID-VkPhysicalDeviceSubgroupSizeControlFeatures-sType-stype",
+        445i32 => "VUID-VkPhysicalDeviceSubgroupSizeControlProperties-sType-stype",
+        446i32 => "VUID-VkPhysicalDeviceSubgroupSizeControlProperties-requiredSubgroupSizeStages-parameter",
+        447i32 => "VUID-VkPhysicalDeviceSurfaceInfo2KHR-sType-stype",
+        448i32 => "VUID-VkPhysicalDeviceSynchronization2Features-sType-stype",
+        449i32 => "VUID-VkPhysicalDeviceTexelBufferAlignmentProperties-sType-stype",
+        450i32 => "VUID-VkPhysicalDeviceTextureCompressionASTCHDRFeatures-sType-stype",
+        451i32 => "VUID-VkPhysicalDeviceTimelineSemaphoreFeatures-sType-stype",
+        452i32 => "VUID-VkPhysicalDeviceTimelineSemaphoreProperties-sType-stype",
+        453i32 => "VUID-VkPhysicalDeviceToolProperties-sType-stype",
+        454i32 => "VUID-VkPhysicalDeviceToolProperties-purposes-parameter",
+        455i32 => "VUID-VkPhysicalDeviceUniformBufferStandardLayoutFeatures-sType-stype",
+        456i32 => "VUID-VkPhysicalDeviceVariablePointersFeatures-sType-stype",
+        457i32 => "VUID-VkPhysicalDeviceVertexAttributeDivisorFeatures-sType-stype",
+        458i32 => "VUID-VkPhysicalDeviceVertexAttributeDivisorProperties-sType-stype",
+        459i32 => "VUID-VkPhysicalDeviceVulkan11Features-sType-stype",
+        460i32 => "VUID-VkPhysicalDeviceVulkan11Properties-sType-stype",
+        461i32 => "VUID-VkPhysicalDeviceVulkan11Properties-subgroupSupportedStages-parameter",
+        462i32 => "VUID-VkPhysicalDeviceVulkan11Properties-subgroupSupportedOperations-parameter",
+        463i32 => "VUID-VkPhysicalDeviceVulkan11Properties-pointClippingBehavior-parameter",
+        464i32 => "VUID-VkPhysicalDeviceVulkan12Features-sType-stype",
+        465i32 => "VUID-VkPhysicalDeviceVulkan12Properties-sType-stype",
+        466i32 => "VUID-VkPhysicalDeviceVulkan12Properties-driverID-parameter",
+        467i32 => "VUID-VkPhysicalDeviceVulkan12Properties-denormBehaviorIndependence-parameter",
+        468i32 => "VUID-VkPhysicalDeviceVulkan12Properties-roundingModeIndependence-parameter",
+        469i32 => "VUID-VkPhysicalDeviceVulkan12Properties-supportedDepthResolveModes-parameter",
+        470i32 => "VUID-VkPhysicalDeviceVulkan12Properties-supportedStencilResolveModes-parameter",
+        471i32 => "VUID-VkPhysicalDeviceVulkan12Properties-framebufferIntegerColorSampleCounts-parameter",
+        472i32 => "VUID-VkPhysicalDeviceVulkan13Features-sType-stype",
+        473i32 => "VUID-VkPhysicalDeviceVulkan13Properties-sType-stype",
+        474i32 => "VUID-VkPhysicalDeviceVulkan13Properties-requiredSubgroupSizeStages-parameter",
+        475i32 => "VUID-VkPhysicalDeviceVulkan14Features-sType-stype",
+        476i32 => "VUID-VkPhysicalDeviceVulkan14Properties-sType-stype",
+        477i32 => "VUID-VkPhysicalDeviceVulkan14Properties-defaultRobustnessStorageBuffers-parameter",
+        478i32 => "VUID-VkPhysicalDeviceVulkan14Properties-defaultRobustnessUniformBuffers-parameter",
+        479i32 => "VUID-VkPhysicalDeviceVulkan14Properties-defaultRobustnessVertexInputs-parameter",
+        480i32 => "VUID-VkPhysicalDeviceVulkan14Properties-defaultRobustnessImages-parameter",
+        481i32 => "VUID-VkPhysicalDeviceVulkanMemoryModelFeatures-sType-stype",
+        482i32 => "VUID-VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures-sType-stype",
+        483i32 => "VUID-VkPipelineCacheCreateInfo-sType-stype",
+        484i32 => "VUID-VkPipelineCacheCreateInfo-flags-parameter",
+        485i32 => "VUID-VkPipelineCacheCreateInfo-pInitialData-parameter",
+        486i32 => "VUID-VkPipelineCacheHeaderVersionOne-headerVersion-parameter",
+        487i32 => "VUID-VkPipelineColorBlendAttachmentState-srcColorBlendFactor-parameter",
+        488i32 => "VUID-VkPipelineColorBlendAttachmentState-dstColorBlendFactor-parameter",
+        489i32 => "VUID-VkPipelineColorBlendAttachmentState-srcAlphaBlendFactor-parameter",
+        490i32 => "VUID-VkPipelineColorBlendAttachmentState-dstAlphaBlendFactor-parameter",
+        491i32 => "VUID-VkPipelineColorBlendAttachmentState-colorWriteMask-parameter",
+        492i32 => "VUID-VkPipelineColorBlendStateCreateInfo-sType-stype",
+        493i32 => "VUID-VkPipelineColorBlendStateCreateInfo-flags-parameter",
+        494i32 => "VUID-VkPipelineColorBlendStateCreateInfo-logicOp-parameter",
+        495i32 => "VUID-VkPipelineCreateFlags2CreateInfo-sType-stype",
+        496i32 => "VUID-VkPipelineCreateFlags2CreateInfo-flags-parameter",
+        497i32 => "VUID-VkPipelineCreationFeedback-flags-parameter",
+        498i32 => "VUID-VkPipelineCreationFeedbackCreateInfo-sType-stype",
+        499i32 => "VUID-VkPipelineCreationFeedbackCreateInfo-pPipelineCreationFeedback-parameter",
+        500i32 => "VUID-VkPipelineCreationFeedbackCreateInfo-pPipelineStageCreationFeedbacks-parameter",
+        501i32 => "VUID-VkStencilOpState-failOp-parameter",
+        502i32 => "VUID-VkStencilOpState-passOp-parameter",
+        503i32 => "VUID-VkStencilOpState-depthFailOp-parameter",
+        504i32 => "VUID-VkStencilOpState-compareOp-parameter",
+        505i32 => "VUID-VkPipelineDepthStencilStateCreateInfo-sType-stype",
+        506i32 => "VUID-VkPipelineDepthStencilStateCreateInfo-flags-parameter",
+        507i32 => "VUID-VkPipelineDepthStencilStateCreateInfo-depthCompareOp-parameter",
+        508i32 => "VUID-VkPipelineDynamicStateCreateInfo-sType-stype",
+        509i32 => "VUID-VkPipelineDynamicStateCreateInfo-flags-zerobitmask",
+        510i32 => "VUID-VkPipelineDynamicStateCreateInfo-pDynamicStates-parameter",
+        511i32 => "VUID-VkPipelineInputAssemblyStateCreateInfo-sType-stype",
+        512i32 => "VUID-VkPipelineInputAssemblyStateCreateInfo-flags-zerobitmask",
+        513i32 => "VUID-VkPipelineInputAssemblyStateCreateInfo-topology-parameter",
+        514i32 => "VUID-VkPipelineLayoutCreateInfo-sType-stype",
+        515i32 => "VUID-VkPipelineLayoutCreateInfo-flags-parameter",
+        516i32 => "VUID-VkPipelineLayoutCreateInfo-pSetLayouts-parameter",
+        517i32 => "VUID-VkPipelineLayoutCreateInfo-pPushConstantRanges-parameter",
+        518i32 => "VUID-VkPipelineMultisampleStateCreateInfo-sType-stype",
+        519i32 => "VUID-VkPipelineMultisampleStateCreateInfo-flags-zerobitmask",
+        520i32 => "VUID-VkPipelineRasterizationLineStateCreateInfo-sType-stype",
+        521i32 => "VUID-VkPipelineRasterizationLineStateCreateInfo-lineRasterizationMode-parameter",
+        522i32 => "VUID-VkPipelineRasterizationStateCreateInfo-sType-stype",
+        523i32 => "VUID-VkPipelineRasterizationStateCreateInfo-flags-zerobitmask",
+        524i32 => "VUID-VkPipelineRasterizationStateCreateInfo-polygonMode-parameter",
+        525i32 => "VUID-VkPipelineRasterizationStateCreateInfo-cullMode-parameter",
+        526i32 => "VUID-VkPipelineRasterizationStateCreateInfo-frontFace-parameter",
+        527i32 => "VUID-VkPipelineRenderingCreateInfo-sType-stype",
+        528i32 => "VUID-VkPipelineRenderingCreateInfo-pColorAttachmentFormats-parameter",
+        529i32 => "VUID-VkPipelineRobustnessCreateInfo-sType-stype",
+        530i32 => "VUID-VkPipelineRobustnessCreateInfo-storageBuffers-parameter",
+        531i32 => "VUID-VkPipelineRobustnessCreateInfo-uniformBuffers-parameter",
+        532i32 => "VUID-VkPipelineRobustnessCreateInfo-vertexInputs-parameter",
+        533i32 => "VUID-VkPipelineRobustnessCreateInfo-images-parameter",
+        534i32 => "VUID-VkPipelineShaderStageRequiredSubgroupSizeCreateInfo-sType-stype",
+        535i32 => "VUID-VkPipelineTessellationDomainOriginStateCreateInfo-sType-stype",
+        536i32 => "VUID-VkPipelineTessellationDomainOriginStateCreateInfo-domainOrigin-parameter",
+        537i32 => "VUID-VkPipelineTessellationStateCreateInfo-sType-stype",
+        538i32 => "VUID-VkPipelineTessellationStateCreateInfo-flags-zerobitmask",
+        539i32 => "VUID-VkPipelineVertexInputDivisorStateCreateInfo-sType-stype",
+        540i32 => "VUID-VkPipelineVertexInputDivisorStateCreateInfo-pVertexBindingDivisors-parameter",
+        541i32 => "VUID-VkPipelineVertexInputStateCreateInfo-sType-stype",
+        542i32 => "VUID-VkPipelineVertexInputStateCreateInfo-flags-zerobitmask",
+        543i32 => "VUID-VkPipelineVertexInputStateCreateInfo-pVertexBindingDescriptions-parameter",
+        544i32 => "VUID-VkPipelineVertexInputStateCreateInfo-pVertexAttributeDescriptions-parameter",
+        545i32 => "VUID-VkPipelineViewportStateCreateInfo-sType-stype",
+        546i32 => "VUID-VkPipelineViewportStateCreateInfo-flags-zerobitmask",
+        547i32 => "VUID-VkPresentInfoKHR-sType-stype",
+        548i32 => "VUID-VkPresentInfoKHR-pWaitSemaphores-parameter",
+        549i32 => "VUID-VkPresentInfoKHR-pSwapchains-parameter",
+        550i32 => "VUID-VkPresentInfoKHR-pImageIndices-parameter",
+        551i32 => "VUID-VkPrivateDataSlotCreateInfo-sType-stype",
+        552i32 => "VUID-VkPrivateDataSlotCreateInfo-flags-parameter",
+        553i32 => "VUID-VkProtectedSubmitInfo-sType-stype",
+        554i32 => "VUID-VkPushConstantRange-stageFlags-parameter",
+        555i32 => "VUID-VkPushConstantsInfo-sType-stype",
+        556i32 => "VUID-VkPushConstantsInfo-stageFlags-parameter",
+        557i32 => "VUID-VkPushConstantsInfo-pValues-parameter",
+        558i32 => "VUID-VkPushDescriptorSetInfo-sType-stype",
+        559i32 => "VUID-VkPushDescriptorSetInfo-stageFlags-parameter",
+        560i32 => "VUID-VkPushDescriptorSetInfo-pDescriptorWrites-parameter",
+        561i32 => "VUID-VkPushDescriptorSetWithTemplateInfo-sType-stype",
+        562i32 => "VUID-VkPushDescriptorSetWithTemplateInfo-pData-parameter",
+        563i32 => "VUID-VkQueryPoolCreateInfo-sType-stype",
+        564i32 => "VUID-VkQueryPoolCreateInfo-flags-parameter",
+        565i32 => "VUID-VkQueryPoolCreateInfo-queryType-parameter",
+        566i32 => "VUID-VkQueryPoolCreateInfo-pipelineStatistics-parameter",
+        567i32 => "VUID-VkQueueFamilyGlobalPriorityProperties-sType-stype",
+        568i32 => "VUID-VkQueueFamilyProperties-queueFlags-parameter",
+        569i32 => "VUID-VkQueueFamilyProperties2-sType-stype",
+        570i32 => "VUID-VkRenderPassAttachmentBeginInfo-sType-stype",
+        571i32 => "VUID-VkRenderPassAttachmentBeginInfo-pAttachments-parameter",
+        572i32 => "VUID-VkRenderPassBeginInfo-sType-stype",
+        573i32 => "VUID-VkRenderPassBeginInfo-pClearValues-parameter",
+        574i32 => "VUID-VkRenderPassCreateInfo-sType-stype",
+        575i32 => "VUID-VkRenderPassCreateInfo-flags-parameter",
+        576i32 => "VUID-VkRenderPassCreateInfo-pAttachments-parameter",
+        577i32 => "VUID-VkRenderPassCreateInfo-pSubpasses-parameter",
+        578i32 => "VUID-VkRenderPassCreateInfo-pDependencies-parameter",
+        579i32 => "VUID-VkRenderPassCreateInfo2-sType-stype",
+        580i32 => "VUID-VkRenderPassCreateInfo2-flags-parameter",
+        581i32 => "VUID-VkRenderPassCreateInfo2-pAttachments-parameter",
+        582i32 => "VUID-VkRenderPassCreateInfo2-pSubpasses-parameter",
+        583i32 => "VUID-VkRenderPassCreateInfo2-pDependencies-parameter",
+        584i32 => "VUID-VkRenderPassCreateInfo2-pCorrelatedViewMasks-parameter",
+        585i32 => "VUID-VkRenderPassInputAttachmentAspectCreateInfo-sType-stype",
+        586i32 => "VUID-VkRenderPassInputAttachmentAspectCreateInfo-pAspectReferences-parameter",
+        587i32 => "VUID-VkRenderPassMultiviewCreateInfo-sType-stype",
+        588i32 => "VUID-VkRenderPassMultiviewCreateInfo-pViewMasks-parameter",
+        589i32 => "VUID-VkRenderPassMultiviewCreateInfo-pViewOffsets-parameter",
+        590i32 => "VUID-VkRenderPassMultiviewCreateInfo-pCorrelationMasks-parameter",
+        591i32 => "VUID-VkRenderingAreaInfo-sType-stype",
+        592i32 => "VUID-VkRenderingAreaInfo-pColorAttachmentFormats-parameter",
+        593i32 => "VUID-VkRenderingAttachmentInfo-sType-stype",
+        594i32 => "VUID-VkRenderingAttachmentInfo-imageLayout-parameter",
+        595i32 => "VUID-VkRenderingAttachmentInfo-resolveImageLayout-parameter",
+        596i32 => "VUID-VkRenderingAttachmentInfo-loadOp-parameter",
+        597i32 => "VUID-VkRenderingAttachmentInfo-storeOp-parameter",
+        598i32 => "VUID-VkRenderingAttachmentLocationInfo-sType-stype",
+        599i32 => "VUID-VkRenderingAttachmentLocationInfo-pColorAttachmentLocations-parameter",
+        600i32 => "VUID-VkRenderingInfo-sType-stype",
+        601i32 => "VUID-VkRenderingInfo-flags-parameter",
+        602i32 => "VUID-VkRenderingInfo-pColorAttachments-parameter",
+        603i32 => "VUID-VkRenderingInputAttachmentIndexInfo-sType-stype",
+        604i32 => "VUID-VkResolveImageInfo2-sType-stype",
+        605i32 => "VUID-VkResolveImageInfo2-srcImageLayout-parameter",
+        606i32 => "VUID-VkResolveImageInfo2-dstImageLayout-parameter",
+        607i32 => "VUID-VkResolveImageInfo2-pRegions-parameter",
+        608i32 => "VUID-VkSamplerCreateInfo-sType-stype",
+        609i32 => "VUID-VkSamplerCreateInfo-flags-parameter",
+        610i32 => "VUID-VkSamplerCreateInfo-magFilter-parameter",
+        611i32 => "VUID-VkSamplerCreateInfo-minFilter-parameter",
+        612i32 => "VUID-VkSamplerCreateInfo-mipmapMode-parameter",
+        613i32 => "VUID-VkSamplerCreateInfo-addressModeU-parameter",
+        614i32 => "VUID-VkSamplerCreateInfo-addressModeV-parameter",
+        615i32 => "VUID-VkSamplerCreateInfo-addressModeW-parameter",
+        616i32 => "VUID-VkSamplerCreateInfo-compareOp-parameter",
+        617i32 => "VUID-VkSamplerCreateInfo-borderColor-parameter",
+        618i32 => "VUID-VkSamplerReductionModeCreateInfo-sType-stype",
+        619i32 => "VUID-VkSamplerReductionModeCreateInfo-reductionMode-parameter",
+        620i32 => "VUID-VkSamplerYcbcrConversionCreateInfo-sType-stype",
+        621i32 => "VUID-VkSamplerYcbcrConversionCreateInfo-ycbcrModel-parameter",
+        622i32 => "VUID-VkSamplerYcbcrConversionCreateInfo-ycbcrRange-parameter",
+        623i32 => "VUID-VkSamplerYcbcrConversionCreateInfo-xChromaOffset-parameter",
+        624i32 => "VUID-VkSamplerYcbcrConversionCreateInfo-yChromaOffset-parameter",
+        625i32 => "VUID-VkSamplerYcbcrConversionCreateInfo-chromaFilter-parameter",
+        626i32 => "VUID-VkSamplerYcbcrConversionImageFormatProperties-sType-stype",
+        627i32 => "VUID-VkSamplerYcbcrConversionInfo-sType-stype",
+        628i32 => "VUID-VkSemaphoreCreateInfo-sType-stype",
+        629i32 => "VUID-VkSemaphoreCreateInfo-flags-zerobitmask",
+        630i32 => "VUID-VkSemaphoreSignalInfo-sType-stype",
+        631i32 => "VUID-VkSemaphoreSubmitInfo-sType-stype",
+        632i32 => "VUID-VkSemaphoreSubmitInfo-stageMask-parameter",
+        633i32 => "VUID-VkSemaphoreTypeCreateInfo-sType-stype",
+        634i32 => "VUID-VkSemaphoreTypeCreateInfo-semaphoreType-parameter",
+        635i32 => "VUID-VkSemaphoreWaitInfo-sType-stype",
+        636i32 => "VUID-VkSemaphoreWaitInfo-flags-parameter",
+        637i32 => "VUID-VkSemaphoreWaitInfo-pSemaphores-parameter",
+        638i32 => "VUID-VkSemaphoreWaitInfo-pValues-parameter",
+        639i32 => "VUID-VkShaderModuleCreateInfo-sType-stype",
+        640i32 => "VUID-VkShaderModuleCreateInfo-flags-zerobitmask",
+        641i32 => "VUID-VkSparseBufferMemoryBindInfo-pBinds-parameter",
+        642i32 => "VUID-VkSparseImageFormatProperties-aspectMask-parameter",
+        643i32 => "VUID-VkSparseImageFormatProperties-flags-parameter",
+        644i32 => "VUID-VkSparseImageFormatProperties2-sType-stype",
+        645i32 => "VUID-VkSparseImageMemoryBind-flags-parameter",
+        646i32 => "VUID-VkSparseImageMemoryBindInfo-pBinds-parameter",
+        647i32 => "VUID-VkSparseImageMemoryRequirements2-sType-stype",
+        648i32 => "VUID-VkSparseImageOpaqueMemoryBindInfo-pBinds-parameter",
+        649i32 => "VUID-VkSparseMemoryBind-flags-parameter",
+        650i32 => "VUID-VkSpecializationInfo-pMapEntries-parameter",
+        651i32 => "VUID-VkSpecializationInfo-pData-parameter",
+        652i32 => "VUID-VkSubmitInfo-sType-stype",
+        653i32 => "VUID-VkSubmitInfo-pWaitSemaphores-parameter",
+        654i32 => "VUID-VkSubmitInfo-pWaitDstStageMask-parameter",
+        655i32 => "VUID-VkSubmitInfo-pCommandBuffers-parameter",
+        656i32 => "VUID-VkSubmitInfo-pSignalSemaphores-parameter",
+        657i32 => "VUID-VkSubmitInfo2-sType-stype",
+        658i32 => "VUID-VkSubmitInfo2-flags-parameter",
+        659i32 => "VUID-VkSubmitInfo2-pWaitSemaphoreInfos-parameter",
+        660i32 => "VUID-VkSubmitInfo2-pCommandBufferInfos-parameter",
+        661i32 => "VUID-VkSubmitInfo2-pSignalSemaphoreInfos-parameter",
+        662i32 => "VUID-VkSubpassBeginInfo-sType-stype",
+        663i32 => "VUID-VkSubpassBeginInfo-contents-parameter",
+        664i32 => "VUID-VkSubpassDependency-srcStageMask-parameter",
+        665i32 => "VUID-VkSubpassDependency-dstStageMask-parameter",
+        666i32 => "VUID-VkSubpassDependency-srcAccessMask-parameter",
+        667i32 => "VUID-VkSubpassDependency-dstAccessMask-parameter",
+        668i32 => "VUID-VkSubpassDependency-dependencyFlags-parameter",
+        669i32 => "VUID-VkSubpassDependency2-sType-stype",
+        670i32 => "VUID-VkSubpassDependency2-srcStageMask-parameter",
+        671i32 => "VUID-VkSubpassDependency2-dstStageMask-parameter",
+        672i32 => "VUID-VkSubpassDependency2-srcAccessMask-parameter",
+        673i32 => "VUID-VkSubpassDependency2-dstAccessMask-parameter",
+        674i32 => "VUID-VkSubpassDependency2-dependencyFlags-parameter",
+        675i32 => "VUID-VkSubpassDescription-flags-parameter",
+        676i32 => "VUID-VkSubpassDescription-pipelineBindPoint-parameter",
+        677i32 => "VUID-VkSubpassDescription-pInputAttachments-parameter",
+        678i32 => "VUID-VkSubpassDescription-pColorAttachments-parameter",
+        679i32 => "VUID-VkSubpassDescription-pPreserveAttachments-parameter",
+        680i32 => "VUID-VkSubpassDescription2-sType-stype",
+        681i32 => "VUID-VkSubpassDescription2-flags-parameter",
+        682i32 => "VUID-VkSubpassDescription2-pipelineBindPoint-parameter",
+        683i32 => "VUID-VkSubpassDescription2-pInputAttachments-parameter",
+        684i32 => "VUID-VkSubpassDescription2-pColorAttachments-parameter",
+        685i32 => "VUID-VkSubpassDescription2-pPreserveAttachments-parameter",
+        686i32 => "VUID-VkSubpassDescriptionDepthStencilResolve-sType-stype",
+        687i32 => "VUID-VkSubpassEndInfo-sType-stype",
+        688i32 => "VUID-VkSubresourceHostMemcpySize-sType-stype",
+        689i32 => "VUID-VkSubresourceLayout2-sType-stype",
+        690i32 => "VUID-VkSurfaceCapabilities2EXT-sType-stype",
+        691i32 => "VUID-VkSurfaceCapabilities2EXT-supportedTransforms-parameter",
+        692i32 => "VUID-VkSurfaceCapabilities2EXT-supportedCompositeAlpha-parameter",
+        693i32 => "VUID-VkSurfaceCapabilities2EXT-supportedUsageFlags-parameter",
+        694i32 => "VUID-VkSurfaceCapabilities2EXT-supportedSurfaceCounters-parameter",
+        695i32 => "VUID-VkSurfaceCapabilitiesKHR-supportedTransforms-parameter",
+        696i32 => "VUID-VkSurfaceCapabilitiesKHR-supportedCompositeAlpha-parameter",
+        697i32 => "VUID-VkSurfaceCapabilitiesKHR-supportedUsageFlags-parameter",
+        698i32 => "VUID-VkSurfaceCapabilities2KHR-sType-stype",
+        699i32 => "VUID-VkSurfaceFormatKHR-colorSpace-parameter",
+        700i32 => "VUID-VkSurfaceFormat2KHR-sType-stype",
+        701i32 => "VUID-VkSwapchainCreateInfoKHR-sType-stype",
+        702i32 => "VUID-VkSwapchainCreateInfoKHR-flags-parameter",
+        703i32 => "VUID-VkSwapchainCreateInfoKHR-imageColorSpace-parameter",
+        704i32 => "VUID-VkSwapchainCreateInfoKHR-imageUsage-parameter",
+        705i32 => "VUID-VkSwapchainCreateInfoKHR-imageSharingMode-parameter",
+        706i32 => "VUID-VkSwapchainCreateInfoKHR-pQueueFamilyIndices-parameter",
+        707i32 => "VUID-VkSwapchainCreateInfoKHR-presentMode-parameter",
+        708i32 => "VUID-VkTimelineSemaphoreSubmitInfo-sType-stype",
+        709i32 => "VUID-VkVertexInputBindingDescription-inputRate-parameter",
+        710i32 => "VUID-VkWaylandSurfaceCreateInfoKHR-sType-stype",
+        711i32 => "VUID-VkWaylandSurfaceCreateInfoKHR-flags-zerobitmask",
+        712i32 => "VUID-VkWaylandSurfaceCreateInfoKHR-display-parameter",
+        713i32 => "VUID-VkWaylandSurfaceCreateInfoKHR-surface-parameter",
+        714i32 => "VUID-VkWriteDescriptorSet-sType-stype",
+        715i32 => "VUID-VkWriteDescriptorSet-descriptorType-parameter",
+        716i32 => "VUID-VkWriteDescriptorSet-pImageInfo-parameter",
+        717i32 => "VUID-VkWriteDescriptorSet-pBufferInfo-parameter",
+        718i32 => "VUID-VkWriteDescriptorSet-pTexelBufferView-parameter",
+        719i32 => "VUID-VkWriteDescriptorSetInlineUniformBlock-sType-stype",
+        720i32 => "VUID-VkWriteDescriptorSetInlineUniformBlock-pData-parameter",
+        721i32 => "VUID-VkXcbSurfaceCreateInfoKHR-sType-stype",
+        722i32 => "VUID-VkXcbSurfaceCreateInfoKHR-flags-zerobitmask",
+        723i32 => "VUID-VkXcbSurfaceCreateInfoKHR-connection-parameter",
+        724i32 => "VUID-VkXlibSurfaceCreateInfoKHR-sType-stype",
+        725i32 => "VUID-VkXlibSurfaceCreateInfoKHR-flags-zerobitmask",
+        726i32 => "VUID-VkXlibSurfaceCreateInfoKHR-dpy-parameter",
+        _ => "VUID-unknown-stateless",
+    }
+}

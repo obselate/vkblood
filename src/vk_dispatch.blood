@@ -1,0 +1,1337 @@
+namespace blood_vulkan
+
+// Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk
+// Contains Vulkan 1.0-1.3 core command dispatch table.
+
+@repr(C) @derive(Copy)
+pub struct VkInstanceDispatch {
+    pub vkGetInstanceProcAddr: u64 = 0u64
+    pub vkDestroyInstance: u64 = 0u64
+    pub vkEnumeratePhysicalDevices: u64 = 0u64
+    pub vkGetPhysicalDeviceFeatures: u64 = 0u64
+    pub vkGetPhysicalDeviceFormatProperties: u64 = 0u64
+    pub vkGetPhysicalDeviceImageFormatProperties: u64 = 0u64
+    pub vkGetPhysicalDeviceProperties: u64 = 0u64
+    pub vkGetPhysicalDeviceQueueFamilyProperties: u64 = 0u64
+    pub vkGetPhysicalDeviceMemoryProperties: u64 = 0u64
+    pub vkGetDeviceProcAddr: u64 = 0u64
+    pub vkCreateDevice: u64 = 0u64
+    pub vkEnumerateDeviceExtensionProperties: u64 = 0u64
+    pub vkEnumerateDeviceLayerProperties: u64 = 0u64
+    pub vkGetPhysicalDeviceSparseImageFormatProperties: u64 = 0u64
+    pub vkEnumeratePhysicalDeviceGroups: u64 = 0u64
+    pub vkGetPhysicalDeviceFeatures2: u64 = 0u64
+    pub vkGetPhysicalDeviceProperties2: u64 = 0u64
+    pub vkGetPhysicalDeviceFormatProperties2: u64 = 0u64
+    pub vkGetPhysicalDeviceImageFormatProperties2: u64 = 0u64
+    pub vkGetPhysicalDeviceQueueFamilyProperties2: u64 = 0u64
+    pub vkGetPhysicalDeviceMemoryProperties2: u64 = 0u64
+    pub vkGetPhysicalDeviceSparseImageFormatProperties2: u64 = 0u64
+    pub vkGetPhysicalDeviceExternalBufferProperties: u64 = 0u64
+    pub vkGetPhysicalDeviceExternalFenceProperties: u64 = 0u64
+    pub vkGetPhysicalDeviceExternalSemaphoreProperties: u64 = 0u64
+    pub vkGetPhysicalDeviceToolProperties: u64 = 0u64
+    pub vkDestroySurfaceKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceSurfaceSupportKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceSurfaceCapabilitiesKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceSurfaceFormatsKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceSurfacePresentModesKHR: u64 = 0u64
+    pub vkGetPhysicalDevicePresentRectanglesKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceDisplayPropertiesKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceDisplayPlanePropertiesKHR: u64 = 0u64
+    pub vkGetDisplayPlaneSupportedDisplaysKHR: u64 = 0u64
+    pub vkGetDisplayModePropertiesKHR: u64 = 0u64
+    pub vkCreateDisplayModeKHR: u64 = 0u64
+    pub vkGetDisplayPlaneCapabilitiesKHR: u64 = 0u64
+    pub vkCreateDisplayPlaneSurfaceKHR: u64 = 0u64
+    pub vkCreateXlibSurfaceKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceXlibPresentationSupportKHR: u64 = 0u64
+    pub vkCreateXcbSurfaceKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceXcbPresentationSupportKHR: u64 = 0u64
+    pub vkCreateWaylandSurfaceKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceWaylandPresentationSupportKHR: u64 = 0u64
+    pub vkCreateDebugReportCallbackEXT: u64 = 0u64
+    pub vkDestroyDebugReportCallbackEXT: u64 = 0u64
+    pub vkDebugReportMessageEXT: u64 = 0u64
+    pub vkGetPhysicalDeviceFeatures2KHR: u64 = 0u64
+    pub vkGetPhysicalDeviceProperties2KHR: u64 = 0u64
+    pub vkGetPhysicalDeviceFormatProperties2KHR: u64 = 0u64
+    pub vkGetPhysicalDeviceImageFormatProperties2KHR: u64 = 0u64
+    pub vkGetPhysicalDeviceQueueFamilyProperties2KHR: u64 = 0u64
+    pub vkGetPhysicalDeviceMemoryProperties2KHR: u64 = 0u64
+    pub vkGetPhysicalDeviceSparseImageFormatProperties2KHR: u64 = 0u64
+    pub vkEnumeratePhysicalDeviceGroupsKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceExternalBufferPropertiesKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceExternalSemaphorePropertiesKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceSurfaceCapabilities2EXT: u64 = 0u64
+    pub vkGetPhysicalDeviceExternalFencePropertiesKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceSurfaceCapabilities2KHR: u64 = 0u64
+    pub vkGetPhysicalDeviceSurfaceFormats2KHR: u64 = 0u64
+    pub vkGetPhysicalDeviceDisplayProperties2KHR: u64 = 0u64
+    pub vkGetPhysicalDeviceDisplayPlaneProperties2KHR: u64 = 0u64
+    pub vkGetDisplayModeProperties2KHR: u64 = 0u64
+    pub vkGetDisplayPlaneCapabilities2KHR: u64 = 0u64
+    pub vkCreateDebugUtilsMessengerEXT: u64 = 0u64
+    pub vkDestroyDebugUtilsMessengerEXT: u64 = 0u64
+    pub vkSubmitDebugUtilsMessageEXT: u64 = 0u64
+    pub vkGetPhysicalDeviceToolPropertiesEXT: u64 = 0u64
+    pub vkCreateHeadlessSurfaceEXT: u64 = 0u64
+}
+
+pub fn VkInstanceDispatch.load(gipa: u64, instance: u64) -> VkInstanceDispatch needs { VkIcdDispatch, std.mem.Arena } {
+    let d = VkInstanceDispatch { vkGetInstanceProcAddr: gipa }
+    d.vkDestroyInstance = load_proc(gipa, instance, "vkDestroyInstance")
+    d.vkEnumeratePhysicalDevices = load_proc(gipa, instance, "vkEnumeratePhysicalDevices")
+    d.vkGetPhysicalDeviceFeatures = load_proc(gipa, instance, "vkGetPhysicalDeviceFeatures")
+    d.vkGetPhysicalDeviceFormatProperties = load_proc(gipa, instance, "vkGetPhysicalDeviceFormatProperties")
+    d.vkGetPhysicalDeviceImageFormatProperties = load_proc(gipa, instance, "vkGetPhysicalDeviceImageFormatProperties")
+    d.vkGetPhysicalDeviceProperties = load_proc(gipa, instance, "vkGetPhysicalDeviceProperties")
+    d.vkGetPhysicalDeviceQueueFamilyProperties = load_proc(gipa, instance, "vkGetPhysicalDeviceQueueFamilyProperties")
+    d.vkGetPhysicalDeviceMemoryProperties = load_proc(gipa, instance, "vkGetPhysicalDeviceMemoryProperties")
+    d.vkGetDeviceProcAddr = load_proc(gipa, instance, "vkGetDeviceProcAddr")
+    d.vkCreateDevice = load_proc(gipa, instance, "vkCreateDevice")
+    d.vkEnumerateDeviceExtensionProperties = load_proc(gipa, instance, "vkEnumerateDeviceExtensionProperties")
+    d.vkEnumerateDeviceLayerProperties = load_proc(gipa, instance, "vkEnumerateDeviceLayerProperties")
+    d.vkGetPhysicalDeviceSparseImageFormatProperties = load_proc(gipa, instance, "vkGetPhysicalDeviceSparseImageFormatProperties")
+    d.vkEnumeratePhysicalDeviceGroups = load_proc(gipa, instance, "vkEnumeratePhysicalDeviceGroups")
+    d.vkGetPhysicalDeviceFeatures2 = load_proc(gipa, instance, "vkGetPhysicalDeviceFeatures2")
+    d.vkGetPhysicalDeviceProperties2 = load_proc(gipa, instance, "vkGetPhysicalDeviceProperties2")
+    d.vkGetPhysicalDeviceFormatProperties2 = load_proc(gipa, instance, "vkGetPhysicalDeviceFormatProperties2")
+    d.vkGetPhysicalDeviceImageFormatProperties2 = load_proc(gipa, instance, "vkGetPhysicalDeviceImageFormatProperties2")
+    d.vkGetPhysicalDeviceQueueFamilyProperties2 = load_proc(gipa, instance, "vkGetPhysicalDeviceQueueFamilyProperties2")
+    d.vkGetPhysicalDeviceMemoryProperties2 = load_proc(gipa, instance, "vkGetPhysicalDeviceMemoryProperties2")
+    d.vkGetPhysicalDeviceSparseImageFormatProperties2 = load_proc(gipa, instance, "vkGetPhysicalDeviceSparseImageFormatProperties2")
+    d.vkGetPhysicalDeviceExternalBufferProperties = load_proc(gipa, instance, "vkGetPhysicalDeviceExternalBufferProperties")
+    d.vkGetPhysicalDeviceExternalFenceProperties = load_proc(gipa, instance, "vkGetPhysicalDeviceExternalFenceProperties")
+    d.vkGetPhysicalDeviceExternalSemaphoreProperties = load_proc(gipa, instance, "vkGetPhysicalDeviceExternalSemaphoreProperties")
+    d.vkGetPhysicalDeviceToolProperties = load_proc(gipa, instance, "vkGetPhysicalDeviceToolProperties")
+    d.vkDestroySurfaceKHR = load_proc(gipa, instance, "vkDestroySurfaceKHR")
+    d.vkGetPhysicalDeviceSurfaceSupportKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceSurfaceSupportKHR")
+    d.vkGetPhysicalDeviceSurfaceCapabilitiesKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR")
+    d.vkGetPhysicalDeviceSurfaceFormatsKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceSurfaceFormatsKHR")
+    d.vkGetPhysicalDeviceSurfacePresentModesKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceSurfacePresentModesKHR")
+    d.vkGetPhysicalDevicePresentRectanglesKHR = load_proc(gipa, instance, "vkGetPhysicalDevicePresentRectanglesKHR")
+    d.vkGetPhysicalDeviceDisplayPropertiesKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceDisplayPropertiesKHR")
+    d.vkGetPhysicalDeviceDisplayPlanePropertiesKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceDisplayPlanePropertiesKHR")
+    d.vkGetDisplayPlaneSupportedDisplaysKHR = load_proc(gipa, instance, "vkGetDisplayPlaneSupportedDisplaysKHR")
+    d.vkGetDisplayModePropertiesKHR = load_proc(gipa, instance, "vkGetDisplayModePropertiesKHR")
+    d.vkCreateDisplayModeKHR = load_proc(gipa, instance, "vkCreateDisplayModeKHR")
+    d.vkGetDisplayPlaneCapabilitiesKHR = load_proc(gipa, instance, "vkGetDisplayPlaneCapabilitiesKHR")
+    d.vkCreateDisplayPlaneSurfaceKHR = load_proc(gipa, instance, "vkCreateDisplayPlaneSurfaceKHR")
+    d.vkCreateXlibSurfaceKHR = load_proc(gipa, instance, "vkCreateXlibSurfaceKHR")
+    d.vkGetPhysicalDeviceXlibPresentationSupportKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceXlibPresentationSupportKHR")
+    d.vkCreateXcbSurfaceKHR = load_proc(gipa, instance, "vkCreateXcbSurfaceKHR")
+    d.vkGetPhysicalDeviceXcbPresentationSupportKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceXcbPresentationSupportKHR")
+    d.vkCreateWaylandSurfaceKHR = load_proc(gipa, instance, "vkCreateWaylandSurfaceKHR")
+    d.vkGetPhysicalDeviceWaylandPresentationSupportKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceWaylandPresentationSupportKHR")
+    d.vkCreateDebugReportCallbackEXT = load_proc(gipa, instance, "vkCreateDebugReportCallbackEXT")
+    d.vkDestroyDebugReportCallbackEXT = load_proc(gipa, instance, "vkDestroyDebugReportCallbackEXT")
+    d.vkDebugReportMessageEXT = load_proc(gipa, instance, "vkDebugReportMessageEXT")
+    d.vkGetPhysicalDeviceFeatures2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceFeatures2KHR")
+    d.vkGetPhysicalDeviceProperties2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceProperties2KHR")
+    d.vkGetPhysicalDeviceFormatProperties2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceFormatProperties2KHR")
+    d.vkGetPhysicalDeviceImageFormatProperties2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceImageFormatProperties2KHR")
+    d.vkGetPhysicalDeviceQueueFamilyProperties2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceQueueFamilyProperties2KHR")
+    d.vkGetPhysicalDeviceMemoryProperties2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceMemoryProperties2KHR")
+    d.vkGetPhysicalDeviceSparseImageFormatProperties2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceSparseImageFormatProperties2KHR")
+    d.vkEnumeratePhysicalDeviceGroupsKHR = load_proc(gipa, instance, "vkEnumeratePhysicalDeviceGroupsKHR")
+    d.vkGetPhysicalDeviceExternalBufferPropertiesKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceExternalBufferPropertiesKHR")
+    d.vkGetPhysicalDeviceExternalSemaphorePropertiesKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceExternalSemaphorePropertiesKHR")
+    d.vkGetPhysicalDeviceSurfaceCapabilities2EXT = load_proc(gipa, instance, "vkGetPhysicalDeviceSurfaceCapabilities2EXT")
+    d.vkGetPhysicalDeviceExternalFencePropertiesKHR = load_proc(gipa, instance, "vkGetPhysicalDeviceExternalFencePropertiesKHR")
+    d.vkGetPhysicalDeviceSurfaceCapabilities2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceSurfaceCapabilities2KHR")
+    d.vkGetPhysicalDeviceSurfaceFormats2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceSurfaceFormats2KHR")
+    d.vkGetPhysicalDeviceDisplayProperties2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceDisplayProperties2KHR")
+    d.vkGetPhysicalDeviceDisplayPlaneProperties2KHR = load_proc(gipa, instance, "vkGetPhysicalDeviceDisplayPlaneProperties2KHR")
+    d.vkGetDisplayModeProperties2KHR = load_proc(gipa, instance, "vkGetDisplayModeProperties2KHR")
+    d.vkGetDisplayPlaneCapabilities2KHR = load_proc(gipa, instance, "vkGetDisplayPlaneCapabilities2KHR")
+    d.vkCreateDebugUtilsMessengerEXT = load_proc(gipa, instance, "vkCreateDebugUtilsMessengerEXT")
+    d.vkDestroyDebugUtilsMessengerEXT = load_proc(gipa, instance, "vkDestroyDebugUtilsMessengerEXT")
+    d.vkSubmitDebugUtilsMessageEXT = load_proc(gipa, instance, "vkSubmitDebugUtilsMessageEXT")
+    d.vkGetPhysicalDeviceToolPropertiesEXT = load_proc(gipa, instance, "vkGetPhysicalDeviceToolPropertiesEXT")
+    d.vkCreateHeadlessSurfaceEXT = load_proc(gipa, instance, "vkCreateHeadlessSurfaceEXT")
+    d
+}
+
+@repr(C) @derive(Copy)
+pub struct VkDeviceDispatch {
+    pub vkDestroyDevice: u64 = 0u64
+    pub vkGetDeviceQueue: u64 = 0u64
+    pub vkQueueSubmit: u64 = 0u64
+    pub vkQueueWaitIdle: u64 = 0u64
+    pub vkDeviceWaitIdle: u64 = 0u64
+    pub vkAllocateMemory: u64 = 0u64
+    pub vkFreeMemory: u64 = 0u64
+    pub vkMapMemory: u64 = 0u64
+    pub vkUnmapMemory: u64 = 0u64
+    pub vkFlushMappedMemoryRanges: u64 = 0u64
+    pub vkInvalidateMappedMemoryRanges: u64 = 0u64
+    pub vkGetDeviceMemoryCommitment: u64 = 0u64
+    pub vkBindBufferMemory: u64 = 0u64
+    pub vkBindImageMemory: u64 = 0u64
+    pub vkGetBufferMemoryRequirements: u64 = 0u64
+    pub vkGetImageMemoryRequirements: u64 = 0u64
+    pub vkGetImageSparseMemoryRequirements: u64 = 0u64
+    pub vkQueueBindSparse: u64 = 0u64
+    pub vkCreateFence: u64 = 0u64
+    pub vkDestroyFence: u64 = 0u64
+    pub vkResetFences: u64 = 0u64
+    pub vkGetFenceStatus: u64 = 0u64
+    pub vkWaitForFences: u64 = 0u64
+    pub vkCreateSemaphore: u64 = 0u64
+    pub vkDestroySemaphore: u64 = 0u64
+    pub vkCreateQueryPool: u64 = 0u64
+    pub vkDestroyQueryPool: u64 = 0u64
+    pub vkGetQueryPoolResults: u64 = 0u64
+    pub vkCreateBuffer: u64 = 0u64
+    pub vkDestroyBuffer: u64 = 0u64
+    pub vkCreateImage: u64 = 0u64
+    pub vkDestroyImage: u64 = 0u64
+    pub vkGetImageSubresourceLayout: u64 = 0u64
+    pub vkCreateImageView: u64 = 0u64
+    pub vkDestroyImageView: u64 = 0u64
+    pub vkCreateCommandPool: u64 = 0u64
+    pub vkDestroyCommandPool: u64 = 0u64
+    pub vkResetCommandPool: u64 = 0u64
+    pub vkAllocateCommandBuffers: u64 = 0u64
+    pub vkFreeCommandBuffers: u64 = 0u64
+    pub vkBeginCommandBuffer: u64 = 0u64
+    pub vkEndCommandBuffer: u64 = 0u64
+    pub vkResetCommandBuffer: u64 = 0u64
+    pub vkCmdCopyBuffer: u64 = 0u64
+    pub vkCmdCopyImage: u64 = 0u64
+    pub vkCmdCopyBufferToImage: u64 = 0u64
+    pub vkCmdCopyImageToBuffer: u64 = 0u64
+    pub vkCmdUpdateBuffer: u64 = 0u64
+    pub vkCmdFillBuffer: u64 = 0u64
+    pub vkCmdPipelineBarrier: u64 = 0u64
+    pub vkCmdBeginQuery: u64 = 0u64
+    pub vkCmdEndQuery: u64 = 0u64
+    pub vkCmdResetQueryPool: u64 = 0u64
+    pub vkCmdWriteTimestamp: u64 = 0u64
+    pub vkCmdCopyQueryPoolResults: u64 = 0u64
+    pub vkCmdExecuteCommands: u64 = 0u64
+    pub vkCreateEvent: u64 = 0u64
+    pub vkDestroyEvent: u64 = 0u64
+    pub vkGetEventStatus: u64 = 0u64
+    pub vkSetEvent: u64 = 0u64
+    pub vkResetEvent: u64 = 0u64
+    pub vkCreateBufferView: u64 = 0u64
+    pub vkDestroyBufferView: u64 = 0u64
+    pub vkCreateShaderModule: u64 = 0u64
+    pub vkDestroyShaderModule: u64 = 0u64
+    pub vkCreatePipelineCache: u64 = 0u64
+    pub vkDestroyPipelineCache: u64 = 0u64
+    pub vkGetPipelineCacheData: u64 = 0u64
+    pub vkMergePipelineCaches: u64 = 0u64
+    pub vkCreateComputePipelines: u64 = 0u64
+    pub vkDestroyPipeline: u64 = 0u64
+    pub vkCreatePipelineLayout: u64 = 0u64
+    pub vkDestroyPipelineLayout: u64 = 0u64
+    pub vkCreateSampler: u64 = 0u64
+    pub vkDestroySampler: u64 = 0u64
+    pub vkCreateDescriptorSetLayout: u64 = 0u64
+    pub vkDestroyDescriptorSetLayout: u64 = 0u64
+    pub vkCreateDescriptorPool: u64 = 0u64
+    pub vkDestroyDescriptorPool: u64 = 0u64
+    pub vkResetDescriptorPool: u64 = 0u64
+    pub vkAllocateDescriptorSets: u64 = 0u64
+    pub vkFreeDescriptorSets: u64 = 0u64
+    pub vkUpdateDescriptorSets: u64 = 0u64
+    pub vkCmdBindPipeline: u64 = 0u64
+    pub vkCmdBindDescriptorSets: u64 = 0u64
+    pub vkCmdClearColorImage: u64 = 0u64
+    pub vkCmdDispatch: u64 = 0u64
+    pub vkCmdDispatchIndirect: u64 = 0u64
+    pub vkCmdSetEvent: u64 = 0u64
+    pub vkCmdResetEvent: u64 = 0u64
+    pub vkCmdWaitEvents: u64 = 0u64
+    pub vkCmdPushConstants: u64 = 0u64
+    pub vkCreateGraphicsPipelines: u64 = 0u64
+    pub vkCreateFramebuffer: u64 = 0u64
+    pub vkDestroyFramebuffer: u64 = 0u64
+    pub vkCreateRenderPass: u64 = 0u64
+    pub vkDestroyRenderPass: u64 = 0u64
+    pub vkGetRenderAreaGranularity: u64 = 0u64
+    pub vkCmdSetViewport: u64 = 0u64
+    pub vkCmdSetScissor: u64 = 0u64
+    pub vkCmdSetLineWidth: u64 = 0u64
+    pub vkCmdSetDepthBias: u64 = 0u64
+    pub vkCmdSetBlendConstants: u64 = 0u64
+    pub vkCmdSetDepthBounds: u64 = 0u64
+    pub vkCmdSetStencilCompareMask: u64 = 0u64
+    pub vkCmdSetStencilWriteMask: u64 = 0u64
+    pub vkCmdSetStencilReference: u64 = 0u64
+    pub vkCmdBindIndexBuffer: u64 = 0u64
+    pub vkCmdBindVertexBuffers: u64 = 0u64
+    pub vkCmdDraw: u64 = 0u64
+    pub vkCmdDrawIndexed: u64 = 0u64
+    pub vkCmdDrawIndirect: u64 = 0u64
+    pub vkCmdDrawIndexedIndirect: u64 = 0u64
+    pub vkCmdBlitImage: u64 = 0u64
+    pub vkCmdClearDepthStencilImage: u64 = 0u64
+    pub vkCmdClearAttachments: u64 = 0u64
+    pub vkCmdResolveImage: u64 = 0u64
+    pub vkCmdBeginRenderPass: u64 = 0u64
+    pub vkCmdNextSubpass: u64 = 0u64
+    pub vkCmdEndRenderPass: u64 = 0u64
+    pub vkBindBufferMemory2: u64 = 0u64
+    pub vkBindImageMemory2: u64 = 0u64
+    pub vkGetDeviceGroupPeerMemoryFeatures: u64 = 0u64
+    pub vkCmdSetDeviceMask: u64 = 0u64
+    pub vkGetImageMemoryRequirements2: u64 = 0u64
+    pub vkGetBufferMemoryRequirements2: u64 = 0u64
+    pub vkGetImageSparseMemoryRequirements2: u64 = 0u64
+    pub vkTrimCommandPool: u64 = 0u64
+    pub vkGetDeviceQueue2: u64 = 0u64
+    pub vkCmdDispatchBase: u64 = 0u64
+    pub vkCreateDescriptorUpdateTemplate: u64 = 0u64
+    pub vkDestroyDescriptorUpdateTemplate: u64 = 0u64
+    pub vkUpdateDescriptorSetWithTemplate: u64 = 0u64
+    pub vkGetDescriptorSetLayoutSupport: u64 = 0u64
+    pub vkCreateSamplerYcbcrConversion: u64 = 0u64
+    pub vkDestroySamplerYcbcrConversion: u64 = 0u64
+    pub vkResetQueryPool: u64 = 0u64
+    pub vkGetSemaphoreCounterValue: u64 = 0u64
+    pub vkWaitSemaphores: u64 = 0u64
+    pub vkSignalSemaphore: u64 = 0u64
+    pub vkGetBufferDeviceAddress: u64 = 0u64
+    pub vkGetBufferOpaqueCaptureAddress: u64 = 0u64
+    pub vkGetDeviceMemoryOpaqueCaptureAddress: u64 = 0u64
+    pub vkCmdDrawIndirectCount: u64 = 0u64
+    pub vkCmdDrawIndexedIndirectCount: u64 = 0u64
+    pub vkCreateRenderPass2: u64 = 0u64
+    pub vkCmdBeginRenderPass2: u64 = 0u64
+    pub vkCmdNextSubpass2: u64 = 0u64
+    pub vkCmdEndRenderPass2: u64 = 0u64
+    pub vkCreatePrivateDataSlot: u64 = 0u64
+    pub vkDestroyPrivateDataSlot: u64 = 0u64
+    pub vkSetPrivateData: u64 = 0u64
+    pub vkGetPrivateData: u64 = 0u64
+    pub vkCmdPipelineBarrier2: u64 = 0u64
+    pub vkCmdWriteTimestamp2: u64 = 0u64
+    pub vkQueueSubmit2: u64 = 0u64
+    pub vkCmdCopyBuffer2: u64 = 0u64
+    pub vkCmdCopyImage2: u64 = 0u64
+    pub vkCmdCopyBufferToImage2: u64 = 0u64
+    pub vkCmdCopyImageToBuffer2: u64 = 0u64
+    pub vkGetDeviceBufferMemoryRequirements: u64 = 0u64
+    pub vkGetDeviceImageMemoryRequirements: u64 = 0u64
+    pub vkGetDeviceImageSparseMemoryRequirements: u64 = 0u64
+    pub vkCmdSetEvent2: u64 = 0u64
+    pub vkCmdResetEvent2: u64 = 0u64
+    pub vkCmdWaitEvents2: u64 = 0u64
+    pub vkCmdBlitImage2: u64 = 0u64
+    pub vkCmdResolveImage2: u64 = 0u64
+    pub vkCmdBeginRendering: u64 = 0u64
+    pub vkCmdEndRendering: u64 = 0u64
+    pub vkCmdSetCullMode: u64 = 0u64
+    pub vkCmdSetFrontFace: u64 = 0u64
+    pub vkCmdSetPrimitiveTopology: u64 = 0u64
+    pub vkCmdSetViewportWithCount: u64 = 0u64
+    pub vkCmdSetScissorWithCount: u64 = 0u64
+    pub vkCmdBindVertexBuffers2: u64 = 0u64
+    pub vkCmdSetDepthTestEnable: u64 = 0u64
+    pub vkCmdSetDepthWriteEnable: u64 = 0u64
+    pub vkCmdSetDepthCompareOp: u64 = 0u64
+    pub vkCmdSetDepthBoundsTestEnable: u64 = 0u64
+    pub vkCmdSetStencilTestEnable: u64 = 0u64
+    pub vkCmdSetStencilOp: u64 = 0u64
+    pub vkCmdSetRasterizerDiscardEnable: u64 = 0u64
+    pub vkCmdSetDepthBiasEnable: u64 = 0u64
+    pub vkCmdSetPrimitiveRestartEnable: u64 = 0u64
+    pub vkMapMemory2: u64 = 0u64
+    pub vkUnmapMemory2: u64 = 0u64
+    pub vkGetDeviceImageSubresourceLayout: u64 = 0u64
+    pub vkGetImageSubresourceLayout2: u64 = 0u64
+    pub vkCopyMemoryToImage: u64 = 0u64
+    pub vkCopyImageToMemory: u64 = 0u64
+    pub vkCopyImageToImage: u64 = 0u64
+    pub vkTransitionImageLayout: u64 = 0u64
+    pub vkCmdPushDescriptorSet: u64 = 0u64
+    pub vkCmdPushDescriptorSetWithTemplate: u64 = 0u64
+    pub vkCmdBindDescriptorSets2: u64 = 0u64
+    pub vkCmdPushConstants2: u64 = 0u64
+    pub vkCmdPushDescriptorSet2: u64 = 0u64
+    pub vkCmdPushDescriptorSetWithTemplate2: u64 = 0u64
+    pub vkCmdSetLineStipple: u64 = 0u64
+    pub vkCmdBindIndexBuffer2: u64 = 0u64
+    pub vkGetRenderingAreaGranularity: u64 = 0u64
+    pub vkCmdSetRenderingAttachmentLocations: u64 = 0u64
+    pub vkCmdSetRenderingInputAttachmentIndices: u64 = 0u64
+    pub vkCreateSwapchainKHR: u64 = 0u64
+    pub vkDestroySwapchainKHR: u64 = 0u64
+    pub vkGetSwapchainImagesKHR: u64 = 0u64
+    pub vkAcquireNextImageKHR: u64 = 0u64
+    pub vkQueuePresentKHR: u64 = 0u64
+    pub vkGetDeviceGroupPresentCapabilitiesKHR: u64 = 0u64
+    pub vkGetDeviceGroupSurfacePresentModesKHR: u64 = 0u64
+    pub vkAcquireNextImage2KHR: u64 = 0u64
+    pub vkCreateSharedSwapchainsKHR: u64 = 0u64
+    pub vkCmdBeginRenderingKHR: u64 = 0u64
+    pub vkCmdEndRenderingKHR: u64 = 0u64
+    pub vkTrimCommandPoolKHR: u64 = 0u64
+    pub vkGetMemoryFdKHR: u64 = 0u64
+    pub vkGetMemoryFdPropertiesKHR: u64 = 0u64
+    pub vkCmdPushDescriptorSetKHR: u64 = 0u64
+    pub vkCmdPushDescriptorSetWithTemplateKHR: u64 = 0u64
+    pub vkCreateRenderPass2KHR: u64 = 0u64
+    pub vkCmdBeginRenderPass2KHR: u64 = 0u64
+    pub vkCmdNextSubpass2KHR: u64 = 0u64
+    pub vkCmdEndRenderPass2KHR: u64 = 0u64
+    pub vkSetDebugUtilsObjectNameEXT: u64 = 0u64
+    pub vkSetDebugUtilsObjectTagEXT: u64 = 0u64
+    pub vkQueueBeginDebugUtilsLabelEXT: u64 = 0u64
+    pub vkQueueEndDebugUtilsLabelEXT: u64 = 0u64
+    pub vkQueueInsertDebugUtilsLabelEXT: u64 = 0u64
+    pub vkCmdBeginDebugUtilsLabelEXT: u64 = 0u64
+    pub vkCmdEndDebugUtilsLabelEXT: u64 = 0u64
+    pub vkCmdInsertDebugUtilsLabelEXT: u64 = 0u64
+    pub vkGetDescriptorSetLayoutSupportKHR: u64 = 0u64
+    pub vkGetSemaphoreCounterValueKHR: u64 = 0u64
+    pub vkWaitSemaphoresKHR: u64 = 0u64
+    pub vkSignalSemaphoreKHR: u64 = 0u64
+    pub vkGetBufferDeviceAddressKHR: u64 = 0u64
+    pub vkGetBufferOpaqueCaptureAddressKHR: u64 = 0u64
+    pub vkGetDeviceMemoryOpaqueCaptureAddressKHR: u64 = 0u64
+    pub vkCmdSetEvent2KHR: u64 = 0u64
+    pub vkCmdResetEvent2KHR: u64 = 0u64
+    pub vkCmdWaitEvents2KHR: u64 = 0u64
+    pub vkCmdPipelineBarrier2KHR: u64 = 0u64
+    pub vkCmdWriteTimestamp2KHR: u64 = 0u64
+    pub vkQueueSubmit2KHR: u64 = 0u64
+    pub vkCmdCopyBuffer2KHR: u64 = 0u64
+    pub vkCmdCopyImage2KHR: u64 = 0u64
+    pub vkCmdCopyBufferToImage2KHR: u64 = 0u64
+    pub vkCmdCopyImageToBuffer2KHR: u64 = 0u64
+    pub vkCmdBlitImage2KHR: u64 = 0u64
+    pub vkCmdResolveImage2KHR: u64 = 0u64
+    pub vkGetDeviceBufferMemoryRequirementsKHR: u64 = 0u64
+    pub vkGetDeviceImageMemoryRequirementsKHR: u64 = 0u64
+    pub vkGetDeviceImageSparseMemoryRequirementsKHR: u64 = 0u64
+}
+
+pub fn VkDeviceDispatch.load(gdpa: u64, device: u64) -> VkDeviceDispatch needs { VkIcdDispatch, std.mem.Arena } {
+    let d = VkDeviceDispatch {}
+    d.vkDestroyDevice = load_proc(gdpa, device, "vkDestroyDevice")
+    d.vkGetDeviceQueue = load_proc(gdpa, device, "vkGetDeviceQueue")
+    d.vkQueueSubmit = load_proc(gdpa, device, "vkQueueSubmit")
+    d.vkQueueWaitIdle = load_proc(gdpa, device, "vkQueueWaitIdle")
+    d.vkDeviceWaitIdle = load_proc(gdpa, device, "vkDeviceWaitIdle")
+    d.vkAllocateMemory = load_proc(gdpa, device, "vkAllocateMemory")
+    d.vkFreeMemory = load_proc(gdpa, device, "vkFreeMemory")
+    d.vkMapMemory = load_proc(gdpa, device, "vkMapMemory")
+    d.vkUnmapMemory = load_proc(gdpa, device, "vkUnmapMemory")
+    d.vkFlushMappedMemoryRanges = load_proc(gdpa, device, "vkFlushMappedMemoryRanges")
+    d.vkInvalidateMappedMemoryRanges = load_proc(gdpa, device, "vkInvalidateMappedMemoryRanges")
+    d.vkGetDeviceMemoryCommitment = load_proc(gdpa, device, "vkGetDeviceMemoryCommitment")
+    d.vkBindBufferMemory = load_proc(gdpa, device, "vkBindBufferMemory")
+    d.vkBindImageMemory = load_proc(gdpa, device, "vkBindImageMemory")
+    d.vkGetBufferMemoryRequirements = load_proc(gdpa, device, "vkGetBufferMemoryRequirements")
+    d.vkGetImageMemoryRequirements = load_proc(gdpa, device, "vkGetImageMemoryRequirements")
+    d.vkGetImageSparseMemoryRequirements = load_proc(gdpa, device, "vkGetImageSparseMemoryRequirements")
+    d.vkQueueBindSparse = load_proc(gdpa, device, "vkQueueBindSparse")
+    d.vkCreateFence = load_proc(gdpa, device, "vkCreateFence")
+    d.vkDestroyFence = load_proc(gdpa, device, "vkDestroyFence")
+    d.vkResetFences = load_proc(gdpa, device, "vkResetFences")
+    d.vkGetFenceStatus = load_proc(gdpa, device, "vkGetFenceStatus")
+    d.vkWaitForFences = load_proc(gdpa, device, "vkWaitForFences")
+    d.vkCreateSemaphore = load_proc(gdpa, device, "vkCreateSemaphore")
+    d.vkDestroySemaphore = load_proc(gdpa, device, "vkDestroySemaphore")
+    d.vkCreateQueryPool = load_proc(gdpa, device, "vkCreateQueryPool")
+    d.vkDestroyQueryPool = load_proc(gdpa, device, "vkDestroyQueryPool")
+    d.vkGetQueryPoolResults = load_proc(gdpa, device, "vkGetQueryPoolResults")
+    d.vkCreateBuffer = load_proc(gdpa, device, "vkCreateBuffer")
+    d.vkDestroyBuffer = load_proc(gdpa, device, "vkDestroyBuffer")
+    d.vkCreateImage = load_proc(gdpa, device, "vkCreateImage")
+    d.vkDestroyImage = load_proc(gdpa, device, "vkDestroyImage")
+    d.vkGetImageSubresourceLayout = load_proc(gdpa, device, "vkGetImageSubresourceLayout")
+    d.vkCreateImageView = load_proc(gdpa, device, "vkCreateImageView")
+    d.vkDestroyImageView = load_proc(gdpa, device, "vkDestroyImageView")
+    d.vkCreateCommandPool = load_proc(gdpa, device, "vkCreateCommandPool")
+    d.vkDestroyCommandPool = load_proc(gdpa, device, "vkDestroyCommandPool")
+    d.vkResetCommandPool = load_proc(gdpa, device, "vkResetCommandPool")
+    d.vkAllocateCommandBuffers = load_proc(gdpa, device, "vkAllocateCommandBuffers")
+    d.vkFreeCommandBuffers = load_proc(gdpa, device, "vkFreeCommandBuffers")
+    d.vkBeginCommandBuffer = load_proc(gdpa, device, "vkBeginCommandBuffer")
+    d.vkEndCommandBuffer = load_proc(gdpa, device, "vkEndCommandBuffer")
+    d.vkResetCommandBuffer = load_proc(gdpa, device, "vkResetCommandBuffer")
+    d.vkCmdCopyBuffer = load_proc(gdpa, device, "vkCmdCopyBuffer")
+    d.vkCmdCopyImage = load_proc(gdpa, device, "vkCmdCopyImage")
+    d.vkCmdCopyBufferToImage = load_proc(gdpa, device, "vkCmdCopyBufferToImage")
+    d.vkCmdCopyImageToBuffer = load_proc(gdpa, device, "vkCmdCopyImageToBuffer")
+    d.vkCmdUpdateBuffer = load_proc(gdpa, device, "vkCmdUpdateBuffer")
+    d.vkCmdFillBuffer = load_proc(gdpa, device, "vkCmdFillBuffer")
+    d.vkCmdPipelineBarrier = load_proc(gdpa, device, "vkCmdPipelineBarrier")
+    d.vkCmdBeginQuery = load_proc(gdpa, device, "vkCmdBeginQuery")
+    d.vkCmdEndQuery = load_proc(gdpa, device, "vkCmdEndQuery")
+    d.vkCmdResetQueryPool = load_proc(gdpa, device, "vkCmdResetQueryPool")
+    d.vkCmdWriteTimestamp = load_proc(gdpa, device, "vkCmdWriteTimestamp")
+    d.vkCmdCopyQueryPoolResults = load_proc(gdpa, device, "vkCmdCopyQueryPoolResults")
+    d.vkCmdExecuteCommands = load_proc(gdpa, device, "vkCmdExecuteCommands")
+    d.vkCreateEvent = load_proc(gdpa, device, "vkCreateEvent")
+    d.vkDestroyEvent = load_proc(gdpa, device, "vkDestroyEvent")
+    d.vkGetEventStatus = load_proc(gdpa, device, "vkGetEventStatus")
+    d.vkSetEvent = load_proc(gdpa, device, "vkSetEvent")
+    d.vkResetEvent = load_proc(gdpa, device, "vkResetEvent")
+    d.vkCreateBufferView = load_proc(gdpa, device, "vkCreateBufferView")
+    d.vkDestroyBufferView = load_proc(gdpa, device, "vkDestroyBufferView")
+    d.vkCreateShaderModule = load_proc(gdpa, device, "vkCreateShaderModule")
+    d.vkDestroyShaderModule = load_proc(gdpa, device, "vkDestroyShaderModule")
+    d.vkCreatePipelineCache = load_proc(gdpa, device, "vkCreatePipelineCache")
+    d.vkDestroyPipelineCache = load_proc(gdpa, device, "vkDestroyPipelineCache")
+    d.vkGetPipelineCacheData = load_proc(gdpa, device, "vkGetPipelineCacheData")
+    d.vkMergePipelineCaches = load_proc(gdpa, device, "vkMergePipelineCaches")
+    d.vkCreateComputePipelines = load_proc(gdpa, device, "vkCreateComputePipelines")
+    d.vkDestroyPipeline = load_proc(gdpa, device, "vkDestroyPipeline")
+    d.vkCreatePipelineLayout = load_proc(gdpa, device, "vkCreatePipelineLayout")
+    d.vkDestroyPipelineLayout = load_proc(gdpa, device, "vkDestroyPipelineLayout")
+    d.vkCreateSampler = load_proc(gdpa, device, "vkCreateSampler")
+    d.vkDestroySampler = load_proc(gdpa, device, "vkDestroySampler")
+    d.vkCreateDescriptorSetLayout = load_proc(gdpa, device, "vkCreateDescriptorSetLayout")
+    d.vkDestroyDescriptorSetLayout = load_proc(gdpa, device, "vkDestroyDescriptorSetLayout")
+    d.vkCreateDescriptorPool = load_proc(gdpa, device, "vkCreateDescriptorPool")
+    d.vkDestroyDescriptorPool = load_proc(gdpa, device, "vkDestroyDescriptorPool")
+    d.vkResetDescriptorPool = load_proc(gdpa, device, "vkResetDescriptorPool")
+    d.vkAllocateDescriptorSets = load_proc(gdpa, device, "vkAllocateDescriptorSets")
+    d.vkFreeDescriptorSets = load_proc(gdpa, device, "vkFreeDescriptorSets")
+    d.vkUpdateDescriptorSets = load_proc(gdpa, device, "vkUpdateDescriptorSets")
+    d.vkCmdBindPipeline = load_proc(gdpa, device, "vkCmdBindPipeline")
+    d.vkCmdBindDescriptorSets = load_proc(gdpa, device, "vkCmdBindDescriptorSets")
+    d.vkCmdClearColorImage = load_proc(gdpa, device, "vkCmdClearColorImage")
+    d.vkCmdDispatch = load_proc(gdpa, device, "vkCmdDispatch")
+    d.vkCmdDispatchIndirect = load_proc(gdpa, device, "vkCmdDispatchIndirect")
+    d.vkCmdSetEvent = load_proc(gdpa, device, "vkCmdSetEvent")
+    d.vkCmdResetEvent = load_proc(gdpa, device, "vkCmdResetEvent")
+    d.vkCmdWaitEvents = load_proc(gdpa, device, "vkCmdWaitEvents")
+    d.vkCmdPushConstants = load_proc(gdpa, device, "vkCmdPushConstants")
+    d.vkCreateGraphicsPipelines = load_proc(gdpa, device, "vkCreateGraphicsPipelines")
+    d.vkCreateFramebuffer = load_proc(gdpa, device, "vkCreateFramebuffer")
+    d.vkDestroyFramebuffer = load_proc(gdpa, device, "vkDestroyFramebuffer")
+    d.vkCreateRenderPass = load_proc(gdpa, device, "vkCreateRenderPass")
+    d.vkDestroyRenderPass = load_proc(gdpa, device, "vkDestroyRenderPass")
+    d.vkGetRenderAreaGranularity = load_proc(gdpa, device, "vkGetRenderAreaGranularity")
+    d.vkCmdSetViewport = load_proc(gdpa, device, "vkCmdSetViewport")
+    d.vkCmdSetScissor = load_proc(gdpa, device, "vkCmdSetScissor")
+    d.vkCmdSetLineWidth = load_proc(gdpa, device, "vkCmdSetLineWidth")
+    d.vkCmdSetDepthBias = load_proc(gdpa, device, "vkCmdSetDepthBias")
+    d.vkCmdSetBlendConstants = load_proc(gdpa, device, "vkCmdSetBlendConstants")
+    d.vkCmdSetDepthBounds = load_proc(gdpa, device, "vkCmdSetDepthBounds")
+    d.vkCmdSetStencilCompareMask = load_proc(gdpa, device, "vkCmdSetStencilCompareMask")
+    d.vkCmdSetStencilWriteMask = load_proc(gdpa, device, "vkCmdSetStencilWriteMask")
+    d.vkCmdSetStencilReference = load_proc(gdpa, device, "vkCmdSetStencilReference")
+    d.vkCmdBindIndexBuffer = load_proc(gdpa, device, "vkCmdBindIndexBuffer")
+    d.vkCmdBindVertexBuffers = load_proc(gdpa, device, "vkCmdBindVertexBuffers")
+    d.vkCmdDraw = load_proc(gdpa, device, "vkCmdDraw")
+    d.vkCmdDrawIndexed = load_proc(gdpa, device, "vkCmdDrawIndexed")
+    d.vkCmdDrawIndirect = load_proc(gdpa, device, "vkCmdDrawIndirect")
+    d.vkCmdDrawIndexedIndirect = load_proc(gdpa, device, "vkCmdDrawIndexedIndirect")
+    d.vkCmdBlitImage = load_proc(gdpa, device, "vkCmdBlitImage")
+    d.vkCmdClearDepthStencilImage = load_proc(gdpa, device, "vkCmdClearDepthStencilImage")
+    d.vkCmdClearAttachments = load_proc(gdpa, device, "vkCmdClearAttachments")
+    d.vkCmdResolveImage = load_proc(gdpa, device, "vkCmdResolveImage")
+    d.vkCmdBeginRenderPass = load_proc(gdpa, device, "vkCmdBeginRenderPass")
+    d.vkCmdNextSubpass = load_proc(gdpa, device, "vkCmdNextSubpass")
+    d.vkCmdEndRenderPass = load_proc(gdpa, device, "vkCmdEndRenderPass")
+    d.vkBindBufferMemory2 = load_proc(gdpa, device, "vkBindBufferMemory2")
+    d.vkBindImageMemory2 = load_proc(gdpa, device, "vkBindImageMemory2")
+    d.vkGetDeviceGroupPeerMemoryFeatures = load_proc(gdpa, device, "vkGetDeviceGroupPeerMemoryFeatures")
+    d.vkCmdSetDeviceMask = load_proc(gdpa, device, "vkCmdSetDeviceMask")
+    d.vkGetImageMemoryRequirements2 = load_proc(gdpa, device, "vkGetImageMemoryRequirements2")
+    d.vkGetBufferMemoryRequirements2 = load_proc(gdpa, device, "vkGetBufferMemoryRequirements2")
+    d.vkGetImageSparseMemoryRequirements2 = load_proc(gdpa, device, "vkGetImageSparseMemoryRequirements2")
+    d.vkTrimCommandPool = load_proc(gdpa, device, "vkTrimCommandPool")
+    d.vkGetDeviceQueue2 = load_proc(gdpa, device, "vkGetDeviceQueue2")
+    d.vkCmdDispatchBase = load_proc(gdpa, device, "vkCmdDispatchBase")
+    d.vkCreateDescriptorUpdateTemplate = load_proc(gdpa, device, "vkCreateDescriptorUpdateTemplate")
+    d.vkDestroyDescriptorUpdateTemplate = load_proc(gdpa, device, "vkDestroyDescriptorUpdateTemplate")
+    d.vkUpdateDescriptorSetWithTemplate = load_proc(gdpa, device, "vkUpdateDescriptorSetWithTemplate")
+    d.vkGetDescriptorSetLayoutSupport = load_proc(gdpa, device, "vkGetDescriptorSetLayoutSupport")
+    d.vkCreateSamplerYcbcrConversion = load_proc(gdpa, device, "vkCreateSamplerYcbcrConversion")
+    d.vkDestroySamplerYcbcrConversion = load_proc(gdpa, device, "vkDestroySamplerYcbcrConversion")
+    d.vkResetQueryPool = load_proc(gdpa, device, "vkResetQueryPool")
+    d.vkGetSemaphoreCounterValue = load_proc(gdpa, device, "vkGetSemaphoreCounterValue")
+    d.vkWaitSemaphores = load_proc(gdpa, device, "vkWaitSemaphores")
+    d.vkSignalSemaphore = load_proc(gdpa, device, "vkSignalSemaphore")
+    d.vkGetBufferDeviceAddress = load_proc(gdpa, device, "vkGetBufferDeviceAddress")
+    d.vkGetBufferOpaqueCaptureAddress = load_proc(gdpa, device, "vkGetBufferOpaqueCaptureAddress")
+    d.vkGetDeviceMemoryOpaqueCaptureAddress = load_proc(gdpa, device, "vkGetDeviceMemoryOpaqueCaptureAddress")
+    d.vkCmdDrawIndirectCount = load_proc(gdpa, device, "vkCmdDrawIndirectCount")
+    d.vkCmdDrawIndexedIndirectCount = load_proc(gdpa, device, "vkCmdDrawIndexedIndirectCount")
+    d.vkCreateRenderPass2 = load_proc(gdpa, device, "vkCreateRenderPass2")
+    d.vkCmdBeginRenderPass2 = load_proc(gdpa, device, "vkCmdBeginRenderPass2")
+    d.vkCmdNextSubpass2 = load_proc(gdpa, device, "vkCmdNextSubpass2")
+    d.vkCmdEndRenderPass2 = load_proc(gdpa, device, "vkCmdEndRenderPass2")
+    d.vkCreatePrivateDataSlot = load_proc(gdpa, device, "vkCreatePrivateDataSlot")
+    d.vkDestroyPrivateDataSlot = load_proc(gdpa, device, "vkDestroyPrivateDataSlot")
+    d.vkSetPrivateData = load_proc(gdpa, device, "vkSetPrivateData")
+    d.vkGetPrivateData = load_proc(gdpa, device, "vkGetPrivateData")
+    d.vkCmdPipelineBarrier2 = load_proc(gdpa, device, "vkCmdPipelineBarrier2")
+    d.vkCmdWriteTimestamp2 = load_proc(gdpa, device, "vkCmdWriteTimestamp2")
+    d.vkQueueSubmit2 = load_proc(gdpa, device, "vkQueueSubmit2")
+    d.vkCmdCopyBuffer2 = load_proc(gdpa, device, "vkCmdCopyBuffer2")
+    d.vkCmdCopyImage2 = load_proc(gdpa, device, "vkCmdCopyImage2")
+    d.vkCmdCopyBufferToImage2 = load_proc(gdpa, device, "vkCmdCopyBufferToImage2")
+    d.vkCmdCopyImageToBuffer2 = load_proc(gdpa, device, "vkCmdCopyImageToBuffer2")
+    d.vkGetDeviceBufferMemoryRequirements = load_proc(gdpa, device, "vkGetDeviceBufferMemoryRequirements")
+    d.vkGetDeviceImageMemoryRequirements = load_proc(gdpa, device, "vkGetDeviceImageMemoryRequirements")
+    d.vkGetDeviceImageSparseMemoryRequirements = load_proc(gdpa, device, "vkGetDeviceImageSparseMemoryRequirements")
+    d.vkCmdSetEvent2 = load_proc(gdpa, device, "vkCmdSetEvent2")
+    d.vkCmdResetEvent2 = load_proc(gdpa, device, "vkCmdResetEvent2")
+    d.vkCmdWaitEvents2 = load_proc(gdpa, device, "vkCmdWaitEvents2")
+    d.vkCmdBlitImage2 = load_proc(gdpa, device, "vkCmdBlitImage2")
+    d.vkCmdResolveImage2 = load_proc(gdpa, device, "vkCmdResolveImage2")
+    d.vkCmdBeginRendering = load_proc(gdpa, device, "vkCmdBeginRendering")
+    d.vkCmdEndRendering = load_proc(gdpa, device, "vkCmdEndRendering")
+    d.vkCmdSetCullMode = load_proc(gdpa, device, "vkCmdSetCullMode")
+    d.vkCmdSetFrontFace = load_proc(gdpa, device, "vkCmdSetFrontFace")
+    d.vkCmdSetPrimitiveTopology = load_proc(gdpa, device, "vkCmdSetPrimitiveTopology")
+    d.vkCmdSetViewportWithCount = load_proc(gdpa, device, "vkCmdSetViewportWithCount")
+    d.vkCmdSetScissorWithCount = load_proc(gdpa, device, "vkCmdSetScissorWithCount")
+    d.vkCmdBindVertexBuffers2 = load_proc(gdpa, device, "vkCmdBindVertexBuffers2")
+    d.vkCmdSetDepthTestEnable = load_proc(gdpa, device, "vkCmdSetDepthTestEnable")
+    d.vkCmdSetDepthWriteEnable = load_proc(gdpa, device, "vkCmdSetDepthWriteEnable")
+    d.vkCmdSetDepthCompareOp = load_proc(gdpa, device, "vkCmdSetDepthCompareOp")
+    d.vkCmdSetDepthBoundsTestEnable = load_proc(gdpa, device, "vkCmdSetDepthBoundsTestEnable")
+    d.vkCmdSetStencilTestEnable = load_proc(gdpa, device, "vkCmdSetStencilTestEnable")
+    d.vkCmdSetStencilOp = load_proc(gdpa, device, "vkCmdSetStencilOp")
+    d.vkCmdSetRasterizerDiscardEnable = load_proc(gdpa, device, "vkCmdSetRasterizerDiscardEnable")
+    d.vkCmdSetDepthBiasEnable = load_proc(gdpa, device, "vkCmdSetDepthBiasEnable")
+    d.vkCmdSetPrimitiveRestartEnable = load_proc(gdpa, device, "vkCmdSetPrimitiveRestartEnable")
+    d.vkMapMemory2 = load_proc(gdpa, device, "vkMapMemory2")
+    d.vkUnmapMemory2 = load_proc(gdpa, device, "vkUnmapMemory2")
+    d.vkGetDeviceImageSubresourceLayout = load_proc(gdpa, device, "vkGetDeviceImageSubresourceLayout")
+    d.vkGetImageSubresourceLayout2 = load_proc(gdpa, device, "vkGetImageSubresourceLayout2")
+    d.vkCopyMemoryToImage = load_proc(gdpa, device, "vkCopyMemoryToImage")
+    d.vkCopyImageToMemory = load_proc(gdpa, device, "vkCopyImageToMemory")
+    d.vkCopyImageToImage = load_proc(gdpa, device, "vkCopyImageToImage")
+    d.vkTransitionImageLayout = load_proc(gdpa, device, "vkTransitionImageLayout")
+    d.vkCmdPushDescriptorSet = load_proc(gdpa, device, "vkCmdPushDescriptorSet")
+    d.vkCmdPushDescriptorSetWithTemplate = load_proc(gdpa, device, "vkCmdPushDescriptorSetWithTemplate")
+    d.vkCmdBindDescriptorSets2 = load_proc(gdpa, device, "vkCmdBindDescriptorSets2")
+    d.vkCmdPushConstants2 = load_proc(gdpa, device, "vkCmdPushConstants2")
+    d.vkCmdPushDescriptorSet2 = load_proc(gdpa, device, "vkCmdPushDescriptorSet2")
+    d.vkCmdPushDescriptorSetWithTemplate2 = load_proc(gdpa, device, "vkCmdPushDescriptorSetWithTemplate2")
+    d.vkCmdSetLineStipple = load_proc(gdpa, device, "vkCmdSetLineStipple")
+    d.vkCmdBindIndexBuffer2 = load_proc(gdpa, device, "vkCmdBindIndexBuffer2")
+    d.vkGetRenderingAreaGranularity = load_proc(gdpa, device, "vkGetRenderingAreaGranularity")
+    d.vkCmdSetRenderingAttachmentLocations = load_proc(gdpa, device, "vkCmdSetRenderingAttachmentLocations")
+    d.vkCmdSetRenderingInputAttachmentIndices = load_proc(gdpa, device, "vkCmdSetRenderingInputAttachmentIndices")
+    d.vkCreateSwapchainKHR = load_proc(gdpa, device, "vkCreateSwapchainKHR")
+    d.vkDestroySwapchainKHR = load_proc(gdpa, device, "vkDestroySwapchainKHR")
+    d.vkGetSwapchainImagesKHR = load_proc(gdpa, device, "vkGetSwapchainImagesKHR")
+    d.vkAcquireNextImageKHR = load_proc(gdpa, device, "vkAcquireNextImageKHR")
+    d.vkQueuePresentKHR = load_proc(gdpa, device, "vkQueuePresentKHR")
+    d.vkGetDeviceGroupPresentCapabilitiesKHR = load_proc(gdpa, device, "vkGetDeviceGroupPresentCapabilitiesKHR")
+    d.vkGetDeviceGroupSurfacePresentModesKHR = load_proc(gdpa, device, "vkGetDeviceGroupSurfacePresentModesKHR")
+    d.vkAcquireNextImage2KHR = load_proc(gdpa, device, "vkAcquireNextImage2KHR")
+    d.vkCreateSharedSwapchainsKHR = load_proc(gdpa, device, "vkCreateSharedSwapchainsKHR")
+    d.vkCmdBeginRenderingKHR = load_proc(gdpa, device, "vkCmdBeginRenderingKHR")
+    d.vkCmdEndRenderingKHR = load_proc(gdpa, device, "vkCmdEndRenderingKHR")
+    d.vkTrimCommandPoolKHR = load_proc(gdpa, device, "vkTrimCommandPoolKHR")
+    d.vkGetMemoryFdKHR = load_proc(gdpa, device, "vkGetMemoryFdKHR")
+    d.vkGetMemoryFdPropertiesKHR = load_proc(gdpa, device, "vkGetMemoryFdPropertiesKHR")
+    d.vkCmdPushDescriptorSetKHR = load_proc(gdpa, device, "vkCmdPushDescriptorSetKHR")
+    d.vkCmdPushDescriptorSetWithTemplateKHR = load_proc(gdpa, device, "vkCmdPushDescriptorSetWithTemplateKHR")
+    d.vkCreateRenderPass2KHR = load_proc(gdpa, device, "vkCreateRenderPass2KHR")
+    d.vkCmdBeginRenderPass2KHR = load_proc(gdpa, device, "vkCmdBeginRenderPass2KHR")
+    d.vkCmdNextSubpass2KHR = load_proc(gdpa, device, "vkCmdNextSubpass2KHR")
+    d.vkCmdEndRenderPass2KHR = load_proc(gdpa, device, "vkCmdEndRenderPass2KHR")
+    d.vkSetDebugUtilsObjectNameEXT = load_proc(gdpa, device, "vkSetDebugUtilsObjectNameEXT")
+    d.vkSetDebugUtilsObjectTagEXT = load_proc(gdpa, device, "vkSetDebugUtilsObjectTagEXT")
+    d.vkQueueBeginDebugUtilsLabelEXT = load_proc(gdpa, device, "vkQueueBeginDebugUtilsLabelEXT")
+    d.vkQueueEndDebugUtilsLabelEXT = load_proc(gdpa, device, "vkQueueEndDebugUtilsLabelEXT")
+    d.vkQueueInsertDebugUtilsLabelEXT = load_proc(gdpa, device, "vkQueueInsertDebugUtilsLabelEXT")
+    d.vkCmdBeginDebugUtilsLabelEXT = load_proc(gdpa, device, "vkCmdBeginDebugUtilsLabelEXT")
+    d.vkCmdEndDebugUtilsLabelEXT = load_proc(gdpa, device, "vkCmdEndDebugUtilsLabelEXT")
+    d.vkCmdInsertDebugUtilsLabelEXT = load_proc(gdpa, device, "vkCmdInsertDebugUtilsLabelEXT")
+    d.vkGetDescriptorSetLayoutSupportKHR = load_proc(gdpa, device, "vkGetDescriptorSetLayoutSupportKHR")
+    d.vkGetSemaphoreCounterValueKHR = load_proc(gdpa, device, "vkGetSemaphoreCounterValueKHR")
+    d.vkWaitSemaphoresKHR = load_proc(gdpa, device, "vkWaitSemaphoresKHR")
+    d.vkSignalSemaphoreKHR = load_proc(gdpa, device, "vkSignalSemaphoreKHR")
+    d.vkGetBufferDeviceAddressKHR = load_proc(gdpa, device, "vkGetBufferDeviceAddressKHR")
+    d.vkGetBufferOpaqueCaptureAddressKHR = load_proc(gdpa, device, "vkGetBufferOpaqueCaptureAddressKHR")
+    d.vkGetDeviceMemoryOpaqueCaptureAddressKHR = load_proc(gdpa, device, "vkGetDeviceMemoryOpaqueCaptureAddressKHR")
+    d.vkCmdSetEvent2KHR = load_proc(gdpa, device, "vkCmdSetEvent2KHR")
+    d.vkCmdResetEvent2KHR = load_proc(gdpa, device, "vkCmdResetEvent2KHR")
+    d.vkCmdWaitEvents2KHR = load_proc(gdpa, device, "vkCmdWaitEvents2KHR")
+    d.vkCmdPipelineBarrier2KHR = load_proc(gdpa, device, "vkCmdPipelineBarrier2KHR")
+    d.vkCmdWriteTimestamp2KHR = load_proc(gdpa, device, "vkCmdWriteTimestamp2KHR")
+    d.vkQueueSubmit2KHR = load_proc(gdpa, device, "vkQueueSubmit2KHR")
+    d.vkCmdCopyBuffer2KHR = load_proc(gdpa, device, "vkCmdCopyBuffer2KHR")
+    d.vkCmdCopyImage2KHR = load_proc(gdpa, device, "vkCmdCopyImage2KHR")
+    d.vkCmdCopyBufferToImage2KHR = load_proc(gdpa, device, "vkCmdCopyBufferToImage2KHR")
+    d.vkCmdCopyImageToBuffer2KHR = load_proc(gdpa, device, "vkCmdCopyImageToBuffer2KHR")
+    d.vkCmdBlitImage2KHR = load_proc(gdpa, device, "vkCmdBlitImage2KHR")
+    d.vkCmdResolveImage2KHR = load_proc(gdpa, device, "vkCmdResolveImage2KHR")
+    d.vkGetDeviceBufferMemoryRequirementsKHR = load_proc(gdpa, device, "vkGetDeviceBufferMemoryRequirementsKHR")
+    d.vkGetDeviceImageMemoryRequirementsKHR = load_proc(gdpa, device, "vkGetDeviceImageMemoryRequirementsKHR")
+    d.vkGetDeviceImageSparseMemoryRequirementsKHR = load_proc(gdpa, device, "vkGetDeviceImageSparseMemoryRequirementsKHR")
+    d
+}
+
+pub fn load_proc(resolver: u64, handle: u64, name: str) -> u64 needs { VkIcdDispatch, std.mem.Arena } {
+    let cs = try { std.ffi.CStr.from_str(name)? } catch { std.Malformed { .. } => return 0u64 }
+    VkIcdDispatch.get_proc_addr(resolver, handle, cs)
+}
+
+pub extern service VkIcdDispatch {
+    @indirect
+    fn get_proc_addr(fp: u64, handle: u64, pName: std.ffi.CStr) -> u64
+    @indirect
+    fn negotiate_icd(fp: u64, mut pVersion: u32) -> i32
+    @indirect
+    fn vkCreateInstance(fp: u64, pCreateInfo: u64, pAllocator: u64, pInstance: u64) -> i32
+    @indirect
+    fn vkDestroyInstance(fp: u64, instance: u64, pAllocator: u64)
+    @indirect
+    fn vkEnumeratePhysicalDevices(fp: u64, instance: u64, pPhysicalDeviceCount: u64, pPhysicalDevices: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceFeatures(fp: u64, physicalDevice: u64, pFeatures: u64)
+    @indirect
+    fn vkGetPhysicalDeviceFormatProperties(fp: u64, physicalDevice: u64, format: u32, pFormatProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceImageFormatProperties(fp: u64, physicalDevice: u64, format: u32, r#type: u32, tiling: u32, usage: u32, flags: u32, pImageFormatProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceProperties(fp: u64, physicalDevice: u64, pProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyProperties(fp: u64, physicalDevice: u64, pQueueFamilyPropertyCount: u64, pQueueFamilyProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceMemoryProperties(fp: u64, physicalDevice: u64, pMemoryProperties: u64)
+    @indirect
+    fn vkCreateDevice(fp: u64, physicalDevice: u64, pCreateInfo: u64, pAllocator: u64, pDevice: u64) -> i32
+    @indirect
+    fn vkDestroyDevice(fp: u64, device: u64, pAllocator: u64)
+    @indirect
+    fn vkEnumerateInstanceExtensionProperties(fp: u64, pLayerName: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkEnumerateDeviceExtensionProperties(fp: u64, physicalDevice: u64, pLayerName: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkEnumerateInstanceLayerProperties(fp: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkEnumerateDeviceLayerProperties(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDeviceQueue(fp: u64, device: u64, queueFamilyIndex: u32, queueIndex: u32, pQueue: u64)
+    @indirect
+    fn vkQueueSubmit(fp: u64, queue: u64, submitCount: u32, pSubmits: u64, fence: u64) -> i32
+    @indirect
+    fn vkQueueWaitIdle(fp: u64, queue: u64) -> i32
+    @indirect
+    fn vkDeviceWaitIdle(fp: u64, device: u64) -> i32
+    @indirect
+    fn vkAllocateMemory(fp: u64, device: u64, pAllocateInfo: u64, pAllocator: u64, pMemory: u64) -> i32
+    @indirect
+    fn vkFreeMemory(fp: u64, device: u64, memory: u64, pAllocator: u64)
+    @indirect
+    fn vkMapMemory(fp: u64, device: u64, memory: u64, offset: u64, size: u64, flags: u32, ppData: u64) -> i32
+    @indirect
+    fn vkUnmapMemory(fp: u64, device: u64, memory: u64)
+    @indirect
+    fn vkFlushMappedMemoryRanges(fp: u64, device: u64, memoryRangeCount: u32, pMemoryRanges: u64) -> i32
+    @indirect
+    fn vkInvalidateMappedMemoryRanges(fp: u64, device: u64, memoryRangeCount: u32, pMemoryRanges: u64) -> i32
+    @indirect
+    fn vkGetDeviceMemoryCommitment(fp: u64, device: u64, memory: u64, pCommittedMemoryInBytes: u64)
+    @indirect
+    fn vkBindBufferMemory(fp: u64, device: u64, buffer: u64, memory: u64, memoryOffset: u64) -> i32
+    @indirect
+    fn vkBindImageMemory(fp: u64, device: u64, image: u64, memory: u64, memoryOffset: u64) -> i32
+    @indirect
+    fn vkGetBufferMemoryRequirements(fp: u64, device: u64, buffer: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetImageMemoryRequirements(fp: u64, device: u64, image: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetImageSparseMemoryRequirements(fp: u64, device: u64, image: u64, pSparseMemoryRequirementCount: u64, pSparseMemoryRequirements: u64)
+    @indirect
+    fn vkGetPhysicalDeviceSparseImageFormatProperties(fp: u64, physicalDevice: u64, format: u32, r#type: u32, samples: u32, usage: u32, tiling: u32, pPropertyCount: u64, pProperties: u64)
+    @indirect
+    fn vkQueueBindSparse(fp: u64, queue: u64, bindInfoCount: u32, pBindInfo: u64, fence: u64) -> i32
+    @indirect
+    fn vkCreateFence(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pFence: u64) -> i32
+    @indirect
+    fn vkDestroyFence(fp: u64, device: u64, fence: u64, pAllocator: u64)
+    @indirect
+    fn vkResetFences(fp: u64, device: u64, fenceCount: u32, pFences: u64) -> i32
+    @indirect
+    fn vkGetFenceStatus(fp: u64, device: u64, fence: u64) -> i32
+    @indirect
+    fn vkWaitForFences(fp: u64, device: u64, fenceCount: u32, pFences: u64, waitAll: u32, timeout: u64) -> i32
+    @indirect
+    fn vkCreateSemaphore(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSemaphore: u64) -> i32
+    @indirect
+    fn vkDestroySemaphore(fp: u64, device: u64, semaphore: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateQueryPool(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pQueryPool: u64) -> i32
+    @indirect
+    fn vkDestroyQueryPool(fp: u64, device: u64, queryPool: u64, pAllocator: u64)
+    @indirect
+    fn vkGetQueryPoolResults(fp: u64, device: u64, queryPool: u64, firstQuery: u32, queryCount: u32, dataSize: u64, pData: u64, stride: u64, flags: u32) -> i32
+    @indirect
+    fn vkCreateBuffer(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pBuffer: u64) -> i32
+    @indirect
+    fn vkDestroyBuffer(fp: u64, device: u64, buffer: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateImage(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pImage: u64) -> i32
+    @indirect
+    fn vkDestroyImage(fp: u64, device: u64, image: u64, pAllocator: u64)
+    @indirect
+    fn vkGetImageSubresourceLayout(fp: u64, device: u64, image: u64, pSubresource: u64, pLayout: u64)
+    @indirect
+    fn vkCreateImageView(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pView: u64) -> i32
+    @indirect
+    fn vkDestroyImageView(fp: u64, device: u64, imageView: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateCommandPool(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pCommandPool: u64) -> i32
+    @indirect
+    fn vkDestroyCommandPool(fp: u64, device: u64, commandPool: u64, pAllocator: u64)
+    @indirect
+    fn vkResetCommandPool(fp: u64, device: u64, commandPool: u64, flags: u32) -> i32
+    @indirect
+    fn vkAllocateCommandBuffers(fp: u64, device: u64, pAllocateInfo: u64, pCommandBuffers: u64) -> i32
+    @indirect
+    fn vkFreeCommandBuffers(fp: u64, device: u64, commandPool: u64, commandBufferCount: u32, pCommandBuffers: u64)
+    @indirect
+    fn vkBeginCommandBuffer(fp: u64, commandBuffer: u64, pBeginInfo: u64) -> i32
+    @indirect
+    fn vkEndCommandBuffer(fp: u64, commandBuffer: u64) -> i32
+    @indirect
+    fn vkResetCommandBuffer(fp: u64, commandBuffer: u64, flags: u32) -> i32
+    @indirect
+    fn vkCmdCopyBuffer(fp: u64, commandBuffer: u64, srcBuffer: u64, dstBuffer: u64, regionCount: u32, pRegions: u64)
+    @indirect
+    fn vkCmdCopyImage(fp: u64, commandBuffer: u64, srcImage: u64, srcImageLayout: u32, dstImage: u64, dstImageLayout: u32, regionCount: u32, pRegions: u64)
+    @indirect
+    fn vkCmdCopyBufferToImage(fp: u64, commandBuffer: u64, srcBuffer: u64, dstImage: u64, dstImageLayout: u32, regionCount: u32, pRegions: u64)
+    @indirect
+    fn vkCmdCopyImageToBuffer(fp: u64, commandBuffer: u64, srcImage: u64, srcImageLayout: u32, dstBuffer: u64, regionCount: u32, pRegions: u64)
+    @indirect
+    fn vkCmdUpdateBuffer(fp: u64, commandBuffer: u64, dstBuffer: u64, dstOffset: u64, dataSize: u64, pData: u64)
+    @indirect
+    fn vkCmdFillBuffer(fp: u64, commandBuffer: u64, dstBuffer: u64, dstOffset: u64, size: u64, data: u32)
+    @indirect
+    fn vkCmdPipelineBarrier(fp: u64, commandBuffer: u64, srcStageMask: u32, dstStageMask: u32, dependencyFlags: u32, memoryBarrierCount: u32, pMemoryBarriers: u64, bufferMemoryBarrierCount: u32, pBufferMemoryBarriers: u64, imageMemoryBarrierCount: u32, pImageMemoryBarriers: u64)
+    @indirect
+    fn vkCmdBeginQuery(fp: u64, commandBuffer: u64, queryPool: u64, query: u32, flags: u32)
+    @indirect
+    fn vkCmdEndQuery(fp: u64, commandBuffer: u64, queryPool: u64, query: u32)
+    @indirect
+    fn vkCmdResetQueryPool(fp: u64, commandBuffer: u64, queryPool: u64, firstQuery: u32, queryCount: u32)
+    @indirect
+    fn vkCmdWriteTimestamp(fp: u64, commandBuffer: u64, pipelineStage: u32, queryPool: u64, query: u32)
+    @indirect
+    fn vkCmdCopyQueryPoolResults(fp: u64, commandBuffer: u64, queryPool: u64, firstQuery: u32, queryCount: u32, dstBuffer: u64, dstOffset: u64, stride: u64, flags: u32)
+    @indirect
+    fn vkCmdExecuteCommands(fp: u64, commandBuffer: u64, commandBufferCount: u32, pCommandBuffers: u64)
+    @indirect
+    fn vkCreateEvent(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pEvent: u64) -> i32
+    @indirect
+    fn vkDestroyEvent(fp: u64, device: u64, event: u64, pAllocator: u64)
+    @indirect
+    fn vkGetEventStatus(fp: u64, device: u64, event: u64) -> i32
+    @indirect
+    fn vkSetEvent(fp: u64, device: u64, event: u64) -> i32
+    @indirect
+    fn vkResetEvent(fp: u64, device: u64, event: u64) -> i32
+    @indirect
+    fn vkCreateBufferView(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pView: u64) -> i32
+    @indirect
+    fn vkDestroyBufferView(fp: u64, device: u64, bufferView: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateShaderModule(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pShaderModule: u64) -> i32
+    @indirect
+    fn vkDestroyShaderModule(fp: u64, device: u64, shaderModule: u64, pAllocator: u64)
+    @indirect
+    fn vkCreatePipelineCache(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pPipelineCache: u64) -> i32
+    @indirect
+    fn vkDestroyPipelineCache(fp: u64, device: u64, pipelineCache: u64, pAllocator: u64)
+    @indirect
+    fn vkGetPipelineCacheData(fp: u64, device: u64, pipelineCache: u64, pDataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkMergePipelineCaches(fp: u64, device: u64, dstCache: u64, srcCacheCount: u32, pSrcCaches: u64) -> i32
+    @indirect
+    fn vkCreateComputePipelines(fp: u64, device: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkDestroyPipeline(fp: u64, device: u64, pipeline: u64, pAllocator: u64)
+    @indirect
+    fn vkCreatePipelineLayout(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pPipelineLayout: u64) -> i32
+    @indirect
+    fn vkDestroyPipelineLayout(fp: u64, device: u64, pipelineLayout: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateSampler(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSampler: u64) -> i32
+    @indirect
+    fn vkDestroySampler(fp: u64, device: u64, sampler: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateDescriptorSetLayout(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSetLayout: u64) -> i32
+    @indirect
+    fn vkDestroyDescriptorSetLayout(fp: u64, device: u64, descriptorSetLayout: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateDescriptorPool(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pDescriptorPool: u64) -> i32
+    @indirect
+    fn vkDestroyDescriptorPool(fp: u64, device: u64, descriptorPool: u64, pAllocator: u64)
+    @indirect
+    fn vkResetDescriptorPool(fp: u64, device: u64, descriptorPool: u64, flags: u32) -> i32
+    @indirect
+    fn vkAllocateDescriptorSets(fp: u64, device: u64, pAllocateInfo: u64, pDescriptorSets: u64) -> i32
+    @indirect
+    fn vkFreeDescriptorSets(fp: u64, device: u64, descriptorPool: u64, descriptorSetCount: u32, pDescriptorSets: u64) -> i32
+    @indirect
+    fn vkUpdateDescriptorSets(fp: u64, device: u64, descriptorWriteCount: u32, pDescriptorWrites: u64, descriptorCopyCount: u32, pDescriptorCopies: u64)
+    @indirect
+    fn vkCmdBindPipeline(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, pipeline: u64)
+    @indirect
+    fn vkCmdBindDescriptorSets(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, layout: u64, firstSet: u32, descriptorSetCount: u32, pDescriptorSets: u64, dynamicOffsetCount: u32, pDynamicOffsets: u64)
+    @indirect
+    fn vkCmdClearColorImage(fp: u64, commandBuffer: u64, image: u64, imageLayout: u32, pColor: u64, rangeCount: u32, pRanges: u64)
+    @indirect
+    fn vkCmdDispatch(fp: u64, commandBuffer: u64, groupCountX: u32, groupCountY: u32, groupCountZ: u32)
+    @indirect
+    fn vkCmdDispatchIndirect(fp: u64, commandBuffer: u64, buffer: u64, offset: u64)
+    @indirect
+    fn vkCmdSetEvent(fp: u64, commandBuffer: u64, event: u64, stageMask: u32)
+    @indirect
+    fn vkCmdResetEvent(fp: u64, commandBuffer: u64, event: u64, stageMask: u32)
+    @indirect
+    fn vkCmdWaitEvents(fp: u64, commandBuffer: u64, eventCount: u32, pEvents: u64, srcStageMask: u32, dstStageMask: u32, memoryBarrierCount: u32, pMemoryBarriers: u64, bufferMemoryBarrierCount: u32, pBufferMemoryBarriers: u64, imageMemoryBarrierCount: u32, pImageMemoryBarriers: u64)
+    @indirect
+    fn vkCmdPushConstants(fp: u64, commandBuffer: u64, layout: u64, stageFlags: u32, offset: u32, size: u32, pValues: u64)
+    @indirect
+    fn vkCreateGraphicsPipelines(fp: u64, device: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkCreateFramebuffer(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pFramebuffer: u64) -> i32
+    @indirect
+    fn vkDestroyFramebuffer(fp: u64, device: u64, framebuffer: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateRenderPass(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pRenderPass: u64) -> i32
+    @indirect
+    fn vkDestroyRenderPass(fp: u64, device: u64, renderPass: u64, pAllocator: u64)
+    @indirect
+    fn vkGetRenderAreaGranularity(fp: u64, device: u64, renderPass: u64, pGranularity: u64)
+    @indirect
+    fn vkCmdSetViewport(fp: u64, commandBuffer: u64, firstViewport: u32, viewportCount: u32, pViewports: u64)
+    @indirect
+    fn vkCmdSetScissor(fp: u64, commandBuffer: u64, firstScissor: u32, scissorCount: u32, pScissors: u64)
+    @indirect
+    fn vkCmdSetLineWidth(fp: u64, commandBuffer: u64, lineWidth: f32)
+    @indirect
+    fn vkCmdSetDepthBias(fp: u64, commandBuffer: u64, depthBiasConstantFactor: f32, depthBiasClamp: f32, depthBiasSlopeFactor: f32)
+    @indirect
+    fn vkCmdSetBlendConstants(fp: u64, commandBuffer: u64, blendConstants: u64)
+    @indirect
+    fn vkCmdSetDepthBounds(fp: u64, commandBuffer: u64, minDepthBounds: f32, maxDepthBounds: f32)
+    @indirect
+    fn vkCmdSetStencilCompareMask(fp: u64, commandBuffer: u64, faceMask: u32, compareMask: u32)
+    @indirect
+    fn vkCmdSetStencilWriteMask(fp: u64, commandBuffer: u64, faceMask: u32, writeMask: u32)
+    @indirect
+    fn vkCmdSetStencilReference(fp: u64, commandBuffer: u64, faceMask: u32, reference: u32)
+    @indirect
+    fn vkCmdBindIndexBuffer(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, indexType: u32)
+    @indirect
+    fn vkCmdBindVertexBuffers(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBuffers: u64, pOffsets: u64)
+    @indirect
+    fn vkCmdDraw(fp: u64, commandBuffer: u64, vertexCount: u32, instanceCount: u32, firstVertex: u32, firstInstance: u32)
+    @indirect
+    fn vkCmdDrawIndexed(fp: u64, commandBuffer: u64, indexCount: u32, instanceCount: u32, firstIndex: u32, vertexOffset: i32, firstInstance: u32)
+    @indirect
+    fn vkCmdDrawIndirect(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, drawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawIndexedIndirect(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, drawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdBlitImage(fp: u64, commandBuffer: u64, srcImage: u64, srcImageLayout: u32, dstImage: u64, dstImageLayout: u32, regionCount: u32, pRegions: u64, filter: u32)
+    @indirect
+    fn vkCmdClearDepthStencilImage(fp: u64, commandBuffer: u64, image: u64, imageLayout: u32, pDepthStencil: u64, rangeCount: u32, pRanges: u64)
+    @indirect
+    fn vkCmdClearAttachments(fp: u64, commandBuffer: u64, attachmentCount: u32, pAttachments: u64, rectCount: u32, pRects: u64)
+    @indirect
+    fn vkCmdResolveImage(fp: u64, commandBuffer: u64, srcImage: u64, srcImageLayout: u32, dstImage: u64, dstImageLayout: u32, regionCount: u32, pRegions: u64)
+    @indirect
+    fn vkCmdBeginRenderPass(fp: u64, commandBuffer: u64, pRenderPassBegin: u64, contents: u32)
+    @indirect
+    fn vkCmdNextSubpass(fp: u64, commandBuffer: u64, contents: u32)
+    @indirect
+    fn vkCmdEndRenderPass(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkEnumerateInstanceVersion(fp: u64, pApiVersion: u64) -> i32
+    @indirect
+    fn vkBindBufferMemory2(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkBindImageMemory2(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkGetDeviceGroupPeerMemoryFeatures(fp: u64, device: u64, heapIndex: u32, localDeviceIndex: u32, remoteDeviceIndex: u32, pPeerMemoryFeatures: u64)
+    @indirect
+    fn vkCmdSetDeviceMask(fp: u64, commandBuffer: u64, deviceMask: u32)
+    @indirect
+    fn vkEnumeratePhysicalDeviceGroups(fp: u64, instance: u64, pPhysicalDeviceGroupCount: u64, pPhysicalDeviceGroupProperties: u64) -> i32
+    @indirect
+    fn vkGetImageMemoryRequirements2(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetBufferMemoryRequirements2(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetImageSparseMemoryRequirements2(fp: u64, device: u64, pInfo: u64, pSparseMemoryRequirementCount: u64, pSparseMemoryRequirements: u64)
+    @indirect
+    fn vkGetPhysicalDeviceFeatures2(fp: u64, physicalDevice: u64, pFeatures: u64)
+    @indirect
+    fn vkGetPhysicalDeviceProperties2(fp: u64, physicalDevice: u64, pProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceFormatProperties2(fp: u64, physicalDevice: u64, format: u32, pFormatProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceImageFormatProperties2(fp: u64, physicalDevice: u64, pImageFormatInfo: u64, pImageFormatProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyProperties2(fp: u64, physicalDevice: u64, pQueueFamilyPropertyCount: u64, pQueueFamilyProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceMemoryProperties2(fp: u64, physicalDevice: u64, pMemoryProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceSparseImageFormatProperties2(fp: u64, physicalDevice: u64, pFormatInfo: u64, pPropertyCount: u64, pProperties: u64)
+    @indirect
+    fn vkTrimCommandPool(fp: u64, device: u64, commandPool: u64, flags: u32)
+    @indirect
+    fn vkGetDeviceQueue2(fp: u64, device: u64, pQueueInfo: u64, pQueue: u64)
+    @indirect
+    fn vkGetPhysicalDeviceExternalBufferProperties(fp: u64, physicalDevice: u64, pExternalBufferInfo: u64, pExternalBufferProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceExternalFenceProperties(fp: u64, physicalDevice: u64, pExternalFenceInfo: u64, pExternalFenceProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceExternalSemaphoreProperties(fp: u64, physicalDevice: u64, pExternalSemaphoreInfo: u64, pExternalSemaphoreProperties: u64)
+    @indirect
+    fn vkCmdDispatchBase(fp: u64, commandBuffer: u64, baseGroupX: u32, baseGroupY: u32, baseGroupZ: u32, groupCountX: u32, groupCountY: u32, groupCountZ: u32)
+    @indirect
+    fn vkCreateDescriptorUpdateTemplate(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pDescriptorUpdateTemplate: u64) -> i32
+    @indirect
+    fn vkDestroyDescriptorUpdateTemplate(fp: u64, device: u64, descriptorUpdateTemplate: u64, pAllocator: u64)
+    @indirect
+    fn vkUpdateDescriptorSetWithTemplate(fp: u64, device: u64, descriptorSet: u64, descriptorUpdateTemplate: u64, pData: u64)
+    @indirect
+    fn vkGetDescriptorSetLayoutSupport(fp: u64, device: u64, pCreateInfo: u64, pSupport: u64)
+    @indirect
+    fn vkCreateSamplerYcbcrConversion(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pYcbcrConversion: u64) -> i32
+    @indirect
+    fn vkDestroySamplerYcbcrConversion(fp: u64, device: u64, ycbcrConversion: u64, pAllocator: u64)
+    @indirect
+    fn vkResetQueryPool(fp: u64, device: u64, queryPool: u64, firstQuery: u32, queryCount: u32)
+    @indirect
+    fn vkGetSemaphoreCounterValue(fp: u64, device: u64, semaphore: u64, pValue: u64) -> i32
+    @indirect
+    fn vkWaitSemaphores(fp: u64, device: u64, pWaitInfo: u64, timeout: u64) -> i32
+    @indirect
+    fn vkSignalSemaphore(fp: u64, device: u64, pSignalInfo: u64) -> i32
+    @indirect
+    fn vkGetBufferDeviceAddress(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkGetBufferOpaqueCaptureAddress(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkGetDeviceMemoryOpaqueCaptureAddress(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkCmdDrawIndirectCount(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawIndexedIndirectCount(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkCreateRenderPass2(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pRenderPass: u64) -> i32
+    @indirect
+    fn vkCmdBeginRenderPass2(fp: u64, commandBuffer: u64, pRenderPassBegin: u64, pSubpassBeginInfo: u64)
+    @indirect
+    fn vkCmdNextSubpass2(fp: u64, commandBuffer: u64, pSubpassBeginInfo: u64, pSubpassEndInfo: u64)
+    @indirect
+    fn vkCmdEndRenderPass2(fp: u64, commandBuffer: u64, pSubpassEndInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceToolProperties(fp: u64, physicalDevice: u64, pToolCount: u64, pToolProperties: u64) -> i32
+    @indirect
+    fn vkCreatePrivateDataSlot(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pPrivateDataSlot: u64) -> i32
+    @indirect
+    fn vkDestroyPrivateDataSlot(fp: u64, device: u64, privateDataSlot: u64, pAllocator: u64)
+    @indirect
+    fn vkSetPrivateData(fp: u64, device: u64, objectType: u32, objectHandle: u64, privateDataSlot: u64, data: u64) -> i32
+    @indirect
+    fn vkGetPrivateData(fp: u64, device: u64, objectType: u32, objectHandle: u64, privateDataSlot: u64, pData: u64)
+    @indirect
+    fn vkCmdPipelineBarrier2(fp: u64, commandBuffer: u64, pDependencyInfo: u64)
+    @indirect
+    fn vkCmdWriteTimestamp2(fp: u64, commandBuffer: u64, stage: u64, queryPool: u64, query: u32)
+    @indirect
+    fn vkQueueSubmit2(fp: u64, queue: u64, submitCount: u32, pSubmits: u64, fence: u64) -> i32
+    @indirect
+    fn vkCmdCopyBuffer2(fp: u64, commandBuffer: u64, pCopyBufferInfo: u64)
+    @indirect
+    fn vkCmdCopyImage2(fp: u64, commandBuffer: u64, pCopyImageInfo: u64)
+    @indirect
+    fn vkCmdCopyBufferToImage2(fp: u64, commandBuffer: u64, pCopyBufferToImageInfo: u64)
+    @indirect
+    fn vkCmdCopyImageToBuffer2(fp: u64, commandBuffer: u64, pCopyImageToBufferInfo: u64)
+    @indirect
+    fn vkGetDeviceBufferMemoryRequirements(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetDeviceImageMemoryRequirements(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetDeviceImageSparseMemoryRequirements(fp: u64, device: u64, pInfo: u64, pSparseMemoryRequirementCount: u64, pSparseMemoryRequirements: u64)
+    @indirect
+    fn vkCmdSetEvent2(fp: u64, commandBuffer: u64, event: u64, pDependencyInfo: u64)
+    @indirect
+    fn vkCmdResetEvent2(fp: u64, commandBuffer: u64, event: u64, stageMask: u64)
+    @indirect
+    fn vkCmdWaitEvents2(fp: u64, commandBuffer: u64, eventCount: u32, pEvents: u64, pDependencyInfos: u64)
+    @indirect
+    fn vkCmdBlitImage2(fp: u64, commandBuffer: u64, pBlitImageInfo: u64)
+    @indirect
+    fn vkCmdResolveImage2(fp: u64, commandBuffer: u64, pResolveImageInfo: u64)
+    @indirect
+    fn vkCmdBeginRendering(fp: u64, commandBuffer: u64, pRenderingInfo: u64)
+    @indirect
+    fn vkCmdEndRendering(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkCmdSetCullMode(fp: u64, commandBuffer: u64, cullMode: u32)
+    @indirect
+    fn vkCmdSetFrontFace(fp: u64, commandBuffer: u64, frontFace: u32)
+    @indirect
+    fn vkCmdSetPrimitiveTopology(fp: u64, commandBuffer: u64, primitiveTopology: u32)
+    @indirect
+    fn vkCmdSetViewportWithCount(fp: u64, commandBuffer: u64, viewportCount: u32, pViewports: u64)
+    @indirect
+    fn vkCmdSetScissorWithCount(fp: u64, commandBuffer: u64, scissorCount: u32, pScissors: u64)
+    @indirect
+    fn vkCmdBindVertexBuffers2(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBuffers: u64, pOffsets: u64, pSizes: u64, pStrides: u64)
+    @indirect
+    fn vkCmdSetDepthTestEnable(fp: u64, commandBuffer: u64, depthTestEnable: u32)
+    @indirect
+    fn vkCmdSetDepthWriteEnable(fp: u64, commandBuffer: u64, depthWriteEnable: u32)
+    @indirect
+    fn vkCmdSetDepthCompareOp(fp: u64, commandBuffer: u64, depthCompareOp: u32)
+    @indirect
+    fn vkCmdSetDepthBoundsTestEnable(fp: u64, commandBuffer: u64, depthBoundsTestEnable: u32)
+    @indirect
+    fn vkCmdSetStencilTestEnable(fp: u64, commandBuffer: u64, stencilTestEnable: u32)
+    @indirect
+    fn vkCmdSetStencilOp(fp: u64, commandBuffer: u64, faceMask: u32, failOp: u32, passOp: u32, depthFailOp: u32, compareOp: u32)
+    @indirect
+    fn vkCmdSetRasterizerDiscardEnable(fp: u64, commandBuffer: u64, rasterizerDiscardEnable: u32)
+    @indirect
+    fn vkCmdSetDepthBiasEnable(fp: u64, commandBuffer: u64, depthBiasEnable: u32)
+    @indirect
+    fn vkCmdSetPrimitiveRestartEnable(fp: u64, commandBuffer: u64, primitiveRestartEnable: u32)
+    @indirect
+    fn vkMapMemory2(fp: u64, device: u64, pMemoryMapInfo: u64, ppData: u64) -> i32
+    @indirect
+    fn vkUnmapMemory2(fp: u64, device: u64, pMemoryUnmapInfo: u64) -> i32
+    @indirect
+    fn vkGetDeviceImageSubresourceLayout(fp: u64, device: u64, pInfo: u64, pLayout: u64)
+    @indirect
+    fn vkGetImageSubresourceLayout2(fp: u64, device: u64, image: u64, pSubresource: u64, pLayout: u64)
+    @indirect
+    fn vkCopyMemoryToImage(fp: u64, device: u64, pCopyMemoryToImageInfo: u64) -> i32
+    @indirect
+    fn vkCopyImageToMemory(fp: u64, device: u64, pCopyImageToMemoryInfo: u64) -> i32
+    @indirect
+    fn vkCopyImageToImage(fp: u64, device: u64, pCopyImageToImageInfo: u64) -> i32
+    @indirect
+    fn vkTransitionImageLayout(fp: u64, device: u64, transitionCount: u32, pTransitions: u64) -> i32
+    @indirect
+    fn vkCmdPushDescriptorSet(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, layout: u64, set: u32, descriptorWriteCount: u32, pDescriptorWrites: u64)
+    @indirect
+    fn vkCmdPushDescriptorSetWithTemplate(fp: u64, commandBuffer: u64, descriptorUpdateTemplate: u64, layout: u64, set: u32, pData: u64)
+    @indirect
+    fn vkCmdBindDescriptorSets2(fp: u64, commandBuffer: u64, pBindDescriptorSetsInfo: u64)
+    @indirect
+    fn vkCmdPushConstants2(fp: u64, commandBuffer: u64, pPushConstantsInfo: u64)
+    @indirect
+    fn vkCmdPushDescriptorSet2(fp: u64, commandBuffer: u64, pPushDescriptorSetInfo: u64)
+    @indirect
+    fn vkCmdPushDescriptorSetWithTemplate2(fp: u64, commandBuffer: u64, pPushDescriptorSetWithTemplateInfo: u64)
+    @indirect
+    fn vkCmdSetLineStipple(fp: u64, commandBuffer: u64, lineStippleFactor: u32, lineStipplePattern: u16)
+    @indirect
+    fn vkCmdBindIndexBuffer2(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, size: u64, indexType: u32)
+    @indirect
+    fn vkGetRenderingAreaGranularity(fp: u64, device: u64, pRenderingAreaInfo: u64, pGranularity: u64)
+    @indirect
+    fn vkCmdSetRenderingAttachmentLocations(fp: u64, commandBuffer: u64, pLocationInfo: u64)
+    @indirect
+    fn vkCmdSetRenderingInputAttachmentIndices(fp: u64, commandBuffer: u64, pInputAttachmentIndexInfo: u64)
+    @indirect
+    fn vkDestroySurfaceKHR(fp: u64, instance: u64, surface: u64, pAllocator: u64)
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceSupportKHR(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, surface: u64, pSupported: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceCapabilitiesKHR(fp: u64, physicalDevice: u64, surface: u64, pSurfaceCapabilities: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceFormatsKHR(fp: u64, physicalDevice: u64, surface: u64, pSurfaceFormatCount: u64, pSurfaceFormats: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSurfacePresentModesKHR(fp: u64, physicalDevice: u64, surface: u64, pPresentModeCount: u64, pPresentModes: u64) -> i32
+    @indirect
+    fn vkCreateSwapchainKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSwapchain: u64) -> i32
+    @indirect
+    fn vkDestroySwapchainKHR(fp: u64, device: u64, swapchain: u64, pAllocator: u64)
+    @indirect
+    fn vkGetSwapchainImagesKHR(fp: u64, device: u64, swapchain: u64, pSwapchainImageCount: u64, pSwapchainImages: u64) -> i32
+    @indirect
+    fn vkAcquireNextImageKHR(fp: u64, device: u64, swapchain: u64, timeout: u64, semaphore: u64, fence: u64, pImageIndex: u64) -> i32
+    @indirect
+    fn vkQueuePresentKHR(fp: u64, queue: u64, pPresentInfo: u64) -> i32
+    @indirect
+    fn vkGetDeviceGroupPresentCapabilitiesKHR(fp: u64, device: u64, pDeviceGroupPresentCapabilities: u64) -> i32
+    @indirect
+    fn vkGetDeviceGroupSurfacePresentModesKHR(fp: u64, device: u64, surface: u64, pModes: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDevicePresentRectanglesKHR(fp: u64, physicalDevice: u64, surface: u64, pRectCount: u64, pRects: u64) -> i32
+    @indirect
+    fn vkAcquireNextImage2KHR(fp: u64, device: u64, pAcquireInfo: u64, pImageIndex: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceDisplayPropertiesKHR(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceDisplayPlanePropertiesKHR(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDisplayPlaneSupportedDisplaysKHR(fp: u64, physicalDevice: u64, planeIndex: u32, pDisplayCount: u64, pDisplays: u64) -> i32
+    @indirect
+    fn vkGetDisplayModePropertiesKHR(fp: u64, physicalDevice: u64, display: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkCreateDisplayModeKHR(fp: u64, physicalDevice: u64, display: u64, pCreateInfo: u64, pAllocator: u64, pMode: u64) -> i32
+    @indirect
+    fn vkGetDisplayPlaneCapabilitiesKHR(fp: u64, physicalDevice: u64, mode: u64, planeIndex: u32, pCapabilities: u64) -> i32
+    @indirect
+    fn vkCreateDisplayPlaneSurfaceKHR(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
+    @indirect
+    fn vkCreateSharedSwapchainsKHR(fp: u64, device: u64, swapchainCount: u32, pCreateInfos: u64, pAllocator: u64, pSwapchains: u64) -> i32
+    @indirect
+    fn vkCreateXlibSurfaceKHR(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceXlibPresentationSupportKHR(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, dpy: u64, visualID: u64) -> u32
+    @indirect
+    fn vkCreateXcbSurfaceKHR(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceXcbPresentationSupportKHR(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, connection: u64, visual_id: u32) -> u32
+    @indirect
+    fn vkCreateWaylandSurfaceKHR(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceWaylandPresentationSupportKHR(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, display: u64) -> u32
+    @indirect
+    fn vkCreateDebugReportCallbackEXT(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pCallback: u64) -> i32
+    @indirect
+    fn vkDestroyDebugReportCallbackEXT(fp: u64, instance: u64, callback: u64, pAllocator: u64)
+    @indirect
+    fn vkDebugReportMessageEXT(fp: u64, instance: u64, flags: u32, objectType: u32, r#object: u64, location: u64, messageCode: i32, pLayerPrefix: u64, pMessage: u64)
+    @indirect
+    fn vkCmdBeginRenderingKHR(fp: u64, commandBuffer: u64, pRenderingInfo: u64)
+    @indirect
+    fn vkCmdEndRenderingKHR(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkGetPhysicalDeviceFeatures2KHR(fp: u64, physicalDevice: u64, pFeatures: u64)
+    @indirect
+    fn vkGetPhysicalDeviceProperties2KHR(fp: u64, physicalDevice: u64, pProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceFormatProperties2KHR(fp: u64, physicalDevice: u64, format: u32, pFormatProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceImageFormatProperties2KHR(fp: u64, physicalDevice: u64, pImageFormatInfo: u64, pImageFormatProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyProperties2KHR(fp: u64, physicalDevice: u64, pQueueFamilyPropertyCount: u64, pQueueFamilyProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceMemoryProperties2KHR(fp: u64, physicalDevice: u64, pMemoryProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceSparseImageFormatProperties2KHR(fp: u64, physicalDevice: u64, pFormatInfo: u64, pPropertyCount: u64, pProperties: u64)
+    @indirect
+    fn vkTrimCommandPoolKHR(fp: u64, device: u64, commandPool: u64, flags: u32)
+    @indirect
+    fn vkEnumeratePhysicalDeviceGroupsKHR(fp: u64, instance: u64, pPhysicalDeviceGroupCount: u64, pPhysicalDeviceGroupProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceExternalBufferPropertiesKHR(fp: u64, physicalDevice: u64, pExternalBufferInfo: u64, pExternalBufferProperties: u64)
+    @indirect
+    fn vkGetMemoryFdKHR(fp: u64, device: u64, pGetFdInfo: u64, pFd: u64) -> i32
+    @indirect
+    fn vkGetMemoryFdPropertiesKHR(fp: u64, device: u64, handleType: u32, fd: i32, pMemoryFdProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceExternalSemaphorePropertiesKHR(fp: u64, physicalDevice: u64, pExternalSemaphoreInfo: u64, pExternalSemaphoreProperties: u64)
+    @indirect
+    fn vkCmdPushDescriptorSetKHR(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, layout: u64, set: u32, descriptorWriteCount: u32, pDescriptorWrites: u64)
+    @indirect
+    fn vkCmdPushDescriptorSetWithTemplateKHR(fp: u64, commandBuffer: u64, descriptorUpdateTemplate: u64, layout: u64, set: u32, pData: u64)
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceCapabilities2EXT(fp: u64, physicalDevice: u64, surface: u64, pSurfaceCapabilities: u64) -> i32
+    @indirect
+    fn vkCreateRenderPass2KHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pRenderPass: u64) -> i32
+    @indirect
+    fn vkCmdBeginRenderPass2KHR(fp: u64, commandBuffer: u64, pRenderPassBegin: u64, pSubpassBeginInfo: u64)
+    @indirect
+    fn vkCmdNextSubpass2KHR(fp: u64, commandBuffer: u64, pSubpassBeginInfo: u64, pSubpassEndInfo: u64)
+    @indirect
+    fn vkCmdEndRenderPass2KHR(fp: u64, commandBuffer: u64, pSubpassEndInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceExternalFencePropertiesKHR(fp: u64, physicalDevice: u64, pExternalFenceInfo: u64, pExternalFenceProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceCapabilities2KHR(fp: u64, physicalDevice: u64, pSurfaceInfo: u64, pSurfaceCapabilities: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSurfaceFormats2KHR(fp: u64, physicalDevice: u64, pSurfaceInfo: u64, pSurfaceFormatCount: u64, pSurfaceFormats: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceDisplayProperties2KHR(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceDisplayPlaneProperties2KHR(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDisplayModeProperties2KHR(fp: u64, physicalDevice: u64, display: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDisplayPlaneCapabilities2KHR(fp: u64, physicalDevice: u64, pDisplayPlaneInfo: u64, pCapabilities: u64) -> i32
+    @indirect
+    fn vkSetDebugUtilsObjectNameEXT(fp: u64, device: u64, pNameInfo: u64) -> i32
+    @indirect
+    fn vkSetDebugUtilsObjectTagEXT(fp: u64, device: u64, pTagInfo: u64) -> i32
+    @indirect
+    fn vkQueueBeginDebugUtilsLabelEXT(fp: u64, queue: u64, pLabelInfo: u64)
+    @indirect
+    fn vkQueueEndDebugUtilsLabelEXT(fp: u64, queue: u64)
+    @indirect
+    fn vkQueueInsertDebugUtilsLabelEXT(fp: u64, queue: u64, pLabelInfo: u64)
+    @indirect
+    fn vkCmdBeginDebugUtilsLabelEXT(fp: u64, commandBuffer: u64, pLabelInfo: u64)
+    @indirect
+    fn vkCmdEndDebugUtilsLabelEXT(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkCmdInsertDebugUtilsLabelEXT(fp: u64, commandBuffer: u64, pLabelInfo: u64)
+    @indirect
+    fn vkCreateDebugUtilsMessengerEXT(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pMessenger: u64) -> i32
+    @indirect
+    fn vkDestroyDebugUtilsMessengerEXT(fp: u64, instance: u64, messenger: u64, pAllocator: u64)
+    @indirect
+    fn vkSubmitDebugUtilsMessageEXT(fp: u64, instance: u64, messageSeverity: u32, messageTypes: u32, pCallbackData: u64)
+    @indirect
+    fn vkGetDescriptorSetLayoutSupportKHR(fp: u64, device: u64, pCreateInfo: u64, pSupport: u64)
+    @indirect
+    fn vkGetSemaphoreCounterValueKHR(fp: u64, device: u64, semaphore: u64, pValue: u64) -> i32
+    @indirect
+    fn vkWaitSemaphoresKHR(fp: u64, device: u64, pWaitInfo: u64, timeout: u64) -> i32
+    @indirect
+    fn vkSignalSemaphoreKHR(fp: u64, device: u64, pSignalInfo: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceToolPropertiesEXT(fp: u64, physicalDevice: u64, pToolCount: u64, pToolProperties: u64) -> i32
+    @indirect
+    fn vkCreateHeadlessSurfaceEXT(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
+    @indirect
+    fn vkGetBufferDeviceAddressKHR(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkGetBufferOpaqueCaptureAddressKHR(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkGetDeviceMemoryOpaqueCaptureAddressKHR(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkCmdSetEvent2KHR(fp: u64, commandBuffer: u64, event: u64, pDependencyInfo: u64)
+    @indirect
+    fn vkCmdResetEvent2KHR(fp: u64, commandBuffer: u64, event: u64, stageMask: u64)
+    @indirect
+    fn vkCmdWaitEvents2KHR(fp: u64, commandBuffer: u64, eventCount: u32, pEvents: u64, pDependencyInfos: u64)
+    @indirect
+    fn vkCmdPipelineBarrier2KHR(fp: u64, commandBuffer: u64, pDependencyInfo: u64)
+    @indirect
+    fn vkCmdWriteTimestamp2KHR(fp: u64, commandBuffer: u64, stage: u64, queryPool: u64, query: u32)
+    @indirect
+    fn vkQueueSubmit2KHR(fp: u64, queue: u64, submitCount: u32, pSubmits: u64, fence: u64) -> i32
+    @indirect
+    fn vkCmdCopyBuffer2KHR(fp: u64, commandBuffer: u64, pCopyBufferInfo: u64)
+    @indirect
+    fn vkCmdCopyImage2KHR(fp: u64, commandBuffer: u64, pCopyImageInfo: u64)
+    @indirect
+    fn vkCmdCopyBufferToImage2KHR(fp: u64, commandBuffer: u64, pCopyBufferToImageInfo: u64)
+    @indirect
+    fn vkCmdCopyImageToBuffer2KHR(fp: u64, commandBuffer: u64, pCopyImageToBufferInfo: u64)
+    @indirect
+    fn vkCmdBlitImage2KHR(fp: u64, commandBuffer: u64, pBlitImageInfo: u64)
+    @indirect
+    fn vkCmdResolveImage2KHR(fp: u64, commandBuffer: u64, pResolveImageInfo: u64)
+    @indirect
+    fn vkGetDeviceBufferMemoryRequirementsKHR(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetDeviceImageMemoryRequirementsKHR(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetDeviceImageSparseMemoryRequirementsKHR(fp: u64, device: u64, pInfo: u64, pSparseMemoryRequirementCount: u64, pSparseMemoryRequirements: u64)
+}

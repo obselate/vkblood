@@ -1,0 +1,4 @@
+Package {
+    name: "gen_vk"
+    entry: "gen_vk.main"
+}

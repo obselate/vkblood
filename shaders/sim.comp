@@ -1,0 +1,36 @@
+#version 450
+layout(local_size_x = 256) in;
+
+struct Inst {
+    vec4 pos_scale;
+    vec4 color_phase;
+};
+
+layout(std430, binding = 0) buffer Instances {
+    Inst items[];
+};
+
+layout(push_constant) uniform SimPush {
+    float t;
+    uint count;
+} pc;
+
+void main() {
+    uint idx = gl_GlobalInvocationID.x;
+    if (idx >= pc.count) return;
+    float fi = float(idx);
+    float x = mod(fi, 64.0) / 63.0 * 2.0 - 1.0;
+    float y = floor(fi / 64.0) / 63.0 * 2.0 - 1.0;
+    float v = sin(x * 6.0 + pc.t) * cos(y * 6.0 - pc.t * 0.7);
+    for (int k = 0; k < 16; ++k) {
+        float fk = float(k) * 0.17;
+        v = sin(v * 2.3 + x * 3.1 + fk) * 0.5 + cos(v * 1.9 - y * 2.7 - fk) * 0.5;
+    }
+    items[idx].pos_scale = vec4(x * 0.94, y * 0.94, 0.2 + 0.6 * (v * 0.5 + 0.5), 0.014 + 0.012 * abs(v));
+    items[idx].color_phase = vec4(
+        0.5 + 0.5 * sin(v * 3.0 + 0.0),
+        0.5 + 0.5 * sin(v * 3.0 + 2.094),
+        0.5 + 0.5 * sin(v * 3.0 + 4.188),
+        v
+    );
+}

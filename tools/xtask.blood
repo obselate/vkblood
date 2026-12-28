@@ -1,0 +1,733 @@
+namespace xtask
+
+priv struct XFail {
+    msg: str
+}
+
+priv fn println(s: str) needs { std.sys.Stdio } {
+    let buf = std.bytes.Bytes.with_capacity(s.len() + 1u64)
+    buf.push_str(s)
+    buf.push_str("\n")
+    let _ = try { std.sys.Stdio.write_out(buf.view_of())? } catch { std.sys.IoError { .. } => {} }
+}
+
+priv fn eprintln(s: str) needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln(s)
+}
+
+priv fn path_exists(p: str) -> bool needs { std.sys.Fs } {
+    try { std.sys.Fs.exists(p)? } catch { std.sys.IoError { .. } => false }
+}
+
+priv fn is_exec_candidate(p: str) -> bool needs { std.sys.Fs } {
+    match (try { std.sys.Fs.stat(p)? }) {
+        .Ok(st) => st.kind == std.sys.FileKind.File || st.kind == std.sys.FileKind.Symlink,
+        .Err(_) => false,
+    }
+}
+
+priv fn find_in_path(exe: str) -> Option<str> needs { std.sys.Env, std.sys.Fs } {
+    if std.sys.Env.var("PATH") is .Some(raw) {
+        let dirs = std.path.split_paths(raw)
+        for i in 0u64..dirs.len() {
+            let d = dirs[i]
+            if d.len() == 0u64 { continue }
+            let cand = std.path.join(d, exe)
+            if is_exec_candidate(cand) {
+                return .Some(cand)
+            }
+        }
+    }
+    .None
+}
+
+priv fn resolve_blood_bin() -> str needs { std.sys.Env, std.sys.Fs } {
+    if std.sys.Env.var("BLOOD_BIN") is .Some(p) {
+        if p.len() > 0u64 { return p }
+    }
+    if find_in_path("blood") is .Some(p) {
+        return p
+    }
+    if std.sys.Env.var("HOME") is .Some(home) {
+        let cand = std.path.join(home, ".blood/bin/blood")
+        if path_exists(cand) {
+            return cand
+        }
+    }
+    "blood"
+}
+
+priv fn has_override_key(overrides: [(str, str)], key: str) -> bool {
+    for i in 0u64..overrides.len() {
+        if overrides[i].0 == key { return true }
+    }
+    false
+}
+
+priv fn build_env(overrides: [(str, str)]) -> Vec<str> needs { std.sys.Env } {
+    let vars = std.sys.Env.vars()
+    let out = Vec.with_capacity<str>(vars.len() + overrides.len())
+    for i in 0u64..vars.len() {
+        let k = vars[i].0
+        let v = vars[i].1
+        if !has_override_key(overrides, k) {
+            out.push("$k=$v")
+        }
+    }
+    for i in 0u64..overrides.len() {
+        let k = overrides[i].0
+        let v = overrides[i].1
+        out.push("$k=$v")
+    }
+    out
+}
+
+priv fn exit_is_zero(e: std.sys.Exit) -> bool {
+    match e {
+        .Code { code } => code == 0u8,
+        .Signal { .. } => false,
+        .Unknown => false,
+    }
+}
+
+priv fn exit_label(e: std.sys.Exit) -> str {
+    match e {
+        .Code { code } => "exit $code",
+        .Signal { number } => "signal $number",
+        .Unknown => "unknown exit",
+    }
+}
+
+priv fn make_cmd(
+    prog: str,
+    args: [str],
+    cwd: str,
+    move env_opt: Option<Vec<str>>,
+    move stdout: std.sys.Stream,
+    move stderr: std.sys.Stream,
+    timeout_ns: u64,
+) -> std.sys.Command {
+    let av = Vec.with_capacity<str>(args.len())
+    for i in 0u64..args.len() {
+        av.push(args[i].clone())
+    }
+    std.sys.Command {
+        program: prog.clone(),
+        args: move av,
+        cwd: cwd.clone(),
+        env: move env_opt,
+        stdout: move stdout,
+        stderr: move stderr,
+        timeout_ns: timeout_ns,
+    }
+}
+
+priv fn run_inherit(
+    prog: str,
+    args: [str],
+    cwd: str,
+    move env_opt: Option<Vec<str>>,
+) needs { std.sys.Process } fails { XFail } {
+    let cmd = make_cmd(prog, args, cwd, move env_opt, move std.sys.Stream.Inherit, move std.sys.Stream.Inherit, 0u64)
+    try {
+        let _ = std.sys.Process.run(cmd)?
+    } catch {
+        std.sys.Nonzero { output } => fail XFail { msg: "$prog failed (${exit_label(output.status)})" },
+        std.sys.IoError { path, .. } => fail XFail { msg: "failed to run $prog ($path)" },
+    }
+}
+
+priv fn run_capture_merged(
+    prog: str,
+    args: [str],
+    cwd: str,
+    move env_opt: Option<Vec<str>>,
+    timeout_ns: u64,
+) -> std.sys.Output needs { std.sys.Process } fails { XFail } {
+    let cmd = make_cmd(prog, args, cwd, move env_opt, move std.sys.Stream.Capture, move std.sys.Stream.MergeStdout, timeout_ns)
+    match (try { std.sys.Process.run_status(cmd)? }) {
+        .Ok(out) => out,
+        .Err(std.sys.IoError { path, .. }) => fail XFail { msg: "failed to run $prog ($path)" },
+    }
+}
+
+priv fn run_capture_split(
+    prog: str,
+    args: [str],
+    cwd: str,
+    move env_opt: Option<Vec<str>>,
+    timeout_ns: u64,
+) -> std.sys.Output needs { std.sys.Process } fails { XFail } {
+    let cmd = make_cmd(prog, args, cwd, move env_opt, move std.sys.Stream.Capture, move std.sys.Stream.Capture, timeout_ns)
+    match (try { std.sys.Process.run_status(cmd)? }) {
+        .Ok(out) => out,
+        .Err(std.sys.IoError { path, .. }) => fail XFail { msg: "failed to run $prog ($path)" },
+    }
+}
+
+priv fn find_repo_root() -> str needs { std.sys.Fs } fails { XFail } {
+    let root = match (try { std.sys.Fs.resolve(".")? }) {
+        .Ok(r) => r,
+        .Err(_) => fail XFail { msg: "failed to resolve current directory" },
+    }
+    let pkg = std.path.join(root, "package.blood")
+    let tramp = std.path.join(root, "asm_trampolines/vk_trampolines.S")
+    if !path_exists(pkg) || !path_exists(tramp) {
+        fail XFail { msg: "run from the vkblood repository root (missing package.blood or asm_trampolines/vk_trampolines.S)" }
+    }
+    root
+}
+
+priv fn task_gen(root: str, blood_bin: str, extra: [str]) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { XFail } {
+    fs_mkdir_all(std.path.join(root, "dist/include/vulkan"))?
+    fs_mkdir_all(std.path.join(root, "dist/include/vk_video"))?
+    let gen_dir = std.path.join(root, "tools/gen_vk")
+    let build_args: [str] = ["build", "--release", "-o", "../gen_vk_bin"]
+    run_inherit(blood_bin, build_args, gen_dir, .None)?
+    let gen_bin = std.path.join(root, "tools/gen_vk_bin")
+    run_inherit(gen_bin, extra, root, .None)?
+}
+
+priv fn parse_vk_header_patch(header_path: str) -> str needs { std.sys.Fs } {
+    if !path_exists(header_path) {
+        return "0"
+    }
+    let text = try { std.sys.Fs.read_text(header_path)? } catch {
+        std.sys.IoError { .. } => return "0",
+        std.Malformed { .. } => return "0",
+    }
+    let lines = std.text.split(text, "\n")
+    let prefix = "#define VK_HEADER_VERSION "
+    for i in 0u64..lines.len() {
+        let line = lines[i]
+        if std.text.starts_with(line, prefix) {
+            let rest = match (try { std.text.strip_prefix(line, prefix)? }) {
+                .Ok(r) => std.text.trim(r),
+                .Err(_) => "",
+            }
+            if rest.len() > 0u64 {
+                return rest
+            }
+        }
+    }
+    "0"
+}
+
+priv fn fs_mkdir_all(p: str) needs { std.sys.Fs } fails { XFail } {
+    match (try { std.sys.Fs.make_dir_all(p)? }) {
+        .Ok(_) => {},
+        .Err(_) => fail XFail { msg: "failed to create directory: $p" },
+    }
+}
+
+priv fn fs_copy_file(src: str, dst: str) needs { std.sys.Fs } fails { XFail } {
+    match (try { std.sys.Fs.copy_file(src, dst)? }) {
+        .Ok(_) => {},
+        .Err(_) => fail XFail { msg: "failed to copy $src -> $dst" },
+    }
+}
+
+priv fn fs_write_text(p: str, text: str) needs { std.sys.Fs } fails { XFail } {
+    match (try { std.sys.write_text(p, text)? }) {
+        .Ok(_) => {},
+        .Err(_) => fail XFail { msg: "failed to write $p" },
+    }
+}
+
+priv fn fs_remove_tree(p: str) needs { std.sys.Fs } fails { XFail } {
+    match (try { std.sys.Fs.remove_tree(p)? }) {
+        .Ok(_) => {},
+        .Err(_) => fail XFail { msg: "failed to remove $p" },
+    }
+}
+
+priv fn task_build(root: str, blood_bin: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { XFail } {
+    let b_args: [str] = ["build", "blood_vulkan", "--emit", "staticlib", "--release", "--opt", "3", "-o", "./libblood_vulkan_core.a"]
+    run_inherit(blood_bin, b_args, root, .None)?
+
+    let gcc_args: [str] = [
+        "-shared", "-fPIC", "-O3",
+        "-o", "./libblood_vulkan.so",
+        "asm_trampolines/vk_trampolines.S",
+        "-Wl,-soname,libvulkan.so.1",
+        "-Wl,--whole-archive", "./libblood_vulkan_core.a", "-Wl,--no-whole-archive",
+        "-Wl,--version-script=asm_trampolines/exports.map",
+    ]
+    run_inherit("gcc", gcc_args, root, .None)?
+
+    fs_mkdir_all(std.path.join(root, "dist/lib/pkgconfig"))?
+    fs_mkdir_all(std.path.join(root, "dist/include/vulkan"))?
+    fs_mkdir_all(std.path.join(root, "dist/include/vk_video"))?
+    fs_mkdir_all(std.path.join(root, "dist/share/cmake/VulkanHeaders"))?
+
+    let built_so = std.path.join(root, "libblood_vulkan.so")
+    fs_copy_file(built_so, std.path.join(root, "dist/lib/libvulkan.so.1"))?
+    fs_copy_file(built_so, std.path.join(root, "dist/lib/libvulkan.so"))?
+    fs_copy_file(built_so, std.path.join(root, "dist/libvulkan.so.1"))?
+
+    let vk_patch = parse_vk_header_patch(std.path.join(root, "dist/include/vulkan/vulkan_core.h"))
+    let vk_version = "1.4.$vk_patch"
+
+    let pc = std.text.Builder.with_capacity(256u64)
+    pc.push_str(r#"prefix=${pcfiledir}/../.."#)
+    pc.push_str("\n")
+    pc.push_str(r#"exec_prefix=${prefix}"#)
+    pc.push_str("\n")
+    pc.push_str(r#"libdir=${prefix}/lib"#)
+    pc.push_str("\n")
+    pc.push_str(r#"includedir=${prefix}/include"#)
+    pc.push_str("\n\n")
+    pc.push_str("Name: Vulkan-Loader\n")
+    pc.push_str("Description: vkblood Vulkan Loader\n")
+    pc.push_str("Version: $vk_version\n")
+    pc.push_str(r#"Libs: -L${libdir} -lvulkan"#)
+    pc.push_str("\n")
+    pc.push_str(r#"Cflags: -I${includedir}"#)
+    pc.push_str("\n")
+    fs_write_text(std.path.join(root, "dist/lib/pkgconfig/vulkan.pc"), pc.finish())?
+
+    let cfg = std.text.Builder.with_capacity(320u64)
+    cfg.push_str(r#"get_filename_component(_vkblood_prefix "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)"#)
+    cfg.push_str("\n")
+    cfg.push_str("add_library(Vulkan::Headers INTERFACE IMPORTED)\n")
+    cfg.push_str(r#"set_target_properties(Vulkan::Headers PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${_vkblood_prefix}/include")"#)
+    cfg.push_str("\n")
+    cfg.push_str(r#"set(VulkanHeaders_INCLUDE_DIRS "${_vkblood_prefix}/include")"#)
+    cfg.push_str("\n")
+    cfg.push_str("set(VulkanHeaders_FOUND TRUE)\n")
+    fs_write_text(std.path.join(root, "dist/share/cmake/VulkanHeaders/VulkanHeadersConfig.cmake"), cfg.finish())?
+
+    let ver = std.text.Builder.with_capacity(192u64)
+    ver.push_str("set(PACKAGE_VERSION \"$vk_version\")\n")
+    ver.push_str("set(PACKAGE_VERSION_COMPATIBLE TRUE)\n")
+    ver.push_str("set(PACKAGE_VERSION_EXACT TRUE)\n")
+    fs_write_text(std.path.join(root, "dist/share/cmake/VulkanHeaders/VulkanHeadersConfigVersion.cmake"), ver.finish())?
+}
+
+priv fn task_test(root: str, blood_bin: str, extra: [str]) needs { std.sys.Process } fails { XFail } {
+    let args = Vec.with_capacity<str>(1u64 + extra.len())
+    args.push("test")
+    for i in 0u64..extra.len() {
+        args.push(extra[i].clone())
+    }
+    run_inherit(blood_bin, args.view_of(), root, .None)?
+}
+
+priv fn task_bench(root: str, blood_bin: str) needs { std.sys.Env, std.sys.Process } fails { XFail } {
+    let ov: [(str, str)] = [("BLOOD_CPU", "native")]
+    let env = build_env(ov)
+    let build_args: [str] = ["build", "--release", "--opt", "3", "--lto", "full", "-o", "./vk_bench_blood"]
+    run_inherit(blood_bin, build_args, root, .Some(move env))?
+    let bin = std.path.join(root, "vk_bench_blood")
+    let args1: [str] = ["--warmup", "5", "--frames", "60", "--draws", "2000", "--validate", "off"]
+    let args2: [str] = ["--warmup", "5", "--frames", "60", "--draws", "2000", "--validate", "full"]
+    let args3: [str] = ["--prove-validation"]
+    run_inherit(bin, args1, root, .None)?
+    run_inherit(bin, args2, root, .None)?
+    run_inherit(bin, args3, root, .None)?
+}
+
+priv fn task_clean(root: str) needs { std.sys.Fs } fails { XFail } {
+    let targets: [str] = [
+        "tools/gen_vk_bin",
+        "libblood_vulkan_core.a",
+        "libblood_vulkan.so",
+        "vk_bench_blood",
+        "vk_bench_blood_pgo_gen",
+        "vk_bench.profdata",
+        "pgo_data",
+        "dist",
+    ]
+    for i in 0u64..targets.len() {
+        fs_remove_tree(std.path.join(root, targets[i]))?
+    }
+}
+
+priv fn find_sys_libvulkan() -> Option<str> needs { std.sys.Env, std.sys.Fs, std.sys.Process } {
+    if find_in_path("ldconfig") is .Some(ldc) {
+        let args: [str] = ["-p"]
+        if (try { run_capture_split(ldc, args, ".", .None, 0u64)? }) is .Ok(out) {
+            if exit_is_zero(out.status) {
+                let lines = std.text.split(out.stdout, "\n")
+                for i in 0u64..lines.len() {
+                    let line = lines[i]
+                    if std.text.contains(line, "libvulkan.so.1 ") && std.text.contains(line, " => ") {
+                        let parts = std.text.split(line, " => ")
+                        if parts.len() >= 2u64 {
+                            let cand = std.text.trim(parts[parts.len() - 1u64])
+                            if cand.len() > 0u64 && path_exists(cand) {
+                                return .Some(cand)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let cands: [str] = [
+        "/usr/lib/libvulkan.so.1",
+        "/usr/lib/x86_64-linux-gnu/libvulkan.so.1",
+        "/usr/lib/aarch64-linux-gnu/libvulkan.so.1",
+        "/usr/lib64/libvulkan.so.1",
+    ]
+    for i in 0u64..cands.len() {
+        if path_exists(cands[i]) {
+            return .Some(cands[i].clone())
+        }
+    }
+    .None
+}
+
+priv fn find_lvp_icd() -> Option<str> needs { std.sys.Fs } {
+    let dirs: [str] = ["/usr/share/vulkan/icd.d", "/etc/vulkan/icd.d"]
+    for di in 0u64..dirs.len() {
+        let d = dirs[di]
+        if (try { std.sys.Fs.list(d)? }) is .Ok(entries) {
+            for ei in 0u64..entries.len() {
+                let nm = entries[ei].name
+                if entries[ei].kind != std.sys.FileKind.Dir &&
+                   std.text.starts_with(nm, "lvp_icd") &&
+                   std.text.ends_with(nm, ".json") {
+                    return .Some(std.path.join(d, nm))
+                }
+            }
+        }
+    }
+    .None
+}
+
+priv fn collect_vk_exports(so_path: str) -> Vec<str> needs { std.sys.Process } fails { XFail } {
+    let args: [str] = ["-D", "--defined-only", so_path.clone()]
+    let out = run_capture_split("nm", args, ".", .None, 0u64)?
+    if !exit_is_zero(out.status) {
+        fail XFail { msg: "nm failed on $so_path (${exit_label(out.status)})" }
+    }
+    let seen = Set.new<str>()
+    let syms = Vec.new<str>()
+    let lines = std.text.split(out.stdout, "\n")
+    for i in 0u64..lines.len() {
+        let toks = std.text.split_whitespace(lines[i])
+        if toks.len() >= 3u64 {
+            let sym = toks[2]
+            if std.text.starts_with(sym, "vk") && seen.insert(sym.clone()) {
+                syms.push(sym.clone())
+            }
+        }
+    }
+    syms
+}
+
+priv fn check_gate1_layout(root: str) needs { std.sys.Fs, std.sys.Stdio } fails { XFail } {
+    println("=== Gate 1: Repository layout ===")
+    let stack = Vec.new<str>()
+    stack.push(root.clone())
+    let bad = Vec.new<str>()
+    while stack.len() > 0u64 {
+        let dir = try { stack.pop()? } catch { std.NotFound { .. } => break }
+        let entries = match (try { std.sys.Fs.list(dir)? }) {
+            .Ok(es) => es,
+            .Err(_) => fail XFail { msg: "failed to list directory $dir" },
+        }
+        for i in 0u64..entries.len() {
+            let nm = entries[i].name
+            let kind = entries[i].kind
+            let full = std.path.join(dir, nm)
+            if kind == std.sys.FileKind.Dir {
+                if nm == ".git" || nm == ".blood" { continue }
+                stack.push(full)
+            } else if kind == std.sys.FileKind.Symlink {
+                bad.push("symlink: $full")
+            } else {
+                if std.text.ends_with(nm, ".c") ||
+                   std.text.ends_with(nm, ".py") ||
+                   std.text.ends_with(nm, ".sh") ||
+                   nm == "Makefile" ||
+                   nm == "GNUmakefile" {
+                    bad.push("forbidden file: $full")
+                }
+            }
+        }
+    }
+    if bad.len() > 0u64 {
+        for i in 0u64..bad.len() {
+            eprintln(bad[i])
+        }
+        fail XFail { msg: "Gate 1 failed: ${bad.len()} layout violation(s)" }
+    }
+    println("PASS: regular files only (no symlinks, no .c/.py/.sh/Makefile)")
+}
+
+priv fn check_header_compile(compiler: str, lang: str, std_flag: str, include_dir: str, hdr_file: str) needs { std.sys.Process } fails { XFail } {
+    let inc_flag = "-I$include_dir"
+    let args: [str] = ["-x", lang.clone(), std_flag.clone(), "-Wall", "-Wextra", "-Werror", inc_flag, "-H", "-fsyntax-only", hdr_file.clone()]
+    let out = run_capture_merged(compiler, args, ".", .None, 0u64)?
+    if !exit_is_zero(out.status) {
+        fail XFail { msg: "$compiler $std_flag failed (${exit_label(out.status)}):\n${out.stdout}" }
+    }
+    if std.text.contains(out.stdout, "/usr/include/vulkan") || std.text.contains(out.stdout, "/usr/include/vk_video") {
+        fail XFail { msg: "$compiler $std_flag included a system Vulkan header" }
+    }
+}
+
+priv fn run_cleanroom(
+    root: str,
+    empty_dir: str,
+    empty_file: str,
+    sys_libvk: str,
+    hdr_file: str,
+) needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { XFail } {
+    let m1: [str] = ["--bind", empty_dir.clone(), "/usr/include/vulkan"]
+    run_inherit("mount", m1, root, .None)?
+    if path_exists("/usr/include/vk_video") {
+        let m2: [str] = ["--bind", empty_dir.clone(), "/usr/include/vk_video"]
+        run_inherit("mount", m2, root, .None)?
+    }
+    if sys_libvk != "" && sys_libvk != "-" {
+        let m3: [str] = ["--bind", empty_file.clone(), sys_libvk.clone()]
+        run_inherit("mount", m3, root, .None)?
+    }
+    let inc_flag = "-I$root/dist/include"
+    let c_args: [str] = ["-x", "c", "-std=c11", "-Wall", "-Wextra", "-Werror", inc_flag.clone(), "-fsyntax-only", hdr_file.clone()]
+    let c_out = run_capture_merged("gcc", c_args, root, .None, 0u64)?
+    if !exit_is_zero(c_out.status) {
+        fail XFail { msg: "clean-room gcc C11 failed:\n${c_out.stdout}" }
+    }
+    let cpp_args: [str] = ["-x", "c++", "-std=c++20", "-Wall", "-Wextra", "-Werror", inc_flag, "-fsyntax-only", hdr_file.clone()]
+    let cpp_out = run_capture_merged("g++", cpp_args, root, .None, 0u64)?
+    if !exit_is_zero(cpp_out.status) {
+        fail XFail { msg: "clean-room g++ C++20 failed:\n${cpp_out.stdout}" }
+    }
+    if find_in_path("vulkaninfo") is .Some(vki) {
+        let ov: [(str, str)] = [("LD_LIBRARY_PATH", "$root/dist/lib")]
+        let env = build_env(ov)
+        let vi_args: [str] = ["--summary"]
+        let cmd = make_cmd(vki, vi_args, root, .Some(move env), move std.sys.Stream.Null, move std.sys.Stream.Capture, 15_000_000_000u64)
+        let out = match (try { std.sys.Process.run_status(cmd)? }) {
+            .Ok(o) => o,
+            .Err(std.sys.IoError { path, .. }) => fail XFail { msg: "clean-room vulkaninfo failed to start ($path)" },
+        }
+        if out.timed_out {
+            fail XFail { msg: "clean-room vulkaninfo timed out" }
+        }
+        if !exit_is_zero(out.status) {
+            fail XFail { msg: "clean-room vulkaninfo failed (${exit_label(out.status)}):\n${out.stderr}" }
+        }
+    }
+}
+
+priv fn task_check(root: str, blood_bin: str) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { XFail } {
+    check_gate1_layout(root)?
+
+    println("=== Gate 2: Registry codegen ===")
+    let empty_extra: [str] = []
+    task_gen(root, blood_bin, empty_extra)?
+
+    println("=== Gate 3: Build libvulkan.so.1 and SDK prefix ===")
+    task_build(root, blood_bin)?
+    let sys_libvk_opt = find_sys_libvulkan()
+    match sys_libvk_opt {
+        .Some(sys_libvk) => {
+            let sys_syms = collect_vk_exports(sys_libvk)?
+            let blood_list = collect_vk_exports(std.path.join(root, "dist/lib/libvulkan.so.1"))?
+            let blood_syms = Set.new<str>()
+            for i in 0u64..blood_list.len() {
+                let _ = blood_syms.insert(blood_list[i].clone())
+            }
+            let missing = Vec.new<str>()
+            for i in 0u64..sys_syms.len() {
+                if !blood_syms.contains(sys_syms[i]) {
+                    missing.push(sys_syms[i].clone())
+                }
+            }
+            if missing.len() > 0u64 {
+                for i in 0u64..missing.len() {
+                    eprintln("missing export: ${missing[i]}")
+                }
+                fail XFail { msg: "missing ${missing.len()} symbols from $sys_libvk" }
+            }
+            println("PASS: 100% export parity with $sys_libvk")
+        },
+        .None => {
+            println("SKIP: no system libvulkan.so.1 found for symbol parity check")
+        },
+    }
+
+    println("=== Gate 4: Blood unit tests ===")
+    task_test(root, blood_bin, empty_extra)?
+
+    let tmp_work = "${std.sys.temp_dir()}/blood_vulkan_xtask_${std.sys.Process.pid()}"
+    fs_remove_tree(tmp_work)?
+    fs_mkdir_all(tmp_work)?
+    defer { let _ = try { std.sys.Fs.remove_tree(tmp_work)? } catch { std.sys.IoError { .. } => {} } }
+
+    println("=== Gate 5: Strict C11/C++20 header compile and isolation ===")
+    let hdr_file = std.path.join(tmp_work, "hdr_check.c")
+    let hdr_src = "#define VK_USE_PLATFORM_WAYLAND_KHR\n#define VK_USE_PLATFORM_XCB_KHR\n#define VK_USE_PLATFORM_XLIB_KHR\n#define VK_USE_PLATFORM_XLIB_XRANDR_EXT\n#define VK_ENABLE_BETA_EXTENSIONS\n#include <vulkan/vulkan.h>\nint main(void) { return 0; }\n"
+    fs_write_text(hdr_file, hdr_src)?
+    let inc_dir = std.path.join(root, "dist/include")
+    check_header_compile("gcc", "c", "-std=c11", inc_dir, hdr_file)?
+    check_header_compile("g++", "c++", "-std=c++20", inc_dir, hdr_file)?
+    println("PASS: gcc C11 and g++ C++20 clean with zero system Vulkan headers")
+
+    println("=== Gate 6: Chained Khronos VVL + SyncVal ===")
+    let lvp_opt = find_lvp_icd()
+    let vki_opt = find_in_path("vulkaninfo")
+    if vki_opt is .Some(vki) && lvp_opt is .Some(lvp_icd) {
+        let ov: [(str, str)] = [
+            ("LD_LIBRARY_PATH", "$root/dist/lib"),
+            ("VK_ICD_FILENAMES", lvp_icd),
+            ("VK_INSTANCE_LAYERS", "VK_LAYER_KHRONOS_validation"),
+            ("VK_LAYER_VALIDATE_SYNC", "1"),
+        ]
+        let env = build_env(ov)
+        let vi_args: [str] = ["--summary"]
+        let out = run_capture_merged(vki, vi_args, root, .Some(move env), 60_000_000_000u64)?
+        if out.timed_out {
+            fail XFail { msg: "headless vulkaninfo + Khronos VVL timed out" }
+        }
+        if !exit_is_zero(out.status) {
+            fail XFail { msg: "headless vulkaninfo + Khronos VVL failed (${exit_label(out.status)}):\n${out.stdout}" }
+        }
+        if std.text.contains(std.text.ascii_lower_str(out.stdout), "validation error") {
+            fail XFail { msg: "Khronos VVL reported error(s) on headless vulkaninfo:\n${out.stdout}" }
+        }
+        println("PASS: headless llvmpipe vulkaninfo --summary + Khronos VVL (0 errors)")
+    } else {
+        println("SKIP: vulkaninfo or llvmpipe ICD not found")
+    }
+
+    let headless = match std.sys.Env.var("CI_HEADLESS") { .Some(v) => v == "1", .None => false }
+    let has_wayland = match std.sys.Env.var("WAYLAND_DISPLAY") { .Some(v) => v.len() > 0u64, .None => false }
+    if !headless && has_wayland {
+        if find_in_path("vkcube") is .Some(vkc) {
+            let ov: [(str, str)] = [
+                ("LD_LIBRARY_PATH", "$root/dist/lib"),
+                ("VK_INSTANCE_LAYERS", "VK_LAYER_KHRONOS_validation"),
+                ("VK_LAYER_VALIDATE_SYNC", "1"),
+            ]
+            let env = build_env(ov)
+            let vkc_args: [str] = ["--wsi", "wayland", "--c", "10"]
+            let out = run_capture_merged(vkc, vkc_args, root, .Some(move env), 20_000_000_000u64)?
+            if out.timed_out {
+                fail XFail { msg: "Wayland vkcube + Khronos VVL timed out" }
+            }
+            if !exit_is_zero(out.status) {
+                fail XFail { msg: "Wayland vkcube + Khronos VVL failed (${exit_label(out.status)}):\n${out.stdout}" }
+            }
+            if std.text.contains(std.text.ascii_lower_str(out.stdout), "validation error") {
+                fail XFail { msg: "Khronos VVL reported error(s) on vkcube:\n${out.stdout}" }
+            }
+            println("PASS: Wayland vkcube --c 10 + Khronos VVL (0 errors)")
+        }
+    }
+
+    println("=== Gate 7: Optional mount-isolated clean-room check ===")
+    let can_unshare = if find_in_path("unshare") is .Some(unsh) && path_exists("/usr/include/vulkan") {
+        let probe: [str] = ["-rm", "true"]
+        match (try { run_capture_merged(unsh, probe, root, .None, 0u64)? }) {
+            .Ok(o) => exit_is_zero(o.status),
+            .Err(_) => false,
+        }
+    } else {
+        false
+    }
+    if can_unshare {
+        let empty_dir = std.path.join(tmp_work, "empty_dir")
+        let empty_file = std.path.join(tmp_work, "empty_file")
+        fs_mkdir_all(empty_dir)?
+        fs_write_text(empty_file, "")?
+        let self_exe = match (try { std.sys.Process.self_path()? }) {
+            .Ok(p) => p,
+            .Err(_) => fail XFail { msg: "std.sys.Process.self_path() failed for clean-room re-exec" },
+        }
+        if !path_exists(self_exe) {
+            fail XFail { msg: "self executable path does not exist: $self_exe" }
+        }
+        let sys_arg = match sys_libvk_opt {
+            .Some(s) => s,
+            .None => "-",
+        }
+        let unsh_args: [str] = ["-rm", self_exe.clone(), "__cleanroom", root.clone(), empty_dir, empty_file, sys_arg, hdr_file]
+        run_inherit("unshare", unsh_args, root, .None)?
+        println("PASS: mount-isolated clean-room C11/C++20 + vulkaninfo")
+    } else {
+        println("SKIP: unshare -rm unavailable")
+    }
+
+    println("ALL_CI_GATES_PASS")
+}
+
+priv fn print_usage() needs { std.sys.Stdio } {
+    println("usage: blood run tools/xtask.blood -- <command> [args...]")
+    println("commands:")
+    println("  gen [args...]   rebuild generator and regenerate Blood/asm/header outputs")
+    println("  build           build libvulkan.so.1 and stage dist/")
+    println("  test [args...]  run Blood unit and live ICD tests")
+    println("  bench           build and run GPU benchmark and 24-case fault proof")
+    println("  check           run all verification gates locally and in CI")
+    println("  clean           remove generated build artifacts and dist/")
+}
+
+priv fn run_main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { XFail } {
+    let raw_args = std.os.args()
+    let start: u64 = if raw_args.len() > 0u64 && raw_args[0] == "--" { 1u64 } else { 0u64 }
+    if start >= raw_args.len() {
+        print_usage()
+        return 1u8
+    }
+    let cmd = raw_args[start]
+    if cmd == "--help" || cmd == "-h" || cmd == "help" {
+        print_usage()
+        return 0u8
+    }
+    if cmd == "__cleanroom" {
+        if raw_args.len() - start < 6u64 {
+            fail XFail { msg: "__cleanroom expects 5 arguments" }
+        }
+        run_cleanroom(
+            raw_args[start + 1u64],
+            raw_args[start + 2u64],
+            raw_args[start + 3u64],
+            raw_args[start + 4u64],
+            raw_args[start + 5u64],
+        )?
+        return 0u8
+    }
+    let extra = Vec.new<str>()
+    for i in (start + 1u64)..raw_args.len() {
+        extra.push(raw_args[i].clone())
+    }
+    let root = find_repo_root()?
+    let blood_bin = resolve_blood_bin()
+    if cmd == "gen" {
+        task_gen(root, blood_bin, extra.view_of())?
+        0u8
+    } else if cmd == "build" {
+        task_build(root, blood_bin)?
+        0u8
+    } else if cmd == "test" {
+        task_test(root, blood_bin, extra.view_of())?
+        0u8
+    } else if cmd == "bench" {
+        task_bench(root, blood_bin)?
+        0u8
+    } else if cmd == "clean" {
+        task_clean(root)?
+        0u8
+    } else if cmd == "check" {
+        task_check(root, blood_bin)?
+        0u8
+    } else {
+        print_usage()
+        fail XFail { msg: "unknown command: $cmd" }
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    try { run_main()? } catch {
+        XFail { msg } => {
+            eprintln("xtask error: $msg")
+            1u8
+        },
+    }
+}

@@ -1,0 +1,53 @@
+namespace blood_vulkan
+
+pub const RTLD_LAZY: i32 = 1i32
+pub const RTLD_NOW: i32 = 2i32
+pub const RTLD_LOCAL: i32 = 0i32
+pub const RTLD_GLOBAL: i32 = 256i32
+
+pub extern service DlSys {
+    fn dlopen(filename: std.ffi.CStr, flags: i32) -> u64 = "dlopen"
+    fn dlsym(handle: u64, symbol: std.ffi.CStr) -> u64 = "dlsym"
+    fn dlclose(handle: u64) -> i32 = "dlclose"
+    fn dlerror() -> Option<std.ffi.CStr> = "dlerror"
+}
+
+pub extern service CLibMem {
+    fn calloc(count: u64, size: u64) -> u64 = "calloc"
+    fn free(ptr: u64) = "free"
+    fn memcpy(dst: u64, src: u64, n: u64) -> u64 = "memcpy"
+    fn memcpy_from_bytes(dst: u64, @ptr src: [u8], n: u64) -> u64 = "memcpy"
+    fn memcpy_to_bytes(@ptr mut dst: [u8], src: u64, n: u64) -> u64 = "memcpy"
+    fn getenv(name: std.ffi.CStr) -> Option<std.ffi.CStr> = "getenv"
+    fn fopen(path: std.ffi.CStr, mode: std.ffi.CStr) -> u64 = "fopen"
+    fn fread(@ptr mut buf: [u8], size: u64, nmemb: u64, stream: u64) -> u64 = "fread"
+    fn fclose(stream: u64) -> i32 = "fclose"
+    fn opendir(path: std.ffi.CStr) -> u64 = "opendir"
+    fn readdir(dirp: u64) -> u64 = "readdir"
+    fn closedir(dirp: u64) -> i32 = "closedir"
+}
+
+pub fn dl_open(path: str) -> u64 needs { DlSys, std.mem.Arena } fails { VkError } {
+    let cpath = try { std.ffi.CStr.from_str(path)? } catch { std.Malformed { .. } => fail VkError.InvalidArg { msg: "invalid library path" } }
+    let h = DlSys.dlopen(cpath, RTLD_NOW | RTLD_LOCAL)
+    if h == 0u64 {
+        let err = DlSys.dlerror()
+        let msg = match err {
+            .Some(cs) => try { cs.to_str()? } catch { std.Malformed { .. } => "dlopen failed" },
+            .None => "dlopen failed",
+        }
+        fail VkError.LoaderError { msg }
+    }
+    h
+}
+
+pub fn dl_sym(handle: u64, name: str) -> u64 needs { DlSys, std.mem.Arena } {
+    let cname = try { std.ffi.CStr.from_str(name)? } catch { std.Malformed { .. } => return 0u64 }
+    DlSys.dlsym(handle, cname)
+}
+
+pub fn dl_close(handle: u64) needs { DlSys } {
+    if handle != 0u64 {
+        let _ = DlSys.dlclose(handle)
+    }
+}

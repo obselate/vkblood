@@ -1,0 +1,1754 @@
+namespace blood_vulkan
+
+// Kept for layout_tests compatibility
+@repr(C) @derive(Copy)
+pub struct BloodInstanceState {
+    pub inst_disp: VkInstanceDispatch
+    pub dl_handle: u64
+    pub gipa_fp: u64
+    pub icd_version: u32
+    pub _pad: u32
+}
+
+@repr(C) @derive(Copy)
+pub struct BloodDeviceState {
+    pub dev_disp: VkDeviceDispatch
+    pub gdpa_fp: u64
+    pub icd_index: u32
+    pub has_layers: u32
+    pub icd_create_sw_fp: u64
+}
+
+priv const BLOOD_SURF_MAGIC: u64 = 0xB100D50Fu64
+
+// Offsets 0..24 match VkIcdSurface{Wayland,Xcb,Xlib,Headless} in vk_icd.h.
+@repr(C) @derive(Copy)
+pub struct BloodSurfaceObj {
+    pub platform: u32 = 0u32
+    pub _pad0: u32 = 0u32
+    pub arg0: u64 = 0u64
+    pub arg1: u64 = 0u64
+    pub magic: u64 = 0u64
+    pub icd_surfaces_ptr: u64 = 0u64
+    pub icd_count: u32 = 0u32
+    pub _pad1: u32 = 0u32
+}
+
+@repr(C) @derive(Copy)
+pub struct BloodIcdInstance {
+    pub dl_handle: u64
+    pub gipa_fp: u64
+    pub gpda_fp: u64
+    pub icd_instance: u64
+    pub icd_version: u32
+    pub _pad: u32
+    pub icd_disp: VkInstanceDispatch
+}
+
+@repr(C) @derive(Copy)
+pub struct BloodLoadedLayer {
+    pub dl_handle: u64
+    pub gipa_fp: u64
+    pub gdpa_fp: u64
+    pub gpda_fp: u64
+}
+
+// Stamped at word 0 of every VkPhysicalDevice handle returned to app/layers.
+// Field 0 is inst_disp so `mov (%rdi), %rax; jmp *off(%rax)` works in 2 instructions.
+@repr(C) @derive(Copy)
+pub struct BloodPdState {
+    pub inst_disp: VkInstanceDispatch
+    pub owner_inst: u64
+    pub icd_index: u32
+    pub _pad: u32
+    pub icd_instance: u64
+    pub icd_gipa: u64
+    pub icd_gpda: u64
+    pub icd_create_dev_fp: u64
+    pub icd_gdpa_fp: u64
+}
+
+// Returned as VkInstance handle. Field 0 is disp_ptr (&obj.inst_disp) so trampolines work identically.
+@repr(C) @derive(Copy)
+pub struct BloodInstanceObj {
+    pub disp_ptr: u64
+    pub inst_disp: VkInstanceDispatch
+    pub icds_ptr: u64
+    pub icd_count: u32
+    pub layer_count: u32
+    pub layers_ptr: u64
+    pub top_gipa: u64
+    pub top_gpda: u64
+    pub pd_states_ptr: u64
+    pub pd_state_count: u32
+    pub has_layers: u32
+}
+
+@repr(C) @derive(Copy)
+pub struct VkIcdSurfaceHeadless {
+    pub platform: u32 = 9u32
+    pub _pad: u32 = 0u32
+}
+
+@repr(C) @derive(Copy)
+pub struct VkIcdSurfaceXcb {
+    pub platform: u32 = 3u32
+    pub _pad: u32 = 0u32
+    pub connection: u64 = 0u64
+    pub window: u32 = 0u32
+    pub _pad2: u32 = 0u32
+}
+
+@repr(C) @derive(Copy)
+pub struct VkIcdSurfaceXlib {
+    pub platform: u32 = 4u32
+    pub _pad: u32 = 0u32
+    pub dpy: u64 = 0u64
+    pub window: u64 = 0u64
+}
+
+pub extern service LayerCalls {
+    @indirect
+    fn negotiate_layer(fp: u64, pVersion: u64) -> i32
+    fn pd_tramp_addr(name: std.ffi.CStr) -> u64 = "blood_vk_pd_tramp_addr"
+}
+
+@c_fn("blood_set_instance_loader_data")
+pub fn blood_set_instance_loader_data(instance: u64, object: u64) -> i32 {
+    provide { std.Unsafe } {
+        if instance != 0u64 && object != 0u64 {
+            let cur = std.ffi.Ptr.from_raw<u64>(object).read()
+            if (cur & 0xFFFFFFFFu64) == VK_ICD_LOADER_MAGIC || cur == 0u64 {
+                let disp_ptr = std.ffi.Ptr.from_raw<u64>(instance).read()
+                std.ffi.MutPtr.from_raw<u64>(object).write(disp_ptr)
+            }
+        }
+        VK_SUCCESS
+    }
+}
+
+@c_fn("blood_set_device_loader_data")
+pub fn blood_set_device_loader_data(device: u64, object: u64) -> i32 {
+    provide { std.Unsafe } {
+        if device != 0u64 && object != 0u64 {
+            let disp_ptr = std.ffi.Ptr.from_raw<u64>(device).read()
+            std.ffi.MutPtr.from_raw<u64>(object).write(disp_ptr)
+        }
+        VK_SUCCESS
+    }
+}
+
+// Primary-ICD terminator proc resolver for layers calling down.
+@c_fn("blood_term_gipa")
+pub fn blood_term_gipa(instance: u64, pName: Option<std.ffi.CStr>) -> u64 {
+    provide { SelfVkSyms } {
+        provide { std.Unsafe } {
+            provide { LayerCalls } {
+                provide { VkIcdDispatch } {
+                    let cs = match pName {
+                        .Some(c) => c,
+                        .None => return 0u64,
+                    }
+                    let name = try { cs.to_str()? } catch { std.Malformed { .. } => return 0u64 }
+                    let tsym = lookup_term_sym(name)
+                    if tsym != 0u64 { return tsym }
+                    if name == "vkCreateDebugUtilsMessengerEXT" || name == "vkDestroyDebugUtilsMessengerEXT" || name == "vkSubmitDebugUtilsMessageEXT" ||
+                       name == "vkCreateDebugReportCallbackEXT" || name == "vkDestroyDebugReportCallbackEXT" || name == "vkDebugReportMessageEXT" {
+                        return 0u64
+                    }
+                    if instance == 0u64 { return 0u64 }
+                    let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+                    if obj.has_layers == 0u32 {
+                        let tramp = LayerCalls.pd_tramp_addr(cs)
+                        if tramp != 0u64 { return tramp }
+                    }
+                    if obj.icd_count == 0u32 || obj.icds_ptr == 0u64 { return 0u64 }
+                    let icd0 = std.ffi.Ptr.from_raw<BloodIcdInstance>(obj.icds_ptr).read()
+                    VkIcdDispatch.get_proc_addr(icd0.gipa_fp, icd0.icd_instance, cs)
+                }
+            }
+        }
+    }
+}
+
+@c_fn("blood_term_gdpa")
+pub fn blood_term_gdpa(device: u64, pName: Option<std.ffi.CStr>) -> u64 {
+    provide { SelfVkSyms } {
+        provide { std.Unsafe } {
+            provide { VkIcdDispatch } {
+                let cs = match pName {
+                    .Some(c) => c,
+                    .None => return 0u64,
+                }
+                let name = try { cs.to_str()? } catch { std.Malformed { .. } => return 0u64 }
+                if name == "vkCreateSwapchainKHR" {
+                    return SelfVkSyms.sym_term_create_sw().raw()
+                }
+                if device == 0u64 { return 0u64 }
+                let dsp = std.ffi.Ptr.from_raw<u64>(device).read()
+                let gdpa_fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(DEV_DISP_SLOTS)
+                if gdpa_fp == 0u64 { return 0u64 }
+                VkIcdDispatch.get_proc_addr(gdpa_fp, device, cs)
+            }
+        }
+    }
+}
+
+priv fn icd_supported_inst_exts(gipa_fp: u64) -> Set<str> needs { CLibMem, VkIcdDispatch, std.mem.Arena, std.Unsafe } {
+    let out = Set.new<str>()
+    let fp = load_proc(gipa_fp, 0u64, "vkEnumerateInstanceExtensionProperties")
+    if fp == 0u64 { return out }
+    let cnt_p = CLibMem.calloc(1u64, 4u64)
+    defer CLibMem.free(cnt_p)
+    let rc0 = VkIcdDispatch.vkEnumerateInstanceExtensionProperties(fp, 0u64, cnt_p, 0u64)
+    if rc0 != VK_SUCCESS { return out }
+    let cnt = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+    if cnt == 0u32 { return out }
+    let prop_sz = std.mem.size_of<VkExtensionProperties>()
+    let buf = CLibMem.calloc(cnt.to_u64(), prop_sz)
+    if buf == 0u64 { return out }
+    defer CLibMem.free(buf)
+    let rc1 = VkIcdDispatch.vkEnumerateInstanceExtensionProperties(fp, 0u64, cnt_p, buf)
+    if rc1 == VK_SUCCESS || rc1 == VK_INCOMPLETE {
+        let got = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+        for i in 0u32..got {
+            let en = read_raw_cstr(buf + i.to_u64() * prop_sz)
+            if en.len() > 0u64 { let _ = out.insert(en) }
+        }
+    }
+    out
+}
+
+priv fn is_loader_only_ext(name: str) -> bool {
+    name == "VK_KHR_portability_enumeration" ||
+    name == "VK_EXT_debug_utils" ||
+    name == "VK_EXT_debug_report" ||
+    name == "VK_EXT_layer_settings" ||
+    name == "VK_LUNARG_direct_driver_loading"
+}
+
+@c_fn("blood_term_vkCreateInstance")
+pub fn blood_term_vkCreateInstance(pCreateInfo: u64, pAllocator: u64, pInstance: u64) -> i32 {
+    provide { std.mem.Arena } {
+        provide { DlSys } {
+            provide { CLibMem } {
+                provide { std.Unsafe } {
+                    provide { VkIcdDispatch } {
+                        if pCreateInfo == 0u64 || pInstance == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+                        let paths = discover_icd_paths_libc()
+                        if paths.len() == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+                        let icd_sz = std.mem.size_of<BloodIcdInstance>()
+                        let icds_arr = CLibMem.calloc(paths.len(), icd_sz)
+                        if icds_arr == 0u64 { return VK_ERROR_OUT_OF_HOST_MEMORY }
+                        let loaded_n: u32 = 0u32
+                        let raw_ci = std.ffi.Ptr.from_raw<VkInstanceCreateInfo>(pCreateInfo).read()
+                        let base_pnext = strip_loader_pnext(raw_ci.pNext, VK_STRUCTURE_TYPE_LOADER_INSTANCE_CREATE_INFO)
+                        let clean_ci_p = CLibMem.calloc(1u64, std.mem.size_of<VkInstanceCreateInfo>())
+                        defer CLibMem.free(clean_ci_p)
+                        let out_inst_p = CLibMem.calloc(1u64, 8u64)
+                        defer CLibMem.free(out_inst_p)
+                        let ext_ptrs_p: u64 = if raw_ci.enabledExtensionCount > 0u32 && raw_ci.ppEnabledExtensionNames != 0u64 {
+                            CLibMem.calloc(raw_ci.enabledExtensionCount.to_u64(), 8u64)
+                        } else { 0u64 }
+                        defer { if ext_ptrs_p != 0u64 { CLibMem.free(ext_ptrs_p) } }
+
+                        // Pass 0: strict (skip ICDs missing non-loader-only requested extensions).
+                        // Pass 1: fallback if no single ICD satisfied all requested extensions.
+                        for pass in 0u32..2u32 {
+                            if pass == 1u32 && loaded_n > 0u32 { break }
+                            for path in paths {
+                                let h_res = try dl_open(path)
+                                let h = match h_res {
+                                    .Ok(v) => v,
+                                    .Err(_) => continue,
+                                }
+                                let neg_fp = dl_sym(h, "vk_icdNegotiateLoaderICDInterfaceVersion")
+                                let gipa_fp = dl_sym(h, "vk_icdGetInstanceProcAddr")
+                                let gpda_fp = dl_sym(h, "vk_icdGetPhysicalDeviceProcAddr")
+                                if gipa_fp == 0u64 {
+                                    dl_close(h)
+                                    continue
+                                }
+                                let ver: u32 = 7u32
+                                if neg_fp != 0u64 {
+                                    let nr = VkIcdDispatch.negotiate_icd(neg_fp, mut ver)
+                                    if nr != VK_SUCCESS {
+                                        dl_close(h)
+                                        continue
+                                    }
+                                }
+                                let ci_fp = load_proc(gipa_fp, 0u64, "vkCreateInstance")
+                                if ci_fp == 0u64 {
+                                    dl_close(h)
+                                    continue
+                                }
+                                let kept_n: u32 = 0u32
+                                let skip_icd = false
+                                if raw_ci.enabledExtensionCount > 0u32 && raw_ci.ppEnabledExtensionNames != 0u64 && ext_ptrs_p != 0u64 {
+                                    let supported = icd_supported_inst_exts(gipa_fp)
+                                    let src_p = std.ffi.Ptr.from_raw<u64>(raw_ci.ppEnabledExtensionNames)
+                                    let dst_p = std.ffi.MutPtr.from_raw<u64>(ext_ptrs_p)
+                                    for ei in 0u32..raw_ci.enabledExtensionCount {
+                                        let ep = src_p.read_at(ei.to_u64())
+                                        let ename = read_raw_cstr(ep)
+                                        if supported.contains(ename) {
+                                            dst_p.write_at(kept_n.to_u64(), ep)
+                                            kept_n = kept_n + 1u32
+                                        } else if pass == 0u32 && !is_loader_only_ext(ename) {
+                                            skip_icd = true
+                                            break
+                                        }
+                                    }
+                                }
+                                if skip_icd {
+                                    dl_close(h)
+                                    continue
+                                }
+                                let clean_ci = VkInstanceCreateInfo {
+                                    pNext: base_pnext,
+                                    flags: raw_ci.flags & 0xFFFFFFFEu32,
+                                    enabledLayerCount: 0u32,
+                                    ppEnabledLayerNames: 0u64,
+                                    enabledExtensionCount: kept_n,
+                                    ppEnabledExtensionNames: if kept_n > 0u32 { ext_ptrs_p } else { 0u64 },
+                                    ..raw_ci
+                                }
+                                std.ffi.MutPtr.from_raw<VkInstanceCreateInfo>(clean_ci_p).write(clean_ci)
+                                std.ffi.MutPtr.from_raw<u64>(out_inst_p).write(0u64)
+                                let rc = VkIcdDispatch.vkCreateInstance(ci_fp, clean_ci_p, pAllocator, out_inst_p)
+                                if rc != VK_SUCCESS {
+                                    dl_close(h)
+                                    continue
+                                }
+                                let icd_inst = std.ffi.Ptr.from_raw<u64>(out_inst_p).read()
+                                if !verify_loader_magic(icd_inst) {
+                                    dl_close(h)
+                                    continue
+                                }
+                                let icd_disp = VkInstanceDispatch.load(gipa_fp, icd_inst)
+                                std.ffi.MutPtr.from_raw<BloodIcdInstance>(icds_arr).write_at(loaded_n.to_u64(), BloodIcdInstance {
+                                    dl_handle: h,
+                                    gipa_fp,
+                                    gpda_fp,
+                                    icd_instance: icd_inst,
+                                    icd_version: ver,
+                                    _pad: 0u32,
+                                    icd_disp,
+                                })
+                                loaded_n = loaded_n + 1u32
+                            }
+                        }
+                        if loaded_n == 0u32 {
+                            CLibMem.free(icds_arr)
+                            return VK_ERROR_INITIALIZATION_FAILED
+                        }
+                        let icd0 = std.ffi.Ptr.from_raw<BloodIcdInstance>(icds_arr).read()
+                        let obj_p = CLibMem.calloc(1u64, std.mem.size_of<BloodInstanceObj>())
+                        if obj_p == 0u64 {
+                            CLibMem.free(icds_arr)
+                            return VK_ERROR_OUT_OF_HOST_MEMORY
+                        }
+                        let has_layers: u32 = if raw_ci.pNext != strip_loader_pnext(raw_ci.pNext, VK_STRUCTURE_TYPE_LOADER_INSTANCE_CREATE_INFO) { 1u32 } else { 0u32 }
+                        // disp_ptr points to &obj.inst_disp (offset 8 bytes inside BloodInstanceObj)
+                        std.ffi.MutPtr.from_raw<BloodInstanceObj>(obj_p).write(BloodInstanceObj {
+                            disp_ptr: obj_p + 8u64,
+                            inst_disp: icd0.icd_disp,
+                            icds_ptr: icds_arr,
+                            icd_count: loaded_n,
+                            layer_count: 0u32,
+                            layers_ptr: 0u64,
+                            top_gipa: icd0.gipa_fp,
+                            top_gpda: icd0.gpda_fp,
+                            pd_states_ptr: 0u64,
+                            pd_state_count: 0u32,
+                            has_layers,
+                        })
+                        std.ffi.MutPtr.from_raw<u64>(pInstance).write(obj_p)
+                        VK_SUCCESS
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn strip_loader_pnext(head: u64, skip_stype: u32) -> u64 needs { std.Unsafe } {
+    loop (cur: u64 = head) {
+        if cur == 0u64 { break 0u64 }
+        let stype = std.ffi.Ptr.from_raw<u32>(cur).read()
+        if stype != skip_stype { break cur }
+        let next = std.ffi.Ptr.from_raw<u64>(cur + 8u64).read()
+        continue(next)
+    }
+}
+
+@c_fn("blood_term_vkDestroyInstance")
+pub fn blood_term_vkDestroyInstance(instance: u64, pAllocator: u64) {
+    provide { DlSys } {
+        provide { CLibMem } {
+            provide { std.Unsafe } {
+                provide { VkIcdDispatch } {
+                    if instance == 0u64 { return }
+                    let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+                    if obj.pd_states_ptr != 0u64 {
+                        let pds = std.ffi.Ptr.from_raw<u64>(obj.pd_states_ptr)
+                        for pi in 0u64..obj.pd_state_count.to_u64() {
+                            let ps = pds.read_at(pi)
+                            if ps != 0u64 { CLibMem.free(ps) }
+                        }
+                        CLibMem.free(obj.pd_states_ptr)
+                    }
+                    if obj.icds_ptr != 0u64 {
+                        let icds = std.ffi.Ptr.from_raw<BloodIcdInstance>(obj.icds_ptr)
+                        for i in 0u64..obj.icd_count.to_u64() {
+                            let icd = icds.read_at(i)
+                            if icd.icd_instance != 0u64 && icd.icd_disp.vkDestroyInstance != 0u64 {
+                                VkIcdDispatch.vkDestroyInstance(icd.icd_disp.vkDestroyInstance, icd.icd_instance, pAllocator)
+                            }
+                            dl_close(icd.dl_handle)
+                        }
+                        CLibMem.free(obj.icds_ptr)
+                    }
+                    CLibMem.free(instance)
+                }
+            }
+        }
+    }
+}
+
+priv fn term_enum_pds(instance: u64, pPhysicalDeviceCount: u64, pPhysicalDevices: u64) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    if instance == 0u64 || pPhysicalDeviceCount == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+    let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+    let icds = std.ffi.Ptr.from_raw<BloodIcdInstance>(obj.icds_ptr)
+    let cnt_p = CLibMem.calloc(1u64, 4u64)
+    defer CLibMem.free(cnt_p)
+    if pPhysicalDevices == 0u64 {
+        let total: u32 = 0u32
+        let icd_limit = if obj.has_layers != 0u32 { 1u64 } else { obj.icd_count.to_u64() }
+        for i in 0u64..icd_limit {
+            let icd = icds.read_at(i)
+            std.ffi.MutPtr.from_raw<u32>(cnt_p).write(0u32)
+            let rc = VkIcdDispatch.vkEnumeratePhysicalDevices(icd.icd_disp.vkEnumeratePhysicalDevices, icd.icd_instance, cnt_p, 0u64)
+            if rc == VK_SUCCESS {
+                total = total + std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+            }
+        }
+        std.ffi.MutPtr.from_raw<u32>(pPhysicalDeviceCount).write(total)
+        return VK_SUCCESS
+    }
+    let cap = std.ffi.Ptr.from_raw<u32>(pPhysicalDeviceCount).read()
+    let written: u32 = 0u32
+    let out_p = std.ffi.MutPtr.from_raw<u64>(pPhysicalDevices)
+    let incomplete = false
+    let track = CLibMem.calloc(cap.to_u64() + 1u64, 8u64)
+    let track_n: u32 = 0u32
+    let icd_limit = if obj.has_layers != 0u32 { 1u64 } else { obj.icd_count.to_u64() }
+    for i in 0u64..icd_limit {
+        if written >= cap {
+            incomplete = true
+            break
+        }
+        let icd = icds.read_at(i)
+        let rem = cap - written
+        std.ffi.MutPtr.from_raw<u32>(cnt_p).write(rem)
+        let rc = VkIcdDispatch.vkEnumeratePhysicalDevices(icd.icd_disp.vkEnumeratePhysicalDevices, icd.icd_instance, cnt_p, pPhysicalDevices + written.to_u64() * 8u64)
+        if rc == VK_INCOMPLETE { incomplete = true }
+        if rc == VK_SUCCESS || rc == VK_INCOMPLETE {
+            let got = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+            for j in 0u32..got {
+                let pd = std.ffi.Ptr.from_raw<u64>(pPhysicalDevices).read_at((written + j).to_u64())
+                if pd != 0u64 {
+                    if obj.has_layers != 0u32 {
+                        std.ffi.MutPtr.from_raw<u64>(pd).write(obj.disp_ptr)
+                    } else {
+                        let pds = CLibMem.calloc(1u64, std.mem.size_of<BloodPdState>())
+                        if pds != 0u64 {
+                            std.ffi.MutPtr.from_raw<BloodPdState>(pds).write(BloodPdState {
+                                inst_disp: icd.icd_disp,
+                                owner_inst: instance,
+                                icd_index: i.to_u32(),
+                                _pad: 0u32,
+                                icd_instance: icd.icd_instance,
+                                icd_gipa: icd.gipa_fp,
+                                icd_gpda: icd.gpda_fp,
+                                icd_create_dev_fp: icd.icd_disp.vkCreateDevice,
+                                icd_gdpa_fp: icd.icd_disp.vkGetDeviceProcAddr,
+                            })
+                            std.ffi.MutPtr.from_raw<u64>(pd).write(pds)
+                            std.ffi.MutPtr.from_raw<u64>(track).write_at(track_n.to_u64(), pds)
+                            track_n = track_n + 1u32
+                        }
+                    }
+                }
+            }
+            written = written + got
+        }
+    }
+    let _ = out_p
+    std.ffi.MutPtr.from_raw<u32>(pPhysicalDeviceCount).write(written)
+    if obj.pd_states_ptr == 0u64 {
+        let updated = BloodInstanceObj { pd_states_ptr: track, pd_state_count: track_n, ..obj }
+        std.ffi.MutPtr.from_raw<BloodInstanceObj>(instance).write(updated)
+    } else if track != 0u64 {
+        // Keep previously stamped BloodPdState pointers alive for callers that cached them.
+        // Only free the fresh duplicate array when we already had tracked pointers? No,
+        // callers may use either set until vkDestroyInstance, so only stamp once per call.
+        let _ = track_n
+        CLibMem.free(track)
+    }
+    if incomplete { VK_INCOMPLETE } else { VK_SUCCESS }
+}
+
+@c_fn("blood_term_vkEnumeratePhysicalDevices")
+pub fn blood_term_vkEnumeratePhysicalDevices(instance: u64, pPhysicalDeviceCount: u64, pPhysicalDevices: u64) -> i32 {
+    provide { CLibMem } {
+        provide { std.Unsafe } {
+            provide { VkIcdDispatch } {
+                term_enum_pds(instance, pPhysicalDeviceCount, pPhysicalDevices)
+            }
+        }
+    }
+}
+
+@c_fn("blood_term_vkCreateDevice")
+pub fn blood_term_vkCreateDevice(physicalDevice: u64, pCreateInfo: u64, pAllocator: u64, pDevice: u64) -> i32 {
+    provide { std.mem.Arena } {
+        provide { CLibMem } {
+            provide { std.Unsafe } {
+                provide { VkIcdDispatch } {
+                    let pds_p = std.ffi.Ptr.from_raw<u64>(physicalDevice).read()
+                    let create_dev_fp: u64 = 0u64
+                    let gdpa: u64 = 0u64
+                    let dev_icd_idx: u32 = 0u32
+                    let dev_has_layers: u32 = 0u32
+                    let owner_check = std.ffi.Ptr.from_raw<BloodInstanceObj>(pds_p - 8u64).read()
+                    if owner_check.disp_ptr == pds_p && owner_check.icds_ptr != 0u64 {
+                        let icd0 = std.ffi.Ptr.from_raw<BloodIcdInstance>(owner_check.icds_ptr).read()
+                        create_dev_fp = icd0.icd_disp.vkCreateDevice
+                        gdpa = if icd0.icd_disp.vkGetDeviceProcAddr != 0u64 { icd0.icd_disp.vkGetDeviceProcAddr } else { icd0.gipa_fp }
+                        dev_icd_idx = 0u32
+                        dev_has_layers = 1u32
+                    } else {
+                        let pds = std.ffi.Ptr.from_raw<BloodPdState>(pds_p).read()
+                        create_dev_fp = pds.icd_create_dev_fp
+                        gdpa = if pds.icd_gdpa_fp != 0u64 { pds.icd_gdpa_fp } else { pds.icd_gipa }
+                        dev_icd_idx = pds.icd_index
+                        dev_has_layers = 0u32
+                    }
+                    let raw_ci = std.ffi.Ptr.from_raw<VkDeviceCreateInfo>(pCreateInfo).read()
+                    let clean_ci = VkDeviceCreateInfo {
+                        pNext: strip_loader_pnext(raw_ci.pNext, VK_STRUCTURE_TYPE_LOADER_DEVICE_CREATE_INFO),
+                        enabledLayerCount: 0u32,
+                        ppEnabledLayerNames: 0u64,
+                        ..raw_ci
+                    }
+                    let clean_ci_p = CLibMem.calloc(1u64, std.mem.size_of<VkDeviceCreateInfo>())
+                    std.ffi.MutPtr.from_raw<VkDeviceCreateInfo>(clean_ci_p).write(clean_ci)
+                    defer CLibMem.free(clean_ci_p)
+                    let rc = VkIcdDispatch.vkCreateDevice(create_dev_fp, physicalDevice, clean_ci_p, pAllocator, pDevice)
+                    if rc != VK_SUCCESS { return rc }
+                    let dev = std.ffi.Ptr.from_raw<u64>(pDevice).read()
+                    let dev_disp = VkDeviceDispatch.load(gdpa, dev)
+                    let dsp = CLibMem.calloc(1u64, std.mem.size_of<BloodDeviceState>())
+                    if dsp == 0u64 { return VK_ERROR_OUT_OF_HOST_MEMORY }
+                    std.ffi.MutPtr.from_raw<BloodDeviceState>(dsp).write(BloodDeviceState {
+                        dev_disp,
+                        gdpa_fp: gdpa,
+                        icd_index: dev_icd_idx,
+                        has_layers: dev_has_layers,
+                        icd_create_sw_fp: dev_disp.vkCreateSwapchainKHR,
+                    })
+                    std.ffi.MutPtr.from_raw<u64>(dev).write(dsp)
+                    VK_SUCCESS
+                }
+            }
+        }
+    }
+}
+
+priv fn pd_icd_disp(pd: u64) -> (u32, VkInstanceDispatch) needs { std.Unsafe } {
+    let pds_p = std.ffi.Ptr.from_raw<u64>(pd).read()
+    let owner_check = std.ffi.Ptr.from_raw<BloodInstanceObj>(pds_p - 8u64).read()
+    if owner_check.disp_ptr == pds_p && owner_check.icds_ptr != 0u64 {
+        let icd0 = std.ffi.Ptr.from_raw<BloodIcdInstance>(owner_check.icds_ptr).read()
+        (0u32, icd0.icd_disp)
+    } else {
+        let pds = std.ffi.Ptr.from_raw<BloodPdState>(pds_p).read()
+        (pds.icd_index, pds.inst_disp)
+    }
+}
+
+priv fn unwrap_surface_for_icd(surface: u64, icd_idx: u32) -> u64 needs { std.Unsafe } {
+    if surface == 0u64 { return 0u64 }
+    let so = std.ffi.Ptr.from_raw<BloodSurfaceObj>(surface).read()
+    if so.magic == BLOOD_SURF_MAGIC && so.icd_surfaces_ptr != 0u64 && icd_idx < so.icd_count {
+        let h = std.ffi.Ptr.from_raw<u64>(so.icd_surfaces_ptr).read_at(icd_idx.to_u64())
+        if h != 0u64 { return h }
+    }
+    surface
+}
+
+priv fn alloc_blood_surface(instance: u64, platform: u32, arg0: u64, arg1: u64, kind: u32, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    if pSurface == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+    let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+    let icds = std.ffi.Ptr.from_raw<BloodIcdInstance>(obj.icds_ptr)
+    let cnt = obj.icd_count
+    let mem = CLibMem.calloc(1u64, std.mem.size_of<BloodSurfaceObj>())
+    if mem == 0u64 { return VK_ERROR_OUT_OF_HOST_MEMORY }
+    let handles = CLibMem.calloc(if cnt > 0u32 { cnt.to_u64() } else { 1u64 }, 8u64)
+    if handles == 0u64 {
+        CLibMem.free(mem)
+        return VK_ERROR_OUT_OF_HOST_MEMORY
+    }
+    std.ffi.MutPtr.from_raw<BloodSurfaceObj>(mem).write(BloodSurfaceObj {
+        platform, _pad0: 0u32, arg0, arg1,
+        magic: BLOOD_SURF_MAGIC, icd_surfaces_ptr: handles, icd_count: cnt, _pad1: 0u32,
+    })
+    let out_p = CLibMem.calloc(1u64, 8u64)
+    defer CLibMem.free(out_p)
+    let hp = std.ffi.MutPtr.from_raw<u64>(handles)
+    for i in 0u32..cnt {
+        let icd = icds.read_at(i.to_u64())
+        let fp: u64 = match kind {
+            1u32 => icd.icd_disp.vkCreateWaylandSurfaceKHR,
+            3u32 => icd.icd_disp.vkCreateXcbSurfaceKHR,
+            4u32 => icd.icd_disp.vkCreateXlibSurfaceKHR,
+            _ => icd.icd_disp.vkCreateHeadlessSurfaceEXT,
+        }
+        if fp != 0u64 {
+            std.ffi.MutPtr.from_raw<u64>(out_p).write(0u64)
+            let rc: i32 = match kind {
+                1u32 => VkIcdDispatch.vkCreateWaylandSurfaceKHR(fp, icd.icd_instance, pCreateInfo, pAllocator, out_p),
+                3u32 => VkIcdDispatch.vkCreateXcbSurfaceKHR(fp, icd.icd_instance, pCreateInfo, pAllocator, out_p),
+                4u32 => VkIcdDispatch.vkCreateXlibSurfaceKHR(fp, icd.icd_instance, pCreateInfo, pAllocator, out_p),
+                _ => VkIcdDispatch.vkCreateHeadlessSurfaceEXT(fp, icd.icd_instance, pCreateInfo, pAllocator, out_p),
+            }
+            if rc == VK_SUCCESS {
+                hp.write_at(i.to_u64(), std.ffi.Ptr.from_raw<u64>(out_p).read())
+            } else {
+                hp.write_at(i.to_u64(), mem)
+            }
+        } else {
+            hp.write_at(i.to_u64(), mem)
+        }
+    }
+    std.ffi.MutPtr.from_raw<u64>(pSurface).write(mem)
+    VK_SUCCESS
+}
+
+priv fn icd0_create_surface_wayland(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    if pCreateInfo == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+    let ci = std.ffi.Ptr.from_raw<VkWaylandSurfaceCreateInfoKHR>(pCreateInfo).read()
+    alloc_blood_surface(instance, 1u32, ci.display, ci.surface, 1u32, pCreateInfo, pAllocator, pSurface)
+}
+
+priv fn icd0_create_surface_xcb(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    if pCreateInfo == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+    let ci = std.ffi.Ptr.from_raw<VkXcbSurfaceCreateInfoKHR>(pCreateInfo).read()
+    alloc_blood_surface(instance, 3u32, ci.connection, ci.window.to_u64(), 3u32, pCreateInfo, pAllocator, pSurface)
+}
+
+priv fn icd0_create_surface_xlib(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    if pCreateInfo == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+    let ci = std.ffi.Ptr.from_raw<VkXlibSurfaceCreateInfoKHR>(pCreateInfo).read()
+    alloc_blood_surface(instance, 4u32, ci.dpy, ci.window, 4u32, pCreateInfo, pAllocator, pSurface)
+}
+
+priv fn icd0_create_surface_headless(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    alloc_blood_surface(instance, 9u32, 0u64, 0u64, 9u32, pCreateInfo, pAllocator, pSurface)
+}
+
+priv fn icd0_destroy_surface(instance: u64, surface: u64, pAllocator: u64) needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    if surface == 0u64 { return }
+    let so = std.ffi.Ptr.from_raw<BloodSurfaceObj>(surface).read()
+    if so.magic == BLOOD_SURF_MAGIC && so.icd_surfaces_ptr != 0u64 {
+        if instance != 0u64 {
+            let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+            if obj.icds_ptr != 0u64 {
+                let icds = std.ffi.Ptr.from_raw<BloodIcdInstance>(obj.icds_ptr)
+                let hp = std.ffi.Ptr.from_raw<u64>(so.icd_surfaces_ptr)
+                let n = if so.icd_count < obj.icd_count { so.icd_count } else { obj.icd_count }
+                for i in 0u32..n {
+                    let h = hp.read_at(i.to_u64())
+                    if h != 0u64 && h != surface {
+                        let icd = icds.read_at(i.to_u64())
+                        if icd.icd_disp.vkDestroySurfaceKHR != 0u64 {
+                            VkIcdDispatch.vkDestroySurfaceKHR(icd.icd_disp.vkDestroySurfaceKHR, icd.icd_instance, h, pAllocator)
+                        }
+                    }
+                }
+            }
+        }
+        CLibMem.free(so.icd_surfaces_ptr)
+    }
+    CLibMem.free(surface)
+}
+
+@c_fn("blood_term_vkCreateWaylandSurfaceKHR")
+pub fn blood_term_wl_surf(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } { icd0_create_surface_wayland(instance, pCreateInfo, pAllocator, pSurface) } } }
+}
+@c_fn("blood_term_vkCreateXcbSurfaceKHR")
+pub fn blood_term_xcb_surf(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } { icd0_create_surface_xcb(instance, pCreateInfo, pAllocator, pSurface) } } }
+}
+@c_fn("blood_term_vkCreateXlibSurfaceKHR")
+pub fn blood_term_xlib_surf(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } { icd0_create_surface_xlib(instance, pCreateInfo, pAllocator, pSurface) } } }
+}
+@c_fn("blood_term_vkCreateHeadlessSurfaceEXT")
+pub fn blood_term_hl_surf(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } { icd0_create_surface_headless(instance, pCreateInfo, pAllocator, pSurface) } } }
+}
+@c_fn("blood_term_vkDestroySurfaceKHR")
+pub fn blood_term_destroy_surf(instance: u64, surface: u64, pAllocator: u64) {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } { icd0_destroy_surface(instance, surface, pAllocator) } } }
+}
+
+// =========================================================================
+// Public C ABI Exports (top of loader/layer chain)
+// =========================================================================
+
+@export("vkEnumerateInstanceVersion")
+pub fn cabi_vkEnumerateInstanceVersion(pApiVersion: u64) -> i32 {
+    provide { std.Unsafe } {
+        if pApiVersion != 0u64 {
+            std.ffi.MutPtr.from_raw<u32>(pApiVersion).write(vk_make_api_version(0u32, 1u32, 4u32, 0u32))
+        }
+        VK_SUCCESS
+    }
+}
+
+@export("vkEnumerateInstanceLayerProperties")
+pub fn cabi_vkEnumerateInstanceLayerProperties(pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { std.mem.Arena } {
+        provide { CLibMem } {
+            provide { std.Unsafe } {
+                if pPropertyCount == 0u64 { return VK_SUCCESS }
+                let manifests = discover_layer_manifests_libc()
+                if pProperties == 0u64 {
+                    std.ffi.MutPtr.from_raw<u32>(pPropertyCount).write(manifests.len().to_u32())
+                    return VK_SUCCESS
+                }
+                let cap = std.ffi.Ptr.from_raw<u32>(pPropertyCount).read()
+                let n = if cap.to_u64() < manifests.len() { cap } else { manifests.len().to_u32() }
+                let prop_sz = std.mem.size_of<VkLayerProperties>()
+                for i in 0u32..n {
+                    let m = manifests[i.to_u64()]
+                    let base = pProperties + i.to_u64() * prop_sz
+                    write_fixed_cstr(base, m.name, 256u64)
+                    std.ffi.MutPtr.from_raw<u32>(base + 256u64).write(parse_api_version_str(m.api_version))
+                    std.ffi.MutPtr.from_raw<u32>(base + 260u64).write(parse_u32_str(m.implementation_version))
+                    write_fixed_cstr(base + 264u64, m.description, 256u64)
+                }
+                std.ffi.MutPtr.from_raw<u32>(pPropertyCount).write(n)
+                if n.to_u64() < manifests.len() { VK_INCOMPLETE } else { VK_SUCCESS }
+            }
+        }
+    }
+}
+
+priv fn write_ext_props_list(exts: [LayerExtension], pPropertyCount: u64, pProperties: u64) -> i32 needs { std.Unsafe } {
+    if pProperties == 0u64 {
+        std.ffi.MutPtr.from_raw<u32>(pPropertyCount).write(exts.len().to_u32())
+        return VK_SUCCESS
+    }
+    let cap = std.ffi.Ptr.from_raw<u32>(pPropertyCount).read()
+    let n = if cap.to_u64() < exts.len() { cap } else { exts.len().to_u32() }
+    let prop_sz = std.mem.size_of<VkExtensionProperties>()
+    for i in 0u32..n {
+        let e = exts[i.to_u64()]
+        let base = pProperties + i.to_u64() * prop_sz
+        write_fixed_cstr(base, e.name, 256u64)
+        std.ffi.MutPtr.from_raw<u32>(base + 256u64).write(parse_u32_str(e.spec_version))
+    }
+    std.ffi.MutPtr.from_raw<u32>(pPropertyCount).write(n)
+    if n.to_u64() < exts.len() { VK_INCOMPLETE } else { VK_SUCCESS }
+}
+
+priv fn add_or_bump_ext(mut out: Vec<LayerExtension>, mut idx: Map<str, u64>, name: str, spec_ver: u32) {
+    if name.len() == 0u64 { return }
+    match idx.lookup(name) {
+        .Some(pos) => {
+            let cur = parse_u32_str(out[pos].spec_version)
+            if spec_ver > cur {
+                out[pos].spec_version = "$spec_ver"
+            }
+        },
+        .None => {
+            let pos = out.len()
+            idx.insert(name.clone(), pos)
+            out.push(LayerExtension { name: name.clone(), spec_version: "$spec_ver" })
+        },
+    }
+}
+
+@export("vkEnumerateInstanceExtensionProperties")
+pub fn cabi_vkEnumerateInstanceExtensionProperties(pLayerName: u64, pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { std.mem.Arena } {
+        provide { DlSys } {
+            provide { CLibMem } {
+                provide { std.Unsafe } {
+                    provide { VkIcdDispatch } {
+                        if pPropertyCount == 0u64 { return VK_SUCCESS }
+                        if pLayerName != 0u64 {
+                            let lname = read_raw_cstr(pLayerName)
+                            if lname.len() > 0u64 {
+                                let manifests = discover_layer_manifests_libc()
+                                for m in manifests {
+                                    if m.name == lname {
+                                        let exts = match m.instance_extensions {
+                                            .Some(v) => v,
+                                            .None => Vec.new<LayerExtension>(),
+                                        }
+                                        return write_ext_props_list(exts.view_of(), pPropertyCount, pProperties)
+                                    }
+                                }
+                                return VK_ERROR_LAYER_NOT_PRESENT
+                            }
+                        }
+                        let merged = Vec.new<LayerExtension>()
+                        let merged_idx = Map.new<str, u64>()
+                        let paths = discover_icd_paths_libc()
+                        let cnt_p = CLibMem.calloc(1u64, 4u64)
+                        defer CLibMem.free(cnt_p)
+                        let prop_sz = std.mem.size_of<VkExtensionProperties>()
+                        for p in paths {
+                            let dl_res = try dl_open(p)
+                            let h = match dl_res {
+                                .Ok(v) => v,
+                                .Err(_) => continue,
+                            }
+                            let gipa_fp = dl_sym(h, "vk_icdGetInstanceProcAddr")
+                            if gipa_fp == 0u64 {
+                                dl_close(h)
+                                continue
+                            }
+                            let fp = load_proc(gipa_fp, 0u64, "vkEnumerateInstanceExtensionProperties")
+                            if fp == 0u64 {
+                                dl_close(h)
+                                continue
+                            }
+                            std.ffi.MutPtr.from_raw<u32>(cnt_p).write(0u32)
+                            let rc0 = VkIcdDispatch.vkEnumerateInstanceExtensionProperties(fp, 0u64, cnt_p, 0u64)
+                            if rc0 == VK_SUCCESS {
+                                let cnt = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+                                if cnt > 0u32 {
+                                    let buf = CLibMem.calloc(cnt.to_u64(), prop_sz)
+                                    if buf != 0u64 {
+                                        let rc1 = VkIcdDispatch.vkEnumerateInstanceExtensionProperties(fp, 0u64, cnt_p, buf)
+                                        if rc1 == VK_SUCCESS || rc1 == VK_INCOMPLETE {
+                                            let got = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+                                            for i in 0u32..got {
+                                                let base = buf + i.to_u64() * prop_sz
+                                                let en = read_raw_cstr(base)
+                                                let sv = std.ffi.Ptr.from_raw<u32>(base + 256u64).read()
+                                                add_or_bump_ext(mut merged, mut merged_idx, en, sv)
+                                            }
+                                        }
+                                        CLibMem.free(buf)
+                                    }
+                                }
+                            }
+                            dl_close(h)
+                        }
+                        let loader_exts = [
+                            ("VK_KHR_surface", 25u32),
+                            ("VK_KHR_wayland_surface", 6u32),
+                            ("VK_KHR_xcb_surface", 6u32),
+                            ("VK_KHR_xlib_surface", 6u32),
+                            ("VK_EXT_headless_surface", 1u32),
+                            ("VK_KHR_get_surface_capabilities2", 1u32),
+                            ("VK_KHR_get_physical_device_properties2", 2u32),
+                            ("VK_KHR_device_group_creation", 1u32),
+                            ("VK_KHR_external_memory_capabilities", 1u32),
+                            ("VK_KHR_external_semaphore_capabilities", 1u32),
+                            ("VK_KHR_external_fence_capabilities", 1u32),
+                            ("VK_EXT_debug_utils", 2u32),
+                            ("VK_KHR_portability_enumeration", 1u32),
+                        ]
+                        for pair in loader_exts {
+                            add_or_bump_ext(mut merged, mut merged_idx, pair.0, pair.1)
+                        }
+                        write_ext_props_list(merged.view_of(), pPropertyCount, pProperties)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@export("vkEnumerateDeviceExtensionProperties")
+pub fn cabi_vkEnumerateDeviceExtensionProperties(physicalDevice: u64, pLayerName: u64, pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { std.mem.Arena } {
+        provide { CLibMem } {
+            provide { std.Unsafe } {
+                provide { VkIcdDispatch } {
+                    if pPropertyCount == 0u64 { return VK_SUCCESS }
+                    if pLayerName != 0u64 {
+                        let lname = read_raw_cstr(pLayerName)
+                        if lname.len() > 0u64 {
+                            let manifests = discover_layer_manifests_libc()
+                            for m in manifests {
+                                if m.name == lname {
+                                    let exts = match m.device_extensions {
+                                        .Some(v) => v,
+                                        .None => Vec.new<LayerExtension>(),
+                                    }
+                                    return write_ext_props_list(exts.view_of(), pPropertyCount, pProperties)
+                                }
+                            }
+                            return VK_ERROR_LAYER_NOT_PRESENT
+                        }
+                    }
+                    if physicalDevice == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+                    let pair = pd_icd_disp(physicalDevice)
+                    let fp = pair.1.vkEnumerateDeviceExtensionProperties
+                    if fp == 0u64 {
+                        std.ffi.MutPtr.from_raw<u32>(pPropertyCount).write(0u32)
+                        return VK_SUCCESS
+                    }
+                    VkIcdDispatch.vkEnumerateDeviceExtensionProperties(fp, physicalDevice, 0u64, pPropertyCount, pProperties)
+                }
+            }
+        }
+    }
+}
+
+priv fn impl_enum_pd_groups(instance: u64, pGroupCount: u64, pGroupProps: u64) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    if instance == 0u64 || pGroupCount == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+    let cnt_p = CLibMem.calloc(1u64, 4u64)
+    defer CLibMem.free(cnt_p)
+    let rc0 = term_enum_pds(instance, cnt_p, 0u64)
+    if rc0 != VK_SUCCESS { return rc0 }
+    let total = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+    if pGroupProps == 0u64 {
+        std.ffi.MutPtr.from_raw<u32>(pGroupCount).write(total)
+        return VK_SUCCESS
+    }
+    let cap = std.ffi.Ptr.from_raw<u32>(pGroupCount).read()
+    let n = if cap < total { cap } else { total }
+    if n == 0u32 {
+        std.ffi.MutPtr.from_raw<u32>(pGroupCount).write(0u32)
+        return VK_SUCCESS
+    }
+    let pds_p = CLibMem.calloc(n.to_u64(), 8u64)
+    defer CLibMem.free(pds_p)
+    std.ffi.MutPtr.from_raw<u32>(cnt_p).write(n)
+    let rc1 = term_enum_pds(instance, cnt_p, pds_p)
+    if rc1 != VK_SUCCESS && rc1 != VK_INCOMPLETE { return rc1 }
+    let got = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+    let grp_sz = std.mem.size_of<VkPhysicalDeviceGroupProperties>()
+    for i in 0u32..got {
+        let pd = std.ffi.Ptr.from_raw<u64>(pds_p).read_at(i.to_u64())
+        let g = VkPhysicalDeviceGroupProperties.zero()
+        g.physicalDeviceCount = 1u32
+        g.physicalDevices[0] = pd
+        g.subsetAllocation = 0u32
+        std.ffi.MutPtr.from_raw<VkPhysicalDeviceGroupProperties>(pGroupProps + i.to_u64() * grp_sz).write(g)
+    }
+    std.ffi.MutPtr.from_raw<u32>(pGroupCount).write(got)
+    if got < total { VK_INCOMPLETE } else { VK_SUCCESS }
+}
+
+@export("vkEnumeratePhysicalDeviceGroups")
+pub fn cabi_vkEnumeratePhysicalDeviceGroups(instance: u64, pGroupCount: u64, pGroupProps: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        impl_enum_pd_groups(instance, pGroupCount, pGroupProps)
+    } } }
+}
+
+@export("vkEnumeratePhysicalDeviceGroupsKHR")
+pub fn cabi_vkEnumeratePhysicalDeviceGroupsKHR(instance: u64, pGroupCount: u64, pGroupProps: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        impl_enum_pd_groups(instance, pGroupCount, pGroupProps)
+    } } }
+}
+
+@export("vkGetInstanceProcAddr")
+pub fn cabi_vkGetInstanceProcAddr(instance: u64, pName: Option<std.ffi.CStr>) -> u64 {
+    provide { SelfVkSyms } {
+        provide { std.Unsafe } {
+            provide { LayerCalls } {
+                provide { VkIcdDispatch } {
+                    let cs = match pName {
+                        .Some(c) => c,
+                        .None => return 0u64,
+                    }
+                    let name = try { cs.to_str()? } catch { std.Malformed { .. } => return 0u64 }
+                    if instance == 0u64 {
+                        return lookup_bootstrap_sym(name)
+                    }
+                    let sym = lookup_instance_sym(name)
+                    if sym != 0u64 { return sym }
+                    let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+                    if obj.layer_count > 0u32 && obj.top_gipa != 0u64 {
+                        return VkIcdDispatch.get_proc_addr(obj.top_gipa, instance, cs)
+                    }
+                    let tramp = LayerCalls.pd_tramp_addr(cs)
+                    if tramp != 0u64 { return tramp }
+                    if name.starts_with("vkCreate") || name.starts_with("vkDestroy") {
+                        return 0u64
+                    }
+                    if obj.icd_count > 0u32 && obj.icds_ptr != 0u64 {
+                        let icd0 = std.ffi.Ptr.from_raw<BloodIcdInstance>(obj.icds_ptr).read()
+                        return VkIcdDispatch.get_proc_addr(icd0.gipa_fp, icd0.icd_instance, cs)
+                    }
+                    0u64
+                }
+            }
+        }
+    }
+}
+
+@export("vkGetDeviceProcAddr")
+pub fn cabi_vkGetDeviceProcAddr(device: u64, pName: Option<std.ffi.CStr>) -> u64 {
+    provide { SelfVkSyms } {
+        provide { std.Unsafe } {
+            provide { VkIcdDispatch } {
+                let cs = match pName {
+                    .Some(c) => c,
+                    .None => return 0u64,
+                }
+                let name = try { cs.to_str()? } catch { std.Malformed { .. } => return 0u64 }
+                let sym = lookup_device_sym(name)
+                if sym != 0u64 { return sym }
+                if device == 0u64 { return 0u64 }
+                let dsp = std.ffi.Ptr.from_raw<u64>(device).read()
+                let gdpa_fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(DEV_DISP_SLOTS)
+                VkIcdDispatch.get_proc_addr(gdpa_fp, device, cs)
+            }
+        }
+    }
+}
+
+priv fn collect_requested_layers(raw_ci: VkInstanceCreateInfo) -> Vec<str> needs { CLibMem, std.mem.Arena, std.Unsafe } {
+    let out = Vec.new<str>()
+    if CLibMem.getenv(std.ffi.cstr_static("VK_INSTANCE_LAYERS")) is .Some(cs) {
+        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
+        for part in s.split(":") {
+            let p = part.trim()
+            if p.len() > 0u64 && !out.contains(p) { out.push(p) }
+        }
+    }
+    if raw_ci.enabledLayerCount > 0u32 && raw_ci.ppEnabledLayerNames != 0u64 {
+        let ptrs = std.ffi.Ptr.from_raw<u64>(raw_ci.ppEnabledLayerNames)
+        for i in 0u32..raw_ci.enabledLayerCount {
+            let name = read_raw_cstr(ptrs.read_at(i.to_u64()))
+            if name.len() > 0u64 && !out.contains(name) { out.push(name) }
+        }
+    }
+    out
+}
+
+@export("vkCreateInstance")
+pub fn cabi_vkCreateInstance(pCreateInfo: u64, pAllocator: u64, pInstance: u64) -> i32 {
+    provide { std.mem.Arena } {
+        provide { DlSys } {
+            provide { CLibMem } {
+                provide { SelfVkSyms } {
+                    provide { std.Unsafe } {
+                        provide { LayerCalls } {
+                            provide { VkIcdDispatch } {
+                                if pCreateInfo == 0u64 || pInstance == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+                                let raw_ci = std.ffi.Ptr.from_raw<VkInstanceCreateInfo>(pCreateInfo).read()
+                                let req_layers = collect_requested_layers(raw_ci)
+                                if req_layers.len() == 0u64 {
+                                    return blood_term_vkCreateInstance(pCreateInfo, pAllocator, pInstance)
+                                }
+                                let manifests = discover_layer_manifests_libc()
+                                let sc = CScratch.new()
+                                defer sc.free_all()
+                                let loaded = Vec.new<BloodLoadedLayer>()
+                                for lname in req_layers {
+                                    let lib_path = ""
+                                    for m in manifests {
+                                        if m.name == lname {
+                                            lib_path = m.library_path.clone()
+                                            break
+                                        }
+                                    }
+                                    if lib_path.len() == 0u64 { continue }
+                                    let h_res = try dl_open(lib_path)
+                                    let h = match h_res {
+                                        .Ok(v) => v,
+                                        .Err(_) => continue,
+                                    }
+                                    let neg_fp = dl_sym(h, "vkNegotiateLoaderLayerInterfaceVersion")
+                                    let gipa_fp: u64 = 0u64
+                                    let gdpa_fp: u64 = 0u64
+                                    let gpda_fp: u64 = 0u64
+                                    if neg_fp != 0u64 {
+                                        let neg = VkNegotiateLayerInterface {
+                                            sType: LAYER_NEGOTIATE_INTERFACE_STRUCT,
+                                            loaderLayerInterfaceVersion: CURRENT_LOADER_LAYER_INTERFACE_VERSION,
+                                        }
+                                        let np = sc.put(neg)
+                                        let nr = LayerCalls.negotiate_layer(neg_fp, np)
+                                        if nr == VK_SUCCESS {
+                                            let out_n = std.ffi.Ptr.from_raw<VkNegotiateLayerInterface>(np).read()
+                                            gipa_fp = out_n.pfnGetInstanceProcAddr
+                                            gdpa_fp = out_n.pfnGetDeviceProcAddr
+                                            gpda_fp = out_n.pfnGetPhysicalDeviceProcAddr
+                                        }
+                                    }
+                                    if gipa_fp == 0u64 { gipa_fp = dl_sym(h, "vkGetInstanceProcAddr") }
+                                    if gdpa_fp == 0u64 { gdpa_fp = dl_sym(h, "vkGetDeviceProcAddr") }
+                                    if gipa_fp == 0u64 {
+                                        dl_close(h)
+                                        continue
+                                    }
+                                    loaded.push(BloodLoadedLayer { dl_handle: h, gipa_fp, gdpa_fp, gpda_fp })
+                                }
+                                if loaded.len() == 0u64 {
+                                    return blood_term_vkCreateInstance(pCreateInfo, pAllocator, pInstance)
+                                }
+                                let n = loaded.len()
+                                let links_p = sc.alloc(n * std.mem.size_of<VkLayerInstanceLink>())
+                                let next_gipa = SelfVkSyms.sym_term_gipa().raw()
+                                let next_gpda: u64 = 0u64
+                                loop (idx: u64 = n) {
+                                    if idx == 0u64 { break }
+                                    let i = idx - 1u64
+                                    std.ffi.MutPtr.from_raw<VkLayerInstanceLink>(links_p).write_at(i, VkLayerInstanceLink {
+                                        pNext: 0u64,
+                                        pfnNextGetInstanceProcAddr: next_gipa,
+                                        pfnNextGetPhysicalDeviceProcAddr: next_gpda,
+                                    })
+                                    next_gipa = loaded[i].gipa_fp
+                                    next_gpda = loaded[i].gpda_fp
+                                    continue(i)
+                                }
+                                let cb_ci_p = sc.put(VkLayerInstanceCreateInfo {
+                                    sType: VK_STRUCTURE_TYPE_LOADER_INSTANCE_CREATE_INFO,
+                                    pNext: raw_ci.pNext,
+                                    function: VK_LOADER_DATA_CALLBACK,
+                                    u0: SelfVkSyms.sym_set_inst_data().raw(),
+                                    u1: 0u64,
+                                })
+                                let link_ci_p = sc.put(VkLayerInstanceCreateInfo {
+                                    sType: VK_STRUCTURE_TYPE_LOADER_INSTANCE_CREATE_INFO,
+                                    pNext: cb_ci_p,
+                                    function: VK_LAYER_LINK_INFO,
+                                    u0: links_p,
+                                    u1: 0u64,
+                                })
+                                let mod_ci_p = sc.put(VkInstanceCreateInfo { pNext: link_ci_p, ..raw_ci })
+                                let top_gipa = loaded[0].gipa_fp
+                                let ci_fp = load_proc(top_gipa, 0u64, "vkCreateInstance")
+                                if ci_fp == 0u64 {
+                                    for l in loaded { dl_close(l.dl_handle) }
+                                    return VK_ERROR_INITIALIZATION_FAILED
+                                }
+                                let rc = VkIcdDispatch.vkCreateInstance(ci_fp, mod_ci_p, pAllocator, pInstance)
+                                if rc != VK_SUCCESS {
+                                    for l in loaded { dl_close(l.dl_handle) }
+                                    return rc
+                                }
+                                let inst = std.ffi.Ptr.from_raw<u64>(pInstance).read()
+                                let layers_heap = CLibMem.calloc(n, std.mem.size_of<BloodLoadedLayer>())
+                                for i in 0u64..n {
+                                    std.ffi.MutPtr.from_raw<BloodLoadedLayer>(layers_heap).write_at(i, loaded[i])
+                                }
+                                let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(inst).read()
+                                let top_disp = VkInstanceDispatch.load(top_gipa, inst)
+                                std.ffi.MutPtr.from_raw<BloodInstanceObj>(inst).write(BloodInstanceObj {
+                                    inst_disp: top_disp,
+                                    layers_ptr: layers_heap,
+                                    layer_count: n.to_u32(),
+                                    top_gipa,
+                                    top_gpda: loaded[0].gpda_fp,
+                                    has_layers: 1u32,
+                                    ..obj
+                                })
+                                VK_SUCCESS
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@export("vkDestroyInstance")
+pub fn cabi_vkDestroyInstance(instance: u64, pAllocator: u64) {
+    provide { DlSys } {
+        provide { CLibMem } {
+            provide { std.Unsafe } {
+                provide { VkIcdDispatch } {
+                    if instance == 0u64 { return }
+                    let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+                    if obj.layer_count > 0u32 && obj.inst_disp.vkDestroyInstance != 0u64 {
+                        let layers_p = obj.layers_ptr
+                        let lcnt = obj.layer_count
+                        VkIcdDispatch.vkDestroyInstance(obj.inst_disp.vkDestroyInstance, instance, pAllocator)
+                        if layers_p != 0u64 {
+                            let lp = std.ffi.Ptr.from_raw<BloodLoadedLayer>(layers_p)
+                            for i in 0u64..lcnt.to_u64() { dl_close(lp.read_at(i).dl_handle) }
+                            CLibMem.free(layers_p)
+                        }
+                    } else {
+                        blood_term_vkDestroyInstance(instance, pAllocator)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@export("vkEnumeratePhysicalDevices")
+pub fn cabi_vkEnumeratePhysicalDevices(instance: u64, pPhysicalDeviceCount: u64, pPhysicalDevices: u64) -> i32 {
+    provide { std.Unsafe } {
+        provide { VkIcdDispatch } {
+            if instance == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+            let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+            if obj.layer_count > 0u32 && obj.inst_disp.vkEnumeratePhysicalDevices != 0u64 {
+                return VkIcdDispatch.vkEnumeratePhysicalDevices(obj.inst_disp.vkEnumeratePhysicalDevices, instance, pPhysicalDeviceCount, pPhysicalDevices)
+            }
+            blood_term_vkEnumeratePhysicalDevices(instance, pPhysicalDeviceCount, pPhysicalDevices)
+        }
+    }
+}
+
+@export("vkCreateDevice")
+pub fn cabi_vkCreateDevice(physicalDevice: u64, pCreateInfo: u64, pAllocator: u64, pDevice: u64) -> i32 {
+    provide { std.mem.Arena } {
+        provide { CLibMem } {
+            provide { SelfVkSyms } {
+                provide { std.Unsafe } {
+                    provide { VkIcdDispatch } {
+                        if physicalDevice == 0u64 || pCreateInfo == 0u64 || pDevice == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+                        let pds_p = std.ffi.Ptr.from_raw<u64>(physicalDevice).read()
+                        let owner_inst: u64 = 0u64
+                        let owner_check = std.ffi.Ptr.from_raw<BloodInstanceObj>(pds_p - 8u64).read()
+                        if owner_check.disp_ptr == pds_p {
+                            owner_inst = pds_p - 8u64
+                        } else {
+                            let pds = std.ffi.Ptr.from_raw<BloodPdState>(pds_p).read()
+                            owner_inst = pds.owner_inst
+                        }
+                        let inst_obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(owner_inst).read()
+                        if inst_obj.layer_count == 0u32 || inst_obj.layers_ptr == 0u64 {
+                            return blood_term_vkCreateDevice(physicalDevice, pCreateInfo, pAllocator, pDevice)
+                        }
+                        let sc = CScratch.new()
+                        defer sc.free_all()
+                        let n = inst_obj.layer_count.to_u64()
+                        let layers = std.ffi.Ptr.from_raw<BloodLoadedLayer>(inst_obj.layers_ptr)
+                        let links_p = sc.alloc(n * std.mem.size_of<VkLayerDeviceLink>())
+                        let next_gipa = SelfVkSyms.sym_term_gipa().raw()
+                        let next_gdpa = SelfVkSyms.sym_term_gdpa().raw()
+                        loop (idx: u64 = n) {
+                            if idx == 0u64 { break }
+                            let i = idx - 1u64
+                            let l = layers.read_at(i)
+                            std.ffi.MutPtr.from_raw<VkLayerDeviceLink>(links_p).write_at(i, VkLayerDeviceLink {
+                                pNext: 0u64,
+                                pfnNextGetInstanceProcAddr: next_gipa,
+                                pfnNextGetDeviceProcAddr: next_gdpa,
+                            })
+                            next_gipa = l.gipa_fp
+                            next_gdpa = l.gdpa_fp
+                            continue(i)
+                        }
+                        let raw_ci = std.ffi.Ptr.from_raw<VkDeviceCreateInfo>(pCreateInfo).read()
+                        let cb_ci_p = sc.put(VkLayerDeviceCreateInfo {
+                            sType: VK_STRUCTURE_TYPE_LOADER_DEVICE_CREATE_INFO,
+                            pNext: raw_ci.pNext,
+                            function: VK_LOADER_DATA_CALLBACK,
+                            u0: SelfVkSyms.sym_set_dev_data().raw(),
+                        })
+                        let link_ci_p = sc.put(VkLayerDeviceCreateInfo {
+                            sType: VK_STRUCTURE_TYPE_LOADER_DEVICE_CREATE_INFO,
+                            pNext: cb_ci_p,
+                            function: VK_LAYER_LINK_INFO,
+                            u0: links_p,
+                        })
+                        let mod_ci_p = sc.put(VkDeviceCreateInfo { pNext: link_ci_p, ..raw_ci })
+                        let top_l = layers.read_at(0u64)
+                        let create_dev_fp = load_proc(top_l.gipa_fp, owner_inst, "vkCreateDevice")
+                        if create_dev_fp == 0u64 {
+                            return blood_term_vkCreateDevice(physicalDevice, pCreateInfo, pAllocator, pDevice)
+                        }
+                        let rc = VkIcdDispatch.vkCreateDevice(create_dev_fp, physicalDevice, mod_ci_p, pAllocator, pDevice)
+                        if rc != VK_SUCCESS { return rc }
+                        let dev = std.ffi.Ptr.from_raw<u64>(pDevice).read()
+                        let top_gdpa = if top_l.gdpa_fp != 0u64 { top_l.gdpa_fp } else { top_l.gipa_fp }
+                        let top_disp = VkDeviceDispatch.load(top_gdpa, dev)
+                        let existing_dsp = std.ffi.Ptr.from_raw<u64>(dev).read()
+                        if existing_dsp != 0u64 {
+                            let prev = std.ffi.Ptr.from_raw<BloodDeviceState>(existing_dsp).read()
+                            // Keep the same dispatch key VVL registered in its phmap!
+                            std.ffi.MutPtr.from_raw<BloodDeviceState>(existing_dsp).write(BloodDeviceState {
+                                dev_disp: top_disp,
+                                gdpa_fp: top_gdpa,
+                                icd_index: prev.icd_index,
+                                has_layers: 1u32,
+                                icd_create_sw_fp: prev.icd_create_sw_fp,
+                            })
+                        } else {
+                            let new_dsp = CLibMem.calloc(1u64, std.mem.size_of<BloodDeviceState>())
+                            std.ffi.MutPtr.from_raw<BloodDeviceState>(new_dsp).write(BloodDeviceState {
+                                dev_disp: top_disp,
+                                gdpa_fp: top_gdpa,
+                                icd_index: 0u32,
+                                has_layers: 1u32,
+                                icd_create_sw_fp: 0u64,
+                            })
+                            std.ffi.MutPtr.from_raw<u64>(dev).write(new_dsp)
+                        }
+                        VK_SUCCESS
+                    }
+                }
+            }
+        }
+    }
+}
+
+@export("vkDestroyDevice")
+pub fn cabi_vkDestroyDevice(device: u64, pAllocator: u64) {
+    provide { CLibMem } {
+        provide { std.Unsafe } {
+            provide { VkIcdDispatch } {
+                if device == 0u64 { return }
+                let dsp = std.ffi.Ptr.from_raw<u64>(device).read()
+                let destroy_fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(DEV_SLOT_vkDestroyDevice)
+                if destroy_fp != 0u64 {
+                    VkIcdDispatch.vkDestroyDevice(destroy_fp, device, pAllocator)
+                }
+                CLibMem.free(dsp)
+            }
+        }
+    }
+}
+
+@export("vkGetDeviceQueue")
+pub fn cabi_vkGetDeviceQueue(device: u64, queueFamilyIndex: u32, queueIndex: u32, pQueue: u64) {
+    provide { std.Unsafe } {
+        provide { VkIcdDispatch } {
+            let dsp = std.ffi.Ptr.from_raw<u64>(device).read()
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(DEV_SLOT_vkGetDeviceQueue)
+            VkIcdDispatch.vkGetDeviceQueue(fp, device, queueFamilyIndex, queueIndex, pQueue)
+            if pQueue != 0u64 {
+                let q = std.ffi.Ptr.from_raw<u64>(pQueue).read()
+                if q != 0u64 { std.ffi.MutPtr.from_raw<u64>(q).write(dsp) }
+            }
+        }
+    }
+}
+
+@export("vkGetDeviceQueue2")
+pub fn cabi_vkGetDeviceQueue2(device: u64, pQueueInfo: u64, pQueue: u64) {
+    provide { std.Unsafe } {
+        provide { VkIcdDispatch } {
+            let dsp = std.ffi.Ptr.from_raw<u64>(device).read()
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(DEV_SLOT_vkGetDeviceQueue2)
+            VkIcdDispatch.vkGetDeviceQueue2(fp, device, pQueueInfo, pQueue)
+            if pQueue != 0u64 {
+                let q = std.ffi.Ptr.from_raw<u64>(pQueue).read()
+                if q != 0u64 { std.ffi.MutPtr.from_raw<u64>(q).write(dsp) }
+            }
+        }
+    }
+}
+
+@export("vkAllocateCommandBuffers")
+pub fn cabi_vkAllocateCommandBuffers(device: u64, pAllocateInfo: u64, pCommandBuffers: u64) -> i32 {
+    provide { std.Unsafe } {
+        provide { VkIcdDispatch } {
+            let dsp = std.ffi.Ptr.from_raw<u64>(device).read()
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(DEV_SLOT_vkAllocateCommandBuffers)
+            let rc = VkIcdDispatch.vkAllocateCommandBuffers(fp, device, pAllocateInfo, pCommandBuffers)
+            if rc == VK_SUCCESS && pAllocateInfo != 0u64 && pCommandBuffers != 0u64 {
+                let ai = std.ffi.Ptr.from_raw<VkCommandBufferAllocateInfo>(pAllocateInfo).read()
+                let cbp = std.ffi.Ptr.from_raw<u64>(pCommandBuffers)
+                for i in 0u64..ai.commandBufferCount.to_u64() {
+                    let cb = cbp.read_at(i)
+                    if cb != 0u64 { std.ffi.MutPtr.from_raw<u64>(cb).write(dsp) }
+                }
+            }
+            rc
+        }
+    }
+}
+
+@export("vkCreateWaylandSurfaceKHR")
+pub fn cabi_vkCreateWaylandSurfaceKHR(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+        if obj.layer_count > 0u32 && obj.inst_disp.vkCreateWaylandSurfaceKHR != 0u64 {
+            return VkIcdDispatch.vkCreateWaylandSurfaceKHR(obj.inst_disp.vkCreateWaylandSurfaceKHR, instance, pCreateInfo, pAllocator, pSurface)
+        }
+        icd0_create_surface_wayland(instance, pCreateInfo, pAllocator, pSurface)
+    } } }
+}
+
+@export("vkCreateXcbSurfaceKHR")
+pub fn cabi_vkCreateXcbSurfaceKHR(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+        if obj.layer_count > 0u32 && obj.inst_disp.vkCreateXcbSurfaceKHR != 0u64 {
+            return VkIcdDispatch.vkCreateXcbSurfaceKHR(obj.inst_disp.vkCreateXcbSurfaceKHR, instance, pCreateInfo, pAllocator, pSurface)
+        }
+        icd0_create_surface_xcb(instance, pCreateInfo, pAllocator, pSurface)
+    } } }
+}
+
+@export("vkCreateXlibSurfaceKHR")
+pub fn cabi_vkCreateXlibSurfaceKHR(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+        if obj.layer_count > 0u32 && obj.inst_disp.vkCreateXlibSurfaceKHR != 0u64 {
+            return VkIcdDispatch.vkCreateXlibSurfaceKHR(obj.inst_disp.vkCreateXlibSurfaceKHR, instance, pCreateInfo, pAllocator, pSurface)
+        }
+        icd0_create_surface_xlib(instance, pCreateInfo, pAllocator, pSurface)
+    } } }
+}
+
+@export("vkCreateHeadlessSurfaceEXT")
+pub fn cabi_vkCreateHeadlessSurfaceEXT(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+        if obj.layer_count > 0u32 && obj.inst_disp.vkCreateHeadlessSurfaceEXT != 0u64 {
+            return VkIcdDispatch.vkCreateHeadlessSurfaceEXT(obj.inst_disp.vkCreateHeadlessSurfaceEXT, instance, pCreateInfo, pAllocator, pSurface)
+        }
+        icd0_create_surface_headless(instance, pCreateInfo, pAllocator, pSurface)
+    } } }
+}
+
+@c_fn("blood_term_vkCreateDisplayPlaneSurfaceKHR")
+pub fn blood_term_display_surf(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if instance == 0u64 || pSurface == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+        let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+        if obj.icd_count == 0u32 || obj.icds_ptr == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+        let icd0 = std.ffi.Ptr.from_raw<BloodIcdInstance>(obj.icds_ptr).read()
+        let fp = icd0.icd_disp.vkCreateDisplayPlaneSurfaceKHR
+        if fp == 0u64 { return VK_ERROR_EXTENSION_NOT_PRESENT }
+        let out_p = CLibMem.calloc(1u64, 8u64)
+        defer CLibMem.free(out_p)
+        let rc = VkIcdDispatch.vkCreateDisplayPlaneSurfaceKHR(fp, icd0.icd_instance, pCreateInfo, pAllocator, out_p)
+        if rc != VK_SUCCESS { return rc }
+        let icd_surf = std.ffi.Ptr.from_raw<u64>(out_p).read()
+        let mem = CLibMem.calloc(1u64, std.mem.size_of<BloodSurfaceObj>())
+        let handles = CLibMem.calloc(obj.icd_count.to_u64(), 8u64)
+        if mem == 0u64 || handles == 0u64 { return VK_ERROR_OUT_OF_HOST_MEMORY }
+        std.ffi.MutPtr.from_raw<u64>(handles).write_at(0u64, icd_surf)
+        std.ffi.MutPtr.from_raw<BloodSurfaceObj>(mem).write(BloodSurfaceObj {
+            platform: 8u32, _pad0: 0u32, arg0: 0u64, arg1: 0u64,
+            magic: BLOOD_SURF_MAGIC, icd_surfaces_ptr: handles, icd_count: obj.icd_count, _pad1: 0u32,
+        })
+        std.ffi.MutPtr.from_raw<u64>(pSurface).write(mem)
+        VK_SUCCESS
+    } } }
+}
+
+@export("vkCreateDisplayPlaneSurfaceKHR")
+pub fn cabi_vkCreateDisplayPlaneSurfaceKHR(instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if instance == 0u64 || pSurface == 0u64 { return VK_ERROR_INITIALIZATION_FAILED }
+        let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+        if obj.layer_count > 0u32 && obj.inst_disp.vkCreateDisplayPlaneSurfaceKHR != 0u64 {
+            return VkIcdDispatch.vkCreateDisplayPlaneSurfaceKHR(obj.inst_disp.vkCreateDisplayPlaneSurfaceKHR, instance, pCreateInfo, pAllocator, pSurface)
+        }
+        blood_term_display_surf(instance, pCreateInfo, pAllocator, pSurface)
+    } } }
+}
+
+@export("vkDestroySurfaceKHR")
+pub fn cabi_vkDestroySurfaceKHR(instance: u64, surface: u64, pAllocator: u64) {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if instance == 0u64 || surface == 0u64 { return }
+        let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+        if obj.layer_count > 0u32 && obj.inst_disp.vkDestroySurfaceKHR != 0u64 {
+            VkIcdDispatch.vkDestroySurfaceKHR(obj.inst_disp.vkDestroySurfaceKHR, instance, surface, pAllocator)
+        } else {
+            icd0_destroy_surface(instance, surface, pAllocator)
+        }
+    } } }
+}
+
+@export("vkCreateDebugUtilsMessengerEXT")
+pub fn cabi_vkCreateDebugUtilsMessengerEXT(instance: u64, pCreateInfo: u64, pAllocator: u64, pMessenger: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if instance != 0u64 {
+            let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+            if obj.layer_count > 0u32 && obj.inst_disp.vkCreateDebugUtilsMessengerEXT != 0u64 {
+                return VkIcdDispatch.vkCreateDebugUtilsMessengerEXT(obj.inst_disp.vkCreateDebugUtilsMessengerEXT, instance, pCreateInfo, pAllocator, pMessenger)
+            }
+        }
+        if pMessenger != 0u64 { std.ffi.MutPtr.from_raw<u64>(pMessenger).write(0xD8600001u64) }
+        VK_SUCCESS
+    } }
+}
+
+@export("vkDestroyDebugUtilsMessengerEXT")
+pub fn cabi_vkDestroyDebugUtilsMessengerEXT(instance: u64, messenger: u64, pAllocator: u64) {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if instance != 0u64 && messenger != 0u64 {
+            let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+            if obj.layer_count > 0u32 && obj.inst_disp.vkDestroyDebugUtilsMessengerEXT != 0u64 {
+                VkIcdDispatch.vkDestroyDebugUtilsMessengerEXT(obj.inst_disp.vkDestroyDebugUtilsMessengerEXT, instance, messenger, pAllocator)
+            }
+        }
+    } }
+}
+
+@export("vkSubmitDebugUtilsMessageEXT")
+pub fn cabi_vkSubmitDebugUtilsMessageEXT(instance: u64, messageSeverity: u32, messageTypes: u32, pCallbackData: u64) {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if instance != 0u64 {
+            let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+            if obj.layer_count > 0u32 && obj.inst_disp.vkSubmitDebugUtilsMessageEXT != 0u64 {
+                VkIcdDispatch.vkSubmitDebugUtilsMessageEXT(obj.inst_disp.vkSubmitDebugUtilsMessageEXT, instance, messageSeverity, messageTypes, pCallbackData)
+            }
+        }
+    } }
+}
+
+@export("vkCreateDebugReportCallbackEXT")
+pub fn cabi_vkCreateDebugReportCallbackEXT(instance: u64, pCreateInfo: u64, pAllocator: u64, pCallback: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if instance != 0u64 {
+            let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+            if obj.layer_count > 0u32 && obj.inst_disp.vkCreateDebugReportCallbackEXT != 0u64 {
+                return VkIcdDispatch.vkCreateDebugReportCallbackEXT(obj.inst_disp.vkCreateDebugReportCallbackEXT, instance, pCreateInfo, pAllocator, pCallback)
+            }
+        }
+        if pCallback != 0u64 { std.ffi.MutPtr.from_raw<u64>(pCallback).write(0xD8600002u64) }
+        VK_SUCCESS
+    } }
+}
+
+@export("vkDestroyDebugReportCallbackEXT")
+pub fn cabi_vkDestroyDebugReportCallbackEXT(instance: u64, callback: u64, pAllocator: u64) {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if instance != 0u64 && callback != 0u64 {
+            let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+            if obj.layer_count > 0u32 && obj.inst_disp.vkDestroyDebugReportCallbackEXT != 0u64 {
+                VkIcdDispatch.vkDestroyDebugReportCallbackEXT(obj.inst_disp.vkDestroyDebugReportCallbackEXT, instance, callback, pAllocator)
+            }
+        }
+    } }
+}
+
+@export("vkDebugReportMessageEXT")
+pub fn cabi_vkDebugReportMessageEXT(instance: u64, flags: u32, objectType: u32, object: u64, location: u64, messageCode: i32, pLayerPrefix: u64, pMessage: u64) {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if instance != 0u64 {
+            let obj = std.ffi.Ptr.from_raw<BloodInstanceObj>(instance).read()
+            if obj.layer_count > 0u32 && obj.inst_disp.vkDebugReportMessageEXT != 0u64 {
+                VkIcdDispatch.vkDebugReportMessageEXT(obj.inst_disp.vkDebugReportMessageEXT, instance, flags, objectType, object, location, messageCode, pLayerPrefix, pMessage)
+            }
+        }
+    } }
+}
+
+// --- Multi-ICD surface unwrapping helpers, terminators, and exports ---
+
+priv fn term_pd_surf_support(pd: u64, qf: u32, surf: u64, pSupported: u64) -> i32 needs { VkIcdDispatch, std.Unsafe } {
+    let pair = pd_icd_disp(pd)
+    let fp = pair.1.vkGetPhysicalDeviceSurfaceSupportKHR
+    VkIcdDispatch.vkGetPhysicalDeviceSurfaceSupportKHR(fp, pd, qf, unwrap_surface_for_icd(surf, pair.0), pSupported)
+}
+
+priv fn term_pd_surf_caps(pd: u64, surf: u64, pCaps: u64) -> i32 needs { VkIcdDispatch, std.Unsafe } {
+    let pair = pd_icd_disp(pd)
+    let fp = pair.1.vkGetPhysicalDeviceSurfaceCapabilitiesKHR
+    VkIcdDispatch.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(fp, pd, unwrap_surface_for_icd(surf, pair.0), pCaps)
+}
+
+priv fn term_pd_surf_caps2_ext(pd: u64, surf: u64, pCaps: u64) -> i32 needs { VkIcdDispatch, std.Unsafe } {
+    let pair = pd_icd_disp(pd)
+    let fp = pair.1.vkGetPhysicalDeviceSurfaceCapabilities2EXT
+    VkIcdDispatch.vkGetPhysicalDeviceSurfaceCapabilities2EXT(fp, pd, unwrap_surface_for_icd(surf, pair.0), pCaps)
+}
+
+priv fn term_pd_surf_fmts(pd: u64, surf: u64, pCount: u64, pFmts: u64) -> i32 needs { VkIcdDispatch, std.Unsafe } {
+    let pair = pd_icd_disp(pd)
+    let fp = pair.1.vkGetPhysicalDeviceSurfaceFormatsKHR
+    VkIcdDispatch.vkGetPhysicalDeviceSurfaceFormatsKHR(fp, pd, unwrap_surface_for_icd(surf, pair.0), pCount, pFmts)
+}
+
+priv fn term_pd_surf_pmodes(pd: u64, surf: u64, pCount: u64, pModes: u64) -> i32 needs { VkIcdDispatch, std.Unsafe } {
+    let pair = pd_icd_disp(pd)
+    let fp = pair.1.vkGetPhysicalDeviceSurfacePresentModesKHR
+    VkIcdDispatch.vkGetPhysicalDeviceSurfacePresentModesKHR(fp, pd, unwrap_surface_for_icd(surf, pair.0), pCount, pModes)
+}
+
+priv fn term_pd_surf_caps2(pd: u64, pInfo: u64, pCaps: u64) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    let pair = pd_icd_disp(pd)
+    let fp = pair.1.vkGetPhysicalDeviceSurfaceCapabilities2KHR
+    if pInfo == 0u64 { return VkIcdDispatch.vkGetPhysicalDeviceSurfaceCapabilities2KHR(fp, pd, 0u64, pCaps) }
+    let info = std.ffi.Ptr.from_raw<VkPhysicalDeviceSurfaceInfo2KHR>(pInfo).read()
+    let uw = unwrap_surface_for_icd(info.surface, pair.0)
+    if uw == info.surface { return VkIcdDispatch.vkGetPhysicalDeviceSurfaceCapabilities2KHR(fp, pd, pInfo, pCaps) }
+    let tmp = CLibMem.calloc(1u64, std.mem.size_of<VkPhysicalDeviceSurfaceInfo2KHR>())
+    defer CLibMem.free(tmp)
+    std.ffi.MutPtr.from_raw<VkPhysicalDeviceSurfaceInfo2KHR>(tmp).write(VkPhysicalDeviceSurfaceInfo2KHR { surface: uw, ..info })
+    VkIcdDispatch.vkGetPhysicalDeviceSurfaceCapabilities2KHR(fp, pd, tmp, pCaps)
+}
+
+priv fn term_pd_surf_fmts2(pd: u64, pInfo: u64, pCount: u64, pFmts: u64) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    let pair = pd_icd_disp(pd)
+    let fp = pair.1.vkGetPhysicalDeviceSurfaceFormats2KHR
+    if pInfo == 0u64 { return VkIcdDispatch.vkGetPhysicalDeviceSurfaceFormats2KHR(fp, pd, 0u64, pCount, pFmts) }
+    let info = std.ffi.Ptr.from_raw<VkPhysicalDeviceSurfaceInfo2KHR>(pInfo).read()
+    let uw = unwrap_surface_for_icd(info.surface, pair.0)
+    if uw == info.surface { return VkIcdDispatch.vkGetPhysicalDeviceSurfaceFormats2KHR(fp, pd, pInfo, pCount, pFmts) }
+    let tmp = CLibMem.calloc(1u64, std.mem.size_of<VkPhysicalDeviceSurfaceInfo2KHR>())
+    defer CLibMem.free(tmp)
+    std.ffi.MutPtr.from_raw<VkPhysicalDeviceSurfaceInfo2KHR>(tmp).write(VkPhysicalDeviceSurfaceInfo2KHR { surface: uw, ..info })
+    VkIcdDispatch.vkGetPhysicalDeviceSurfaceFormats2KHR(fp, pd, tmp, pCount, pFmts)
+}
+
+priv fn term_create_swapchain(dev: u64, pCreateInfo: u64, pAllocator: u64, pSwapchain: u64) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    let dsp = std.ffi.Ptr.from_raw<u64>(dev).read()
+    let dstate = std.ffi.Ptr.from_raw<BloodDeviceState>(dsp).read()
+    let fp = if dstate.icd_create_sw_fp != 0u64 { dstate.icd_create_sw_fp } else { std.ffi.Ptr.from_raw<u64>(dsp).read_at(DEV_SLOT_vkCreateSwapchainKHR) }
+    if pCreateInfo == 0u64 { return VkIcdDispatch.vkCreateSwapchainKHR(fp, dev, 0u64, pAllocator, pSwapchain) }
+    let ci = std.ffi.Ptr.from_raw<VkSwapchainCreateInfoKHR>(pCreateInfo).read()
+    let uw = unwrap_surface_for_icd(ci.surface, dstate.icd_index)
+    if uw == ci.surface { return VkIcdDispatch.vkCreateSwapchainKHR(fp, dev, pCreateInfo, pAllocator, pSwapchain) }
+    let tmp = CLibMem.calloc(1u64, std.mem.size_of<VkSwapchainCreateInfoKHR>())
+    defer CLibMem.free(tmp)
+    std.ffi.MutPtr.from_raw<VkSwapchainCreateInfoKHR>(tmp).write(VkSwapchainCreateInfoKHR { surface: uw, ..ci })
+    VkIcdDispatch.vkCreateSwapchainKHR(fp, dev, tmp, pAllocator, pSwapchain)
+}
+
+@c_fn("blood_term_pd_surf_support")
+pub fn blood_term_pd_surf_support(pd: u64, qf: u32, surf: u64, pSupported: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } { term_pd_surf_support(pd, qf, surf, pSupported) } }
+}
+@c_fn("blood_term_pd_surf_caps")
+pub fn blood_term_pd_surf_caps(pd: u64, surf: u64, pCaps: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } { term_pd_surf_caps(pd, surf, pCaps) } }
+}
+@c_fn("blood_term_pd_surf_fmts")
+pub fn blood_term_pd_surf_fmts(pd: u64, surf: u64, pCount: u64, pFmts: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } { term_pd_surf_fmts(pd, surf, pCount, pFmts) } }
+}
+@c_fn("blood_term_pd_surf_pmodes")
+pub fn blood_term_pd_surf_pmodes(pd: u64, surf: u64, pCount: u64, pModes: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } { term_pd_surf_pmodes(pd, surf, pCount, pModes) } }
+}
+@c_fn("blood_term_pd_surf_caps2")
+pub fn blood_term_pd_surf_caps2(pd: u64, pInfo: u64, pCaps: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } { term_pd_surf_caps2(pd, pInfo, pCaps) } } }
+}
+@c_fn("blood_term_pd_surf_caps2_ext")
+pub fn blood_term_pd_surf_caps2_ext(pd: u64, surf: u64, pCaps: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } { term_pd_surf_caps2_ext(pd, surf, pCaps) } }
+}
+@c_fn("blood_term_pd_surf_fmts2")
+pub fn blood_term_pd_surf_fmts2(pd: u64, pInfo: u64, pCount: u64, pFmts: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } { term_pd_surf_fmts2(pd, pInfo, pCount, pFmts) } } }
+}
+@c_fn("blood_term_vkCreateSwapchainKHR")
+pub fn blood_term_vkCreateSwapchainKHR(dev: u64, pCreateInfo: u64, pAllocator: u64, pSwapchain: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } { term_create_swapchain(dev, pCreateInfo, pAllocator, pSwapchain) } } }
+}
+
+priv fn pd_is_layered(pd: u64) -> bool needs { std.Unsafe } {
+    let pds_p = std.ffi.Ptr.from_raw<u64>(pd).read()
+    let owner_check = std.ffi.Ptr.from_raw<BloodInstanceObj>(pds_p - 8u64).read()
+    owner_check.disp_ptr == pds_p && owner_check.layer_count > 0u32
+}
+
+@export("vkGetPhysicalDeviceSurfaceSupportKHR")
+pub fn cabi_vkGetPhysicalDeviceSurfaceSupportKHR(pd: u64, qf: u32, surf: u64, pSupported: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if pd_is_layered(pd) {
+            let dsp = std.ffi.Ptr.from_raw<u64>(pd).read()
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(INST_SLOT_vkGetPhysicalDeviceSurfaceSupportKHR)
+            return VkIcdDispatch.vkGetPhysicalDeviceSurfaceSupportKHR(fp, pd, qf, surf, pSupported)
+        }
+        term_pd_surf_support(pd, qf, surf, pSupported)
+    } }
+}
+
+@export("vkGetPhysicalDeviceSurfaceCapabilitiesKHR")
+pub fn cabi_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(pd: u64, surf: u64, pCaps: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if pd_is_layered(pd) {
+            let dsp = std.ffi.Ptr.from_raw<u64>(pd).read()
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(INST_SLOT_vkGetPhysicalDeviceSurfaceCapabilitiesKHR)
+            return VkIcdDispatch.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(fp, pd, surf, pCaps)
+        }
+        term_pd_surf_caps(pd, surf, pCaps)
+    } }
+}
+
+@export("vkGetPhysicalDeviceSurfaceFormatsKHR")
+pub fn cabi_vkGetPhysicalDeviceSurfaceFormatsKHR(pd: u64, surf: u64, pCount: u64, pFmts: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if pd_is_layered(pd) {
+            let dsp = std.ffi.Ptr.from_raw<u64>(pd).read()
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(INST_SLOT_vkGetPhysicalDeviceSurfaceFormatsKHR)
+            return VkIcdDispatch.vkGetPhysicalDeviceSurfaceFormatsKHR(fp, pd, surf, pCount, pFmts)
+        }
+        term_pd_surf_fmts(pd, surf, pCount, pFmts)
+    } }
+}
+
+@export("vkGetPhysicalDeviceSurfacePresentModesKHR")
+pub fn cabi_vkGetPhysicalDeviceSurfacePresentModesKHR(pd: u64, surf: u64, pCount: u64, pModes: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if pd_is_layered(pd) {
+            let dsp = std.ffi.Ptr.from_raw<u64>(pd).read()
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(INST_SLOT_vkGetPhysicalDeviceSurfacePresentModesKHR)
+            return VkIcdDispatch.vkGetPhysicalDeviceSurfacePresentModesKHR(fp, pd, surf, pCount, pModes)
+        }
+        term_pd_surf_pmodes(pd, surf, pCount, pModes)
+    } }
+}
+
+@export("vkGetPhysicalDeviceSurfaceCapabilities2KHR")
+pub fn cabi_vkGetPhysicalDeviceSurfaceCapabilities2KHR(pd: u64, pInfo: u64, pCaps: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if pd_is_layered(pd) {
+            let dsp = std.ffi.Ptr.from_raw<u64>(pd).read()
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(INST_SLOT_vkGetPhysicalDeviceSurfaceCapabilities2KHR)
+            return VkIcdDispatch.vkGetPhysicalDeviceSurfaceCapabilities2KHR(fp, pd, pInfo, pCaps)
+        }
+        term_pd_surf_caps2(pd, pInfo, pCaps)
+    } } }
+}
+
+@export("vkGetPhysicalDeviceSurfaceCapabilities2EXT")
+pub fn cabi_vkGetPhysicalDeviceSurfaceCapabilities2EXT(pd: u64, surf: u64, pCaps: u64) -> i32 {
+    provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if pd_is_layered(pd) {
+            let dsp = std.ffi.Ptr.from_raw<u64>(pd).read()
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(INST_SLOT_vkGetPhysicalDeviceSurfaceCapabilities2EXT)
+            return VkIcdDispatch.vkGetPhysicalDeviceSurfaceCapabilities2EXT(fp, pd, surf, pCaps)
+        }
+        term_pd_surf_caps2_ext(pd, surf, pCaps)
+    } }
+}
+
+@export("vkGetPhysicalDeviceSurfaceFormats2KHR")
+pub fn cabi_vkGetPhysicalDeviceSurfaceFormats2KHR(pd: u64, pInfo: u64, pCount: u64, pFmts: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        if pd_is_layered(pd) {
+            let dsp = std.ffi.Ptr.from_raw<u64>(pd).read()
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(INST_SLOT_vkGetPhysicalDeviceSurfaceFormats2KHR)
+            return VkIcdDispatch.vkGetPhysicalDeviceSurfaceFormats2KHR(fp, pd, pInfo, pCount, pFmts)
+        }
+        term_pd_surf_fmts2(pd, pInfo, pCount, pFmts)
+    } } }
+}
+
+@export("vkCreateSwapchainKHR")
+pub fn cabi_vkCreateSwapchainKHR(dev: u64, pCreateInfo: u64, pAllocator: u64, pSwapchain: u64) -> i32 {
+    provide { CLibMem } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        let dsp = std.ffi.Ptr.from_raw<u64>(dev).read()
+        let dstate = std.ffi.Ptr.from_raw<BloodDeviceState>(dsp).read()
+        if dstate.has_layers != 0u32 {
+            let fp = std.ffi.Ptr.from_raw<u64>(dsp).read_at(DEV_SLOT_vkCreateSwapchainKHR)
+            return VkIcdDispatch.vkCreateSwapchainKHR(fp, dev, pCreateInfo, pAllocator, pSwapchain)
+        }
+        term_create_swapchain(dev, pCreateInfo, pAllocator, pSwapchain)
+    } } }
+}

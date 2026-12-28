@@ -1,0 +1,14 @@
+Package {
+    name: "blood_vulkan"
+    entry: "blood_vulkan.main"
+    ffi: Ffi {
+        symbols: [
+            "dlopen", "dlsym", "dlclose", "dlerror",
+            "calloc", "free", "memcpy", "getenv",
+            "fopen", "fread", "fclose",
+            "opendir", "readdir", "closedir",
+            "strcmp", "vk*", "wl_*", "blood_wl_*", "blood_term_*", "blood_set_*", "blood_vk_pd_tramp_addr",
+            "@indirect",
+        ]
+    }
+}

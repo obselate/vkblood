@@ -1,0 +1,335 @@
+namespace blood_vulkan
+
+@derive(std.Json)
+pub struct IcdManifestInner {
+    pub library_path: str
+    pub api_version: str = ""
+}
+
+@derive(std.Json)
+pub struct IcdManifest {
+    pub file_format_version: str = ""
+    pub ICD: IcdManifestInner
+}
+
+pub struct LoadedIcd {
+    pub manifest_path: str
+    pub library_path: str
+    pub dl_handle: u64
+    pub icd_version: u32
+    pub gipa_fp: u64
+    pub instance: u64
+    pub inst_disp: VkInstanceDispatch
+}
+
+pub struct GpuInfo {
+    pub icd_index: u64
+    pub handle: u64
+    pub name: str
+    pub api_version: u32
+    pub driver_version: u32
+    pub vendor_id: u32
+    pub device_id: u32
+    pub device_type: u32
+    pub props: VkPhysicalDeviceProperties
+    pub mem_props: VkPhysicalDeviceMemoryProperties
+    pub queue_families: Vec<VkQueueFamilyProperties>
+}
+
+pub struct VkLoader {
+    pub icds: Vec<LoadedIcd>
+    pub gpus: Vec<GpuInfo>
+}
+
+priv fn push_env_path_list(mut out: Vec<str>, var_name: str) needs { std.sys.Env } {
+    if std.sys.Env.var(var_name) is .Some(list) {
+        if list.len() > 0u64 {
+            for part in list.split(":") {
+                let p = part.trim()
+                if p.len() > 0u64 && !out.contains(p) { out.push(p) }
+            }
+        }
+    }
+}
+
+priv fn standard_vulkan_subdirs(sub: str) -> Vec<str> needs { std.sys.Env } {
+    let dirs = Vec.new<str>()
+    if std.sys.Env.var("XDG_CONFIG_HOME") is .Some(xc) {
+        if xc.len() > 0u64 { dirs.push(std.path.join(xc, "vulkan/$sub")) }
+    }
+    if std.sys.Env.var("XDG_DATA_HOME") is .Some(xd) {
+        if xd.len() > 0u64 { dirs.push(std.path.join(xd, "vulkan/$sub")) }
+    }
+    dirs.push("/etc/vulkan/$sub")
+    dirs.push("/usr/local/share/vulkan/$sub")
+    dirs.push("/usr/share/vulkan/$sub")
+    dirs
+}
+
+pub fn discover_icd_files() -> Vec<str> needs { std.sys.Env, std.sys.Fs } {
+    let out = Vec.new<str>()
+    push_env_path_list(mut out, "VK_DRIVER_FILES")
+    if out.len() > 0u64 { return out }
+    push_env_path_list(mut out, "VK_ICD_FILENAMES")
+    if out.len() > 0u64 { return out }
+    let dirs = standard_vulkan_subdirs("icd.d")
+    let seen_names = Set.new<str>()
+    for dir in dirs {
+        let entries = try { std.sys.Fs.list(dir)? } catch { std.sys.IoError { .. } => continue }
+        let names = Vec.new<str>()
+        for e in entries {
+            if e.name.ends_with(".json") { names.push(e.name.clone()) }
+        }
+        names.sort()
+        for nm in names {
+            if !seen_names.contains(nm) {
+                let _ = seen_names.insert(nm.clone())
+                out.push(std.path.join(dir, nm))
+            }
+        }
+    }
+    out
+}
+
+pub fn load_icd_manifest(path: str) -> IcdManifest needs { std.sys.Fs } fails { VkError } {
+    let text = try { std.sys.Fs.read_text(path)? } catch {
+        std.sys.IoError { .. } => fail VkError.LoaderError { msg: "failed reading icd json: $path" },
+        std.Malformed { .. } => fail VkError.LoaderError { msg: "invalid utf8 in icd json: $path" },
+    }
+    try { std.json.decode<IcdManifest>(text)? } catch {
+        std.json.Bad { .. } => fail VkError.LoaderError { msg: "invalid icd json: $path" },
+    }
+}
+
+pub fn verify_loader_magic(handle: u64) -> bool needs { std.Unsafe } {
+    if handle == 0u64 { return false }
+    let p = std.ffi.Ptr.from_raw<u64>(handle)
+    (p.read() & 0xFFFFFFFFu64) == VK_ICD_LOADER_MAGIC
+}
+
+pub fn VkLoader.init(api_version: u32, app_name: str) -> VkLoader needs { std.sys.Env, std.sys.Fs, DlSys, CLibMem, VkIcdDispatch, std.mem.Arena, std.Unsafe } fails { VkError } {
+    let empty = Vec.new<str>()
+    VkLoader.init_with_extensions(api_version, app_name, empty.view_of())?
+}
+
+pub fn VkLoader.init_with_extensions(api_version: u32, app_name: str, extensions: [str]) -> VkLoader needs { std.sys.Env, std.sys.Fs, DlSys, CLibMem, VkIcdDispatch, std.mem.Arena, std.Unsafe } fails { VkError } {
+    let files = discover_icd_files()
+    if files.len() == 0u64 {
+        fail VkError.LoaderError { msg: "no Vulkan ICD manifests found" }
+    }
+    let icds = Vec.new<LoadedIcd>()
+    let gpus = Vec.new<GpuInfo>()
+    for file in files {
+        let loaded = load_single_icd(file, api_version, app_name, extensions)
+        if loaded is .Ok(icd) {
+            let icd_idx = icds.len()
+            let found = enumerate_icd_gpus(icd_idx, icd)
+            if found is .Ok(list) {
+                for g in move list {
+                    gpus.push(move g)
+                }
+            }
+            icds.push(move icd)
+        }
+    }
+    if gpus.len() == 0u64 {
+        for icd in icds {
+            destroy_single_icd(icd)
+        }
+        fail VkError.LoaderError { msg: "no Vulkan physical devices discovered" }
+    }
+    VkLoader { icds, gpus }
+}
+
+priv fn load_single_icd(manifest_path: str, api_version: u32, app_name: str, extensions: [str]) -> Result<LoadedIcd, VkError> needs { std.sys.Fs, DlSys, CLibMem, VkIcdDispatch, std.mem.Arena, std.Unsafe } {
+    try {
+        let m = load_icd_manifest(manifest_path)?
+        let handle = dl_open(m.ICD.library_path)?
+        errdefer dl_close(handle)
+        let neg_fp = dl_sym(handle, "vk_icdNegotiateLoaderICDInterfaceVersion")
+        let gipa_fp = dl_sym(handle, "vk_icdGetInstanceProcAddr")
+        if gipa_fp == 0u64 {
+            fail VkError.LoaderError { msg: "missing vk_icdGetInstanceProcAddr" }
+        }
+        let ver: u32 = 7u32
+        if neg_fp != 0u64 {
+            let r = VkIcdDispatch.negotiate_icd(neg_fp, mut ver)
+            if r != VK_SUCCESS {
+                fail VkError.VkFailure { code: r, op: "vk_icdNegotiateLoaderICDInterfaceVersion" }
+            }
+        }
+        let ci_fp = load_proc(gipa_fp, 0u64, "vkCreateInstance")
+        if ci_fp == 0u64 {
+            fail VkError.LoaderError { msg: "missing vkCreateInstance" }
+        }
+        let sc = CScratch.new()
+        defer sc.free_all()
+        let app_c = sc.put_cstr(app_name)
+        let eng_c = sc.put_cstr("blood_vulkan")
+        let app_info = VkApplicationInfo {
+            sType: VK_STRUCTURE_TYPE_APPLICATION_INFO,
+            pNext: 0u64,
+            pApplicationName: app_c,
+            applicationVersion: 1u32,
+            pEngineName: eng_c,
+            engineVersion: 1u32,
+            apiVersion: api_version,
+        }
+        let app_p = sc.put(app_info)
+        let ext_ptrs = Vec.new<u64>()
+        for ext in extensions {
+            ext_ptrs.push(sc.put_cstr(ext))
+        }
+        let ext_arr_p = sc.put_slice(ext_ptrs.view_of())
+        let inst_ci = VkInstanceCreateInfo {
+            sType: VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
+            pNext: 0u64,
+            flags: 0u32,
+            pApplicationInfo: app_p,
+            enabledLayerCount: 0u32,
+            ppEnabledLayerNames: 0u64,
+            enabledExtensionCount: ext_ptrs.len().to_u32(),
+            ppEnabledExtensionNames: ext_arr_p,
+        }
+        let ci_p = sc.put(inst_ci)
+        let inst_out_p = sc.alloc(8u64)
+        let rc = VkIcdDispatch.vkCreateInstance(ci_fp, ci_p, 0u64, inst_out_p)
+        if rc != VK_SUCCESS {
+            fail VkError.VkFailure { code: rc, op: "vkCreateInstance" }
+        }
+        let instance = std.ffi.Ptr.from_raw<u64>(inst_out_p).read()
+        if !verify_loader_magic(instance) {
+            fail VkError.LoaderError { msg: "invalid ICD_LOADER_MAGIC on VkInstance" }
+        }
+        let inst_disp = VkInstanceDispatch.load(gipa_fp, instance)
+        LoadedIcd {
+            manifest_path: manifest_path.clone(),
+            library_path: m.ICD.library_path,
+            dl_handle: handle,
+            icd_version: ver,
+            gipa_fp,
+            instance,
+            inst_disp,
+        }
+    }
+}
+
+priv fn enumerate_icd_gpus(icd_index: u64, icd: LoadedIcd) -> Result<Vec<GpuInfo>, VkError> needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    try {
+        let sc = CScratch.new()
+        defer sc.free_all()
+        let count_p = sc.alloc(4u64)
+        let rc1 = VkIcdDispatch.vkEnumeratePhysicalDevices(icd.inst_disp.vkEnumeratePhysicalDevices, icd.instance, count_p, 0u64)
+        if rc1 != VK_SUCCESS {
+            fail VkError.VkFailure { code: rc1, op: "vkEnumeratePhysicalDevices(count)" }
+        }
+        let count = std.ffi.Ptr.from_raw<u32>(count_p).read()
+        if count == 0u32 {
+            return Result.Ok(Vec.new<GpuInfo>())
+        }
+        let devs_p = sc.alloc(count.to_u64() * 8u64)
+        let rc2 = VkIcdDispatch.vkEnumeratePhysicalDevices(icd.inst_disp.vkEnumeratePhysicalDevices, icd.instance, count_p, devs_p)
+        if rc2 != VK_SUCCESS && rc2 != VK_INCOMPLETE {
+            fail VkError.VkFailure { code: rc2, op: "vkEnumeratePhysicalDevices" }
+        }
+        let actual = std.ffi.Ptr.from_raw<u32>(count_p).read()
+        let out = Vec.new<GpuInfo>()
+        let props_p = sc.alloc(std.mem.size_of<VkPhysicalDeviceProperties>())
+        let mem_p = sc.alloc(std.mem.size_of<VkPhysicalDeviceMemoryProperties>())
+        let qcount_p = sc.alloc(4u64)
+        for i in 0u64..actual.to_u64() {
+            let pd = std.ffi.Ptr.from_raw<u64>(devs_p).read_at(i)
+            VkIcdDispatch.vkGetPhysicalDeviceProperties(icd.inst_disp.vkGetPhysicalDeviceProperties, pd, props_p)
+            let props = std.ffi.Ptr.from_raw<VkPhysicalDeviceProperties>(props_p).read()
+            VkIcdDispatch.vkGetPhysicalDeviceMemoryProperties(icd.inst_disp.vkGetPhysicalDeviceMemoryProperties, pd, mem_p)
+            let mem_props = std.ffi.Ptr.from_raw<VkPhysicalDeviceMemoryProperties>(mem_p).read()
+            std.ffi.MutPtr.from_raw<u32>(qcount_p).write(0u32)
+            VkIcdDispatch.vkGetPhysicalDeviceQueueFamilyProperties(icd.inst_disp.vkGetPhysicalDeviceQueueFamilyProperties, pd, qcount_p, 0u64)
+            let qcount = std.ffi.Ptr.from_raw<u32>(qcount_p).read()
+            let qfs = Vec.new<VkQueueFamilyProperties>()
+            if qcount > 0u32 {
+                let q_sz = std.mem.size_of<VkQueueFamilyProperties>()
+                let qp = sc.alloc(qcount.to_u64() * q_sz)
+                VkIcdDispatch.vkGetPhysicalDeviceQueueFamilyProperties(icd.inst_disp.vkGetPhysicalDeviceQueueFamilyProperties, pd, qcount_p, qp)
+                let qptr = std.ffi.Ptr.from_raw<VkQueueFamilyProperties>(qp)
+                for qi in 0u64..qcount.to_u64() {
+                    qfs.push(qptr.read_at(qi))
+                }
+            }
+            let name = read_cstr_from_raw(props.deviceName)
+            out.push(GpuInfo {
+                icd_index,
+                handle: pd,
+                name,
+                api_version: props.apiVersion,
+                driver_version: props.driverVersion,
+                vendor_id: props.vendorID,
+                device_id: props.deviceID,
+                device_type: props.deviceType,
+                props,
+                mem_props,
+                queue_families: qfs,
+            })
+        }
+        out
+    }
+}
+
+pub fn VkLoader.pick_gpu(loader: VkLoader, prefer_discrete: bool, name_substr: str) -> u64 fails { VkError } {
+    if name_substr.len() > 0u64 {
+        for i in 0u64..loader.gpus.len() {
+            if loader.gpus[i].name.contains(name_substr) {
+                return i
+            }
+        }
+        fail VkError.LoaderError { msg: "no GPU matching: $name_substr" }
+    }
+    if prefer_discrete {
+        for i in 0u64..loader.gpus.len() {
+            if loader.gpus[i].device_type == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU {
+                return i
+            }
+        }
+    }
+    if loader.gpus.len() == 0u64 {
+        fail VkError.LoaderError { msg: "no GPUs available" }
+    }
+    0u64
+}
+
+pub fn find_queue_family(gpu: GpuInfo, required_flags: u32) -> u32 fails { VkError } {
+    for i in 0u64..gpu.queue_families.len() {
+        if (gpu.queue_families[i].queueFlags & required_flags) == required_flags {
+            return i.to_u32()
+        }
+    }
+    fail VkError.LoaderError { msg: "no matching queue family" }
+}
+
+pub fn find_memory_type(gpu: GpuInfo, type_bits: u32, props_flags: u32) -> u32 fails { VkError } {
+    for i in 0u32..gpu.mem_props.memoryTypeCount {
+        let mask = 1u32 << i
+        if (type_bits & mask) != 0u32 {
+            let mf = gpu.mem_props.memoryTypes[i.to_u64()].propertyFlags
+            if (mf & props_flags) == props_flags {
+                return i
+            }
+        }
+    }
+    fail VkError.LoaderError { msg: "no matching memory type" }
+}
+
+priv fn destroy_single_icd(icd: LoadedIcd) needs { DlSys, VkIcdDispatch } {
+    if icd.instance != 0u64 && icd.inst_disp.vkDestroyInstance != 0u64 {
+        VkIcdDispatch.vkDestroyInstance(icd.inst_disp.vkDestroyInstance, icd.instance, 0u64)
+    }
+    dl_close(icd.dl_handle)
+}
+
+pub fn VkLoader.destroy(mut loader: VkLoader) needs { DlSys, VkIcdDispatch } {
+    for icd in loader.icds {
+        destroy_single_icd(icd)
+    }
+    loader.icds.clear()
+    loader.gpus.clear()
+}
