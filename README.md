@@ -41,7 +41,7 @@ blood run tools/xtask.blood -- check
 
 ## Why it is not 100% Blood yet
 
-Two current Blood `v0.0.25` compiler limits prevent building `libvulkan.so.1` with Blood alone:
+Two current Blood `v0.0.26` compiler limits prevent building `libvulkan.so.1` with Blood alone:
 
 - **Assembly trampolines (`asm_trampolines/vk_trampolines.S`)**: Blood has no inline assembly, `@naked` functions, or guaranteed `musttail` indirect C calls. Exported Blood functions that invoke a C function pointer wrap every call in `_setjmp` trap handling, whereas Vulkan loader dispatch needs a 2-instruction tail-jump into the GPU driver without touching arguments or return values.
 - **External linker (`gcc` or `clang`)**: `blood build --emit cdylib` does not set a Linux ELF `DT_SONAME` (`libvulkan.so.1`) and forces a closed linker version script that hides native object symbols and exports 5 Blood runtime hooks. The build therefore compiles Blood to a static library (`libblood_vulkan_core.a`) and links the final shared library with `gcc` (compatible with `clang`).
