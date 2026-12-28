@@ -1,0 +1,263 @@
+namespace vkblood.draws
+
+const OP_ENTRY_POINT: u32 = 15u32
+const OP_TYPE_INT: u32 = 21u32
+const OP_TYPE_FLOAT: u32 = 22u32
+const OP_TYPE_VECTOR: u32 = 23u32
+const OP_TYPE_MATRIX: u32 = 24u32
+const OP_TYPE_ARRAY: u32 = 28u32
+const OP_TYPE_STRUCT: u32 = 30u32
+const OP_TYPE_POINTER: u32 = 32u32
+const OP_CONSTANT: u32 = 43u32
+const OP_FUNCTION: u32 = 54u32
+const OP_FUNCTION_CALL: u32 = 57u32
+const OP_VARIABLE: u32 = 59u32
+const OP_IMAGE_TEXEL_POINTER: u32 = 60u32
+const OP_LOAD: u32 = 61u32
+const OP_STORE: u32 = 62u32
+const OP_COPY_MEMORY: u32 = 63u32
+const OP_COPY_MEMORY_SIZED: u32 = 64u32
+const OP_ACCESS_CHAIN: u32 = 65u32
+const OP_IN_BOUNDS_ACCESS_CHAIN: u32 = 66u32
+const OP_ARRAY_LENGTH: u32 = 68u32
+const OP_DECORATE: u32 = 71u32
+const OP_MEMBER_DECORATE: u32 = 72u32
+const OP_COPY_OBJECT: u32 = 83u32
+const OP_ATOMIC_LOAD: u32 = 227u32
+const OP_ATOMIC_XOR: u32 = 242u32
+
+const DEC_ARRAY_STRIDE: u32 = 6u32
+const DEC_MATRIX_STRIDE: u32 = 7u32
+const DEC_LOCATION: u32 = 30u32
+const DEC_BINDING: u32 = 33u32
+const DEC_DESCRIPTOR_SET: u32 = 34u32
+const DEC_OFFSET: u32 = 35u32
+
+const VAR_NONE: u32 = 0u32
+const VAR_RESOURCE: u32 = 1u32
+const VAR_PUSH: u32 = 2u32
+const VAR_INPUT: u32 = 3u32
+
+const NO_LOCATION: u32 = 0xFFFFFFFFu32
+const WHOLE: u32 = 0xFFFFFFFFu32
+
+// One entry point of read_shader's result: these words, then set << 32 | binding for each binding it uses.
+pub const E_NAME: u64 = 0u64
+pub const E_MODEL: u64 = 1u64
+pub const E_PUSH: u64 = 2u64
+pub const E_INPUTS: u64 = 3u64
+pub const E_COUNT: u64 = 4u64
+pub const E_BINDINGS: u64 = 5u64
+
+struct MemberFact {
+    owner: u32
+    member: u32
+    kind: u32
+    value: u32
+}
+
+struct Use {
+    function: u32
+    variable: u32
+    member: u32
+}
+
+struct Module {
+    code: [u32]
+    // Word offset of the instruction that defines a type or constant.
+    def: Vec<u32>
+    stride: Vec<u32>
+    members: Vec<MemberFact>
+}
+
+fn Module.member(m: Module, owner: u32, member: u32, kind: u32) -> u32 {
+    for f in m.members { if f.owner == owner && f.member == member && f.kind == kind { return f.value } }
+    0u32
+}
+
+fn Module.word(m: Module, id: u32, n: u64) -> u32 { m.code[m.def[id.to_u64()].to_u64() + n] }
+
+fn Module.op(m: Module, id: u32) -> u32 { if m.def[id.to_u64()] == 0u32 { 0u32 } else { m.word(id, 0u64) & 0xFFFFu32 } }
+
+fn Module.constant(m: Module, id: u32) -> u32 { if m.op(id) == OP_CONSTANT { m.word(id, 3u64) } else { 1u32 } }
+
+// Bytes a type covers. matrix_stride comes from the struct member that holds it.
+fn Module.size(m: Module, id: u32, matrix_stride: u32) -> u32 {
+    let op = m.op(id)
+    if op == OP_TYPE_INT || op == OP_TYPE_FLOAT { return m.word(id, 2u64) / 8u32 }
+    if op == OP_TYPE_VECTOR { return m.size(m.word(id, 2u64), 0u32) * m.word(id, 3u64) }
+    if op == OP_TYPE_MATRIX { return matrix_stride * m.word(id, 3u64) }
+    if op == OP_TYPE_ARRAY { return m.stride[id.to_u64()] * m.constant(m.word(id, 3u64)) }
+    if op == OP_TYPE_POINTER { return 8u32 }
+    if op != OP_TYPE_STRUCT { return 0u32 }
+    let end = 0u32
+    for i in 0u32..(m.word(id, 0u64) >> 16u32) - 2u32 { end = std.num.max(end, m.member_end(id, i)) }
+    end
+}
+
+fn Module.member_end(m: Module, owner: u32, i: u32) -> u32 {
+    m.member(owner, i, DEC_OFFSET) + m.size(m.word(owner, 2u64 + i.to_u64()), m.member(owner, i, DEC_MATRIX_STRIDE))
+}
+
+// Input locations a type takes.
+fn Module.locations(m: Module, id: u32) -> u32 {
+    let op = m.op(id)
+    if op == OP_TYPE_MATRIX { return m.word(id, 3u64) * m.locations(m.word(id, 2u64)) }
+    if op == OP_TYPE_ARRAY { return m.constant(m.word(id, 3u64)) * m.locations(m.word(id, 2u64)) }
+    if op == OP_TYPE_VECTOR && m.word(id, 3u64) > 2u32 && m.size(m.word(id, 2u64), 0u32) == 8u32 { return 2u32 }
+    1u32
+}
+
+// The dwords of a push constant block that one use of it touches.
+fn Module.push_dwords(m: Module, pointer: u32, member: u32) -> u64 {
+    let block = m.word(pointer, 3u64)
+    if m.op(block) != OP_TYPE_STRUCT { return 0u64 }
+    let count = (m.word(block, 0u64) >> 16u32) - 2u32
+    if member != WHOLE { return if member < count { dwords(m.member(block, member, DEC_OFFSET).to_u64(), m.member_end(block, member).to_u64()) } else { 0u64 } }
+    let mask = 0u64
+    for i in 0u32..count { mask |= dwords(m.member(block, i, DEC_OFFSET).to_u64(), m.member_end(block, i).to_u64()) }
+    mask
+}
+
+// A bit for each dword in from..to. Only the first 64 dwords are followed.
+pub fn dwords(from: u64, to: u64) -> u64 {
+    let (a, b) = (from / 4u64, std.num.min((to + 3u64) / 4u64, 64u64))
+    if a >= b { return 0u64 }
+    (0xFFFFFFFFFFFFFFFFu64 >> (64u64 - (b - a))) << a
+}
+
+pub fn hash_name(name: [u8]) -> u64 {
+    let h = 0xCBF29CE484222325u64
+    for b in name { h = (h ^ b.to_u64()).wrapping_mul(0x100000001B3u64) }
+    h
+}
+
+// What each entry point statically uses: a count, then the entry points one after another.
+pub fn read_shader(code: [u32]) -> Vec<u64> {
+    let out = Vec.new<u64>()
+    out.push(0u64)
+    if code.len() < 5u64 || code[0] != 0x07230203u32 || code[3] > 4194304u32 { return out }
+    let ids = code[3].to_u64()
+    let kind = Vec.filled<u32>(ids, VAR_NONE)
+    let set_of = Vec.filled<u32>(ids, 0u32)
+    let binding = Vec.filled<u32>(ids, 0u32)
+    let location = Vec.filled<u32>(ids, NO_LOCATION)
+    let pointer = Vec.filled<u32>(ids, 0u32)
+    let entries = Vec.new<u64>()
+    let uses = Vec.new<Use>()
+    let calls = Vec.new<(u32, u32)>()
+    let m = Module { code, def: Vec.filled<u32>(ids, 0u32), stride: Vec.filled<u32>(ids, 0u32), members: Vec.new<MemberFact>() }
+    let function = 0u32
+
+    let at = 5u64
+    while at < code.len() {
+        let (op, n) = (code[at] & 0xFFFFu32, (code[at] >> 16u32).to_u64())
+        if n == 0u64 || at + n > code.len() { break }
+        if op == OP_ENTRY_POINT { entries.push(at) }
+        else if op >= OP_TYPE_INT && op <= OP_TYPE_POINTER && n > 1u64 { m.def[code[at + 1u64].to_u64()] = at.to_u32() }
+        else if op == OP_CONSTANT { m.def[code[at + 2u64].to_u64()] = at.to_u32() }
+        else if op == OP_DECORATE && n > 3u64 {
+            let (id, value) = (code[at + 1u64].to_u64(), code[at + 3u64])
+            match code[at + 2u64] {
+                DEC_ARRAY_STRIDE => m.stride[id] = value,
+                DEC_LOCATION => location[id] = value,
+                DEC_BINDING => binding[id] = value,
+                DEC_DESCRIPTOR_SET => set_of[id] = value,
+                _ => {},
+            }
+        }
+        else if op == OP_MEMBER_DECORATE && n > 4u64 {
+            let k = code[at + 3u64]
+            if k == DEC_OFFSET || k == DEC_MATRIX_STRIDE { m.members.push(MemberFact { owner: code[at + 1u64], member: code[at + 2u64], kind: k, value: code[at + 4u64] }) }
+        }
+        else if op == OP_VARIABLE {
+            let id = code[at + 2u64].to_u64()
+            pointer[id] = code[at + 1u64]
+            kind[id] = match code[at + 3u64] {
+                0u32 | 2u32 | 12u32 => VAR_RESOURCE,
+                1u32 => VAR_INPUT,
+                9u32 => VAR_PUSH,
+                _ => VAR_NONE,
+            }
+        }
+        else if op == OP_FUNCTION { function = code[at + 2u64] }
+        else if op == OP_ACCESS_CHAIN || op == OP_IN_BOUNDS_ACCESS_CHAIN {
+            let v = code[at + 3u64]
+            let member = if n > 4u64 && m.op(code[at + 4u64]) == OP_CONSTANT { m.constant(code[at + 4u64]) } else { WHOLE }
+            if kind[v.to_u64()] != VAR_NONE { uses.push(Use { function, variable: v, member }) }
+        }
+        else if function != 0u32 {
+            if op == OP_FUNCTION_CALL { calls.push((function, code[at + 3u64])) }
+            let operands: (u64, u64) = match op {
+                OP_LOAD | OP_COPY_OBJECT | OP_ARRAY_LENGTH | OP_IMAGE_TEXEL_POINTER => (3u64, 4u64),
+                OP_STORE => (1u64, 2u64),
+                OP_COPY_MEMORY | OP_COPY_MEMORY_SIZED => (1u64, 3u64),
+                OP_FUNCTION_CALL => (4u64, n),
+                _ => if op >= OP_ATOMIC_LOAD && op <= OP_ATOMIC_XOR { (if op == 228u32 { 1u64 } else { 3u64 }, if op == 228u32 { 2u64 } else { 4u64 }) } else { (0u64, 0u64) },
+            }
+            for i in operands.0..operands.1 {
+                let v = code[at + i]
+                if v.to_u64() < ids && kind[v.to_u64()] != VAR_NONE { uses.push(Use { function, variable: v, member: WHOLE }) }
+            }
+        }
+        at += n
+    }
+
+    out[0] = entries.len()
+    for e in entries {
+        let n = (code[e] >> 16u32).to_u64()
+        let name = Vec.new<u8>()
+        let i = e + 3u64
+        loop {
+            if i >= e + n { break }
+            let w = code[i]
+            i += 1u64
+            for b in 0u32..4u32 {
+                let c = (w >> (b * 8u32)) & 0xFFu32
+                if c == 0u32 { break }
+                name.push(c.to_u8())
+            }
+            if w >> 24u32 == 0u32 { break }
+            continue
+        }
+        let inputs = 0u64
+        for j in i..e + n {
+            let v = code[j].to_u64()
+            if kind[v] != VAR_INPUT || location[v] == NO_LOCATION { continue }
+            let first = location[v].to_u64()
+            inputs |= dwords(first * 4u64, (first + m.locations(m.word(pointer[v], 3u64)).to_u64()) * 4u64)
+        }
+
+        let reached = Vec.filled<bool>(ids, false)
+        let todo = Vec.new<u32>()
+        todo.push(code[e + 2u64])
+        reached[code[e + 2u64].to_u64()] = true
+        while todo.len() > 0u64 {
+            let f = todo[todo.len() - 1u64]
+            todo.truncate(todo.len() - 1u64)
+            for c in calls {
+                if c.0 == f && !reached[c.1.to_u64()] {
+                    reached[c.1.to_u64()] = true
+                    todo.push(c.1)
+                }
+            }
+        }
+
+        let push = 0u64
+        let used = Vec.new<u64>()
+        for u in uses {
+            let v = u.variable.to_u64()
+            if !reached[u.function.to_u64()] { continue }
+            if kind[v] == VAR_PUSH { push |= m.push_dwords(pointer[v], u.member) }
+            let slot = (set_of[v].to_u64() << 32u64) | binding[v].to_u64()
+            if kind[v] == VAR_RESOURCE && !used.any({ x => x == slot }) { used.push(slot) }
+        }
+        out.push(hash_name(name.view_of()))
+        out.push(code[e + 1u64].to_u64())
+        out.push(push)
+        out.push(inputs)
+        out.push(used.len())
+        for s in used { out.push(s) }
+    }
+    out
+}

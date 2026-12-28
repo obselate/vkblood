@@ -1,0 +1,227 @@
+namespace vkblood.draws
+
+// Buffer: size, usage, offset in its memory, whether it has memory
+pub const B_SIZE: u64 = 6u64
+pub const B_USAGE: u64 = 7u64
+pub const B_OFFSET: u64 = 8u64
+pub const B_BOUND: u64 = 9u64
+// Buffer view and image view: what they show, and its generation
+pub const V_OBJECT: u64 = 6u64
+pub const V_GEN: u64 = 7u64
+pub const V_FORMAT: u64 = 8u64
+pub const V_PLANES: u64 = 9u64
+pub const V_MIPS: u64 = 10u64
+pub const V_LAYERS: u64 = 11u64
+// Swapchain: image format, layers
+const W_FORMAT: u64 = 6u64
+const W_LAYERS: u64 = 7u64
+const W_COUNT: u64 = 8u64
+const W_IMAGES: u64 = 9u64
+const W_MAX: u64 = 32u64
+
+const SPARSE_BINDING: u32 = 1u32
+const IMAGE_ALIAS: u32 = 0x400u32
+const IMAGE_DISJOINT: u32 = 0x200u32
+
+pub fn device_record(handle: u64) -> u64 needs { State, std.Unsafe } { find(get(handle, 0u64), DEVICE, 0u64) }
+
+pub fn view_part(v: u64) -> Part needs { std.Unsafe } {
+    let (m, l) = (get(v, V_MIPS), get(v, V_LAYERS))
+    Part { planes: get(v, V_PLANES), mip: m & 0xFFFFFFFFu64, mips: m >> 32u64, layer: l & 0xFFFFFFFFu64, layers: l >> 32u64 }
+}
+
+@c_fn("draws_vkCreateBuffer")
+pub fn create_buffer(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateBuffer(next(d, N_vkCreateBuffer), device, info, alloc, out)
+    if rc == 0i32 {
+        let i = item<vkblood.abi.VkBufferCreateInfo>(info, 0u64)
+        let o = track(get(out, 0u64), BUFFER, d, 4u64)
+        set(o, B_SIZE, i.size)
+        set(o, B_USAGE, usage_of(i))
+        if i.flags & SPARSE_BINDING != 0u32 { set(o, B_BOUND, 1u64) }
+    }
+    rc
+} } } }
+
+// VkBufferUsageFlags2CreateInfo replaces the usage in the create info.
+fn usage_of(i: vkblood.abi.VkBufferCreateInfo) -> u64 needs { std.Unsafe } {
+    let more = chained(i.pNext, 1000470006u32)
+    if more != 0u64 { get(more, 2u64) } else { i.usage.to_u64() }
+}
+
+@c_fn("draws_vkDestroyBuffer")
+pub fn destroy_buffer(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, BUFFER, d)
+    bump()
+    Vk.vkDestroyBuffer(next(d, N_vkDestroyBuffer), device, h, alloc)
+} } } }
+
+fn give_memory(d: u64, h: u64, offset: u64) needs { State, std.Unsafe } {
+    let o = find(h, BUFFER, d)
+    if o == 0u64 { return }
+    set(o, B_OFFSET, offset)
+    set(o, B_BOUND, 1u64)
+}
+
+@c_fn("draws_vkBindBufferMemory")
+pub fn bind_buffer_memory(device: u64, h: u64, memory: u64, offset: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkBindBufferMemory(next(d, N_vkBindBufferMemory), device, h, memory, offset)
+    if rc == 0i32 { give_memory(d, h, offset) }
+    rc
+} } } }
+
+@c_fn("draws_vkBindBufferMemory2")
+pub fn bind_buffer_memory2(device: u64, count: u32, infos: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkBindBufferMemory2(next(d, N_vkBindBufferMemory2), device, count, infos)
+    if rc == 0i32 {
+        for i in 0u64..count.to_u64() {
+            let b = item<vkblood.abi.VkBindBufferMemoryInfo>(infos, i)
+            give_memory(d, b.buffer, b.memoryOffset)
+        }
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkCreateBufferView")
+pub fn create_buffer_view(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateBufferView(next(d, N_vkCreateBufferView), device, info, alloc, out)
+    if rc == 0i32 {
+        let b = find(item<vkblood.abi.VkBufferViewCreateInfo>(info, 0u64).buffer, BUFFER, d)
+        let o = track(get(out, 0u64), BUFFER_VIEW, d, 2u64)
+        set(o, V_OBJECT, b)
+        if b != 0u64 { set(o, V_GEN, get(b, GEN)) }
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyBufferView")
+pub fn destroy_buffer_view(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, BUFFER_VIEW, d)
+    bump()
+    Vk.vkDestroyBufferView(next(d, N_vkDestroyBufferView), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkCreateImage")
+pub fn create_image(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateImage(next(d, N_vkCreateImage), device, info, alloc, out)
+    if rc == 0i32 {
+        let i = item<vkblood.abi.VkImageCreateInfo>(info, 0u64)
+        // Images that share memory change each other's layout.
+        let unchecked = i.flags & (IMAGE_ALIAS | IMAGE_DISJOINT) != 0u32
+        track_image(get(out, 0u64), d, i.format, i.mipLevels.to_u64(), i.arrayLayers.to_u64(), i.samples.to_u64(), i.initialLayout.to_u64(), unchecked)
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyImage")
+pub fn destroy_image(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, IMAGE, d)
+    bump()
+    Vk.vkDestroyImage(next(d, N_vkDestroyImage), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkCreateImageView")
+pub fn create_view(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateImageView(next(d, N_vkCreateImageView), device, info, alloc, out)
+    if rc == 0i32 {
+        let i = item<vkblood.abi.VkImageViewCreateInfo>(info, 0u64)
+        let im = find(i.image, IMAGE, d)
+        let o = track(get(out, 0u64), VIEW, d, 6u64)
+        set(o, V_FORMAT, i.format.to_u64())
+        if im != 0u64 {
+            let p = part_of(im, i.subresourceRange)
+            set(o, V_OBJECT, im)
+            set(o, V_GEN, get(im, GEN))
+            set(o, V_PLANES, p.planes)
+            set(o, V_MIPS, p.mip | (p.mips << 32u64))
+            set(o, V_LAYERS, p.layer | (p.layers << 32u64))
+        }
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyImageView")
+pub fn destroy_view(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, VIEW, d)
+    bump()
+    Vk.vkDestroyImageView(next(d, N_vkDestroyImageView), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkTransitionImageLayout")
+pub fn transition_image_layout(device: u64, count: u32, infos: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkTransitionImageLayout(next(d, N_vkTransitionImageLayout), device, count, infos)
+    if rc == 0i32 {
+        for i in 0u64..count.to_u64() {
+            let t = item<vkblood.abi.VkHostImageLayoutTransitionInfo>(infos, i)
+            let im = find(t.image, IMAGE, d)
+            if im != 0u64 { put_layout(im, part_of(im, t.subresourceRange), t.newLayout.to_u64()) }
+        }
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkCreateSampler")
+pub fn create_sampler(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateSampler(next(d, N_vkCreateSampler), device, info, alloc, out)
+    if rc == 0i32 { let _ = track(get(out, 0u64), SAMPLER, d, 0u64) }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroySampler")
+pub fn destroy_sampler(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    dead(h, SAMPLER, d)
+    bump()
+    Vk.vkDestroySampler(next(d, N_vkDestroySampler), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkCreateSwapchainKHR")
+pub fn create_swapchain(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateSwapchainKHR(next(d, N_vkCreateSwapchainKHR), device, info, alloc, out)
+    if rc == 0i32 {
+        let i = item<vkblood.abi.VkSwapchainCreateInfoKHR>(info, 0u64)
+        let o = track(get(out, 0u64), SWAPCHAIN, d, 3u64 + W_MAX)
+        set(o, W_FORMAT, i.imageFormat.to_u64())
+        set(o, W_LAYERS, i.imageArrayLayers.to_u64())
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroySwapchainKHR")
+pub fn destroy_swapchain(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let o = find(h, SWAPCHAIN, d)
+    if o != 0u64 {
+        for i in 0u64..get(o, W_COUNT) { dead(get(o, W_IMAGES + i), IMAGE, d) }
+        dead(h, SWAPCHAIN, d)
+        bump()
+    }
+    Vk.vkDestroySwapchainKHR(next(d, N_vkDestroySwapchainKHR), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkGetSwapchainImagesKHR")
+pub fn get_swapchain_images(device: u64, h: u64, count: u64, images: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkGetSwapchainImagesKHR(next(d, N_vkGetSwapchainImagesKHR), device, h, count, images)
+    let o = find(h, SWAPCHAIN, d)
+    if rc < 0i32 || images == 0u64 || o == 0u64 { return rc }
+    for i in get(o, W_COUNT)..std.num.min(get32(count, 0u64).to_u64(), W_MAX) {
+        track_image(get(images, i), d, get(o, W_FORMAT).to_u32(), 1u64, get(o, W_LAYERS), 1u64, 0u64, false)
+        set(o, W_IMAGES + i, get(images, i))
+        set(o, W_COUNT, i + 1u64)
+    }
+    rc
+} } } }

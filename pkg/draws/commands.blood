@@ -1,0 +1,743 @@
+namespace vkblood.draws
+
+// Pool: usable queue flags, first command buffer
+const K_QUEUE: u64 = 6u64
+const K_FIRST: u64 = 7u64
+
+// Command buffer. The words up to C_RESET last as long as the command buffer, the rest as long as one recording.
+pub const C_STATE: u64 = 6u64
+pub const C_QUEUE: u64 = 7u64
+const C_POOL: u64 = 8u64
+const C_BEFORE: u64 = 9u64
+const C_AFTER: u64 = 10u64
+const C_LEVEL: u64 = 11u64
+// The list of used objects, and for each record index its place in that list
+pub const C_REFS: u64 = 12u64
+const C_REF_ROOM: u64 = 13u64
+const C_PLACE: u64 = 14u64
+const C_PLACE_ROOM: u64 = 15u64
+// 1 while a hook works on this command buffer
+const C_CALL: u64 = 16u64
+const C_RESET: u64 = 17u64
+pub const C_REF_COUNT: u64 = 17u64
+pub const C_INSIDE: u64 = 18u64
+pub const C_DYNAMIC: u64 = 19u64
+pub const C_VERTEX: u64 = 20u64
+// Index buffer: bytes from the bound offset on, and the size of an index, 0 when none is bound
+pub const C_INDEX_BYTES: u64 = 21u64
+pub const C_INDEX_SIZE: u64 = 22u64
+pub const C_PUSH: u64 = 23u64
+pub const C_PUSH_ID: u64 = 24u64
+// These hold one word for graphics and one for compute
+pub const C_DIRTY: u64 = 25u64
+pub const C_EPOCH: u64 = 27u64
+pub const C_PIPE: u64 = 29u64
+pub const C_PIPE_GEN: u64 = 31u64
+pub const C_ATTACHMENTS: u64 = 33u64
+// Render pass: its last layouts are copied here with the views, because the objects may be gone when it ends
+const C_PASS_COUNT: u64 = 46u64
+const C_PASS_LIST: u64 = 47u64
+const PASS_ROOM: u64 = 32u64
+// For each bind point and set: the set, its generation, and the compatibility id it was bound with
+pub const C_SETS: u64 = 143u64
+const C_END: u64 = 335u64
+
+const RECORDING: u64 = 1u64
+const EXECUTABLE: u64 = 2u64
+
+// What changed since the last draw that passed
+pub const DIRTY_PIPE: u64 = 1u64
+pub const DIRTY_SETS: u64 = 2u64
+pub const DIRTY_PUSH: u64 = 4u64
+pub const DIRTY_ATTACHMENTS: u64 = 8u64
+
+pub const QUEUE_GRAPHICS: u64 = 1u64
+pub const QUEUE_COMPUTE: u64 = 2u64
+
+// Bound instead of a pipeline
+pub const SHADERS: u64 = 1u64
+// A set pushed into the command buffer. Its descriptors are not followed.
+pub const PUSHED: u64 = 1u64
+
+const VERTEX_USAGE: u64 = 0x80u64
+const INDEX_USAGE: u64 = 0x40u64
+
+pub fn set_place(point: u64, number: u64) -> u64 { C_SETS + (point * MAX_SETS + number) * 3u64 }
+
+fn soil(c: u64, bits: u64) needs { std.Unsafe } {
+    set(c, C_DIRTY, get(c, C_DIRTY) | bits)
+    set(c, C_DIRTY + 1u64, get(c, C_DIRTY + 1u64) | bits)
+}
+
+fn grown(p: u64, old: u64, new: u64) -> u64 needs { State } {
+    let q = State.calloc(1u64, new)
+    if p != 0u64 {
+        let _ = State.copy(q, p, old)
+        State.free(p)
+    }
+    q
+}
+
+// Lists an object as used by a command buffer, once, and returns its entry. The entry moves when the list grows.
+pub fn refer_as(c: u64, o: u64, gen: u64) -> u64 needs { State, std.Unsafe } {
+    let i = index_of(o)
+    if i >= get(c, C_PLACE_ROOM) {
+        let room = std.num.max(4096u64, (i + 1u64) * 2u64)
+        set(c, C_PLACE, grown(get(c, C_PLACE), get(c, C_PLACE_ROOM) * 4u64, room * 4u64))
+        set(c, C_PLACE_ROOM, room)
+    }
+    let n = get(c, C_REF_COUNT)
+    let place = get32(get(c, C_PLACE), i).to_u64()
+    let e = get(c, C_REFS) + place * R_WORDS * 8u64
+    // The place may be left from an earlier recording, so the entry has to name the object too.
+    if place < n && get(e, R_OBJECT) == o && get(e, R_GEN) == gen { return e }
+    if n == get(c, C_REF_ROOM) {
+        let room = std.num.max(256u64, n * 2u64)
+        set(c, C_REFS, grown(get(c, C_REFS), n * R_WORDS * 8u64, room * R_WORDS * 8u64))
+        set(c, C_REF_ROOM, room)
+    }
+    set32(get(c, C_PLACE), i, n.to_u32())
+    set(c, C_REF_COUNT, n + 1u64)
+    let new = get(c, C_REFS) + n * R_WORDS * 8u64
+    set(new, R_OBJECT, o)
+    set(new, R_GEN, gen)
+    set(new, R_LAYOUTS, UNTOUCHED)
+    set(new, R_PARTS, 0u64)
+    new
+}
+pub fn refer(c: u64, o: u64) -> u64 needs { State, std.Unsafe } { refer_as(c, o, get(o, GEN)) }
+
+fn forget_recording(c: u64) needs { State, std.Unsafe } {
+    let refs = get(c, C_REFS)
+    for i in 0u64..get(c, C_REF_COUNT) {
+        let parts = get(refs, i * R_WORDS + R_PARTS)
+        if parts != 0u64 { State.free(parts) }
+    }
+    let _ = State.clear(c + C_RESET * 8u64, 0i32, (C_END - C_RESET) * 8u64)
+    set(c, C_STATE, 0u64)
+}
+
+pub fn drop_commands(c: u64) needs { State, std.Unsafe } {
+    forget_recording(c)
+    State.free(get(c, C_REFS))
+    State.free(get(c, C_PLACE))
+    dead(get(c, HANDLE), COMMANDS, device_of(c))
+}
+
+@c_fn("draws_vkCreateCommandPool")
+pub fn create_pool(device: u64, info: u64, alloc: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkCreateCommandPool(next(d, N_vkCreateCommandPool), device, info, alloc, out)
+    if rc == 0i32 { set(track(get(out, 0u64), POOL, d, 2u64), K_QUEUE, get(d, X_FAMILIES + item<vkblood.abi.VkCommandPoolCreateInfo>(info, 0u64).queueFamilyIndex.to_u64())) }
+    rc
+} } } }
+
+@c_fn("draws_vkDestroyCommandPool")
+pub fn destroy_pool(device: u64, h: u64, alloc: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let pool = find(h, POOL, d)
+    if pool != 0u64 {
+        let c = get(pool, K_FIRST)
+        while c != 0u64 {
+            let after = get(c, C_AFTER)
+            drop_commands(c)
+            c = after
+        }
+        dead(h, POOL, d)
+    }
+    Vk.vkDestroyCommandPool(next(d, N_vkDestroyCommandPool), device, h, alloc)
+} } } }
+
+@c_fn("draws_vkResetCommandPool")
+pub fn reset_pool(device: u64, h: u64, flags: u32) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let pool = find(h, POOL, d)
+    if pool != 0u64 {
+        let c = get(pool, K_FIRST)
+        while c != 0u64 {
+            forget_recording(c)
+            c = get(c, C_AFTER)
+        }
+    }
+    Vk.vkResetCommandPool(next(d, N_vkResetCommandPool), device, h, flags)
+} } } }
+
+@c_fn("draws_vkAllocateCommandBuffers")
+pub fn allocate_commands(device: u64, info: u64, out: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    let rc = Vk.vkAllocateCommandBuffers(next(d, N_vkAllocateCommandBuffers), device, info, out)
+    if rc != 0i32 { return rc }
+    let i = item<vkblood.abi.VkCommandBufferAllocateInfo>(info, 0u64)
+    let pool = find(i.commandPool, POOL, d)
+    for k in 0u64..i.commandBufferCount.to_u64() {
+        let c = track(get(out, k), COMMANDS, d, C_END - BODY)
+        set(c, C_LEVEL, i.level.to_u64())
+        if pool == 0u64 { continue }
+        let first = get(pool, K_FIRST)
+        set(c, C_QUEUE, get(pool, K_QUEUE))
+        set(c, C_POOL, pool)
+        set(c, C_AFTER, first)
+        if first != 0u64 { set(first, C_BEFORE, c) }
+        set(pool, K_FIRST, c)
+    }
+    rc
+} } } }
+
+@c_fn("draws_vkFreeCommandBuffers")
+pub fn free_commands(device: u64, pool: u64, count: u32, buffers: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let d = device_record(device)
+    for k in 0u64..count.to_u64() {
+        let c = find(get(buffers, k), COMMANDS, d)
+        if c == 0u64 { continue }
+        let (before, after) = (get(c, C_BEFORE), get(c, C_AFTER))
+        if before != 0u64 { set(before, C_AFTER, after) } else if get(c, C_POOL) != 0u64 { set(get(c, C_POOL), K_FIRST, after) }
+        if after != 0u64 { set(after, C_BEFORE, before) }
+        drop_commands(c)
+    }
+    Vk.vkFreeCommandBuffers(next(d, N_vkFreeCommandBuffers), device, pool, count, buffers)
+} } } }
+
+// The record of a command buffer, for a hook that ends with `pass`.
+pub fn commands(cb: u64) -> u64 needs { State, Vk, std.Unsafe } {
+    let c = find_commands(cb)
+    if c == 0u64 {
+        c = track(cb, COMMANDS, device_record(cb), C_END - BODY)
+        bad(c, LAYER, "command-buffer", "a call uses a command buffer that does not exist.")
+    }
+    // Blood ends an exported function that traps and returns 0, so the call never reached the driver.
+    if get(c, C_CALL) != 0u64 { bad(c, LAYER, "internal", "the layer failed inside a call and skipped it. Turn the layer off and report this.") }
+    set(c, C_CALL, 1u64)
+    c
+}
+// The driver's function that a hook calls when its checks are done.
+pub fn pass(c: u64, slot: u64) -> u64 needs { std.Unsafe } {
+    set(c, C_CALL, 0u64)
+    next(device_of(c), slot)
+}
+
+// Checks what every command needs: a recording command buffer from a pool for one of these kinds of queue.
+pub fn check_recording(c: u64, command: str, queues: u64) needs { State, Vk, std.Unsafe } {
+    if get(c, C_STATE) != RECORDING { bad(c, command, "commandBuffer-recording", "the command buffer is not being recorded.") }
+    if get(c, C_QUEUE) & queues == 0u64 { bad(c, command, "commandBuffer-cmdpool", "the command pool's queue family cannot run this command.") }
+}
+
+@c_fn("draws_vkBeginCommandBuffer")
+pub fn begin(cb: u64, info: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    forget_recording(c)
+    set(c, C_STATE, RECORDING)
+    soil(c, 15u64)
+    let i = item<vkblood.abi.VkCommandBufferBeginInfo>(info, 0u64)
+    // A secondary command buffer that continues a render pass draws to attachments its primary knows.
+    if get(c, C_LEVEL) != 0u64 && i.flags & 2u32 != 0u32 {
+        set(c, C_INSIDE, 1u64)
+        set(c, C_ATTACHMENTS + A_COUNT, A_UNKNOWN)
+    }
+    Vk.vkBeginCommandBuffer(pass(c, N_vkBeginCommandBuffer), cb, info)
+} } } }
+
+@c_fn("draws_vkEndCommandBuffer")
+pub fn end(cb: u64) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    set(c, C_STATE, EXECUTABLE)
+    Vk.vkEndCommandBuffer(pass(c, N_vkEndCommandBuffer), cb)
+} } } }
+
+@c_fn("draws_vkResetCommandBuffer")
+pub fn reset(cb: u64, flags: u32) -> i32 { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    forget_recording(c)
+    Vk.vkResetCommandBuffer(pass(c, N_vkResetCommandBuffer), cb, flags)
+} } } }
+
+fn barrier(c: u64, image: u64, range: vkblood.abi.VkImageSubresourceRange, old: u32, new: u32, families: (u32, u32), owner: str) needs { State, Vk, std.Unsafe } {
+    let im = find(image, IMAGE, device_of(c))
+    if im == 0u64 { return }
+    let _ = refer(c, im)
+    // A move between queue families is recorded twice. The layout changes with the second one, on the new owner's queue.
+    let (from, to) = families
+    let release = from != to && get(device_of(c), X_FAMILIES + X_FAMILY_ROOM) != 0u64 && !owns(c, to)
+    if release || (old == new && old == 0u32) { return }
+    if !move_layout(c, im, part_of(im, range), old.to_u64(), new.to_u64()) { bad(im, owner, "oldLayout-01197", "the image is not in the barrier's oldLayout.") }
+}
+
+// Whether a command buffer's pool belongs to a queue family. True for the special families outside the device.
+fn owns(c: u64, family: u32) -> bool needs { std.Unsafe } {
+    let pool = get(c, C_POOL)
+    pool == 0u64 || family.to_u64() >= X_FAMILY_ROOM || get(pool, K_QUEUE) >> 32u64 == family.to_u64()
+}
+
+fn barriers(c: u64, count: u32, list: u64) needs { State, Vk, std.Unsafe } {
+    for i in 0u64..count.to_u64() {
+        let b = item<vkblood.abi.VkImageMemoryBarrier>(list, i)
+        barrier(c, b.image, b.subresourceRange, b.oldLayout, b.newLayout, (b.srcQueueFamilyIndex, b.dstQueueFamilyIndex), "VkImageMemoryBarrier")
+    }
+    if count != 0u32 { soil(c, DIRTY_SETS) }
+}
+
+fn dependency(c: u64, info: u64) needs { State, Vk, std.Unsafe } {
+    let i = item<vkblood.abi.VkDependencyInfo>(info, 0u64)
+    for k in 0u64..i.imageMemoryBarrierCount.to_u64() {
+        let b = item<vkblood.abi.VkImageMemoryBarrier2>(i.pImageMemoryBarriers, k)
+        barrier(c, b.image, b.subresourceRange, b.oldLayout, b.newLayout, (b.srcQueueFamilyIndex, b.dstQueueFamilyIndex), "VkImageMemoryBarrier2")
+    }
+    if i.imageMemoryBarrierCount != 0u32 { soil(c, DIRTY_SETS) }
+}
+
+@c_fn("draws_vkCmdPipelineBarrier")
+pub fn cmd_barrier(cb: u64, from: u32, to: u32, flags: u32, memory_count: u32, memory: u64, buffer_count: u32, buffers: u64, image_count: u32, images: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    barriers(c, image_count, images)
+    Vk.vkCmdPipelineBarrier(pass(c, N_vkCmdPipelineBarrier), cb, from, to, flags, memory_count, memory, buffer_count, buffers, image_count, images)
+} } } }
+
+@c_fn("draws_vkCmdPipelineBarrier2")
+pub fn cmd_barrier2(cb: u64, info: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    dependency(c, info)
+    Vk.vkCmdPipelineBarrier2(pass(c, N_vkCmdPipelineBarrier2), cb, info)
+} } } }
+
+@c_fn("draws_vkCmdWaitEvents")
+pub fn cmd_wait_events(cb: u64, count: u32, events: u64, from: u32, to: u32, memory_count: u32, memory: u64, buffer_count: u32, buffers: u64, image_count: u32, images: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    barriers(c, image_count, images)
+    Vk.vkCmdWaitEvents(pass(c, N_vkCmdWaitEvents), cb, count, events, from, to, memory_count, memory, buffer_count, buffers, image_count, images)
+} } } }
+
+@c_fn("draws_vkCmdWaitEvents2")
+pub fn cmd_wait_events2(cb: u64, count: u32, events: u64, infos: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    for i in 0u64..count.to_u64() { dependency(c, infos + i * 64u64) }
+    Vk.vkCmdWaitEvents2(pass(c, N_vkCmdWaitEvents2), cb, count, events, infos)
+} } } }
+
+fn attachment(c: u64, a: vkblood.abi.VkRenderingAttachmentInfo, format_at: u64, rule: str) needs { State, Vk, std.Unsafe } {
+    let v = find(a.imageView, VIEW, device_of(c))
+    if v == 0u64 { return }
+    set(c, C_ATTACHMENTS + format_at, get(v, V_FORMAT))
+    let _ = refer(c, v)
+    let im = get(v, V_OBJECT)
+    if !alive(im, get(v, V_GEN)) { return }
+    let _ = refer(c, im)
+    set(c, C_ATTACHMENTS + A_SAMPLES, get(im, I_SAMPLES))
+    if !use_layout(c, im, view_part(v), a.imageLayout.to_u64()) { bad(im, "vkCmdBeginRendering", rule, "an attachment is not in the layout the rendering uses it in.") }
+}
+
+@c_fn("draws_vkCmdBeginRendering")
+pub fn cmd_begin_rendering(cb: u64, info: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    let i = item<vkblood.abi.VkRenderingInfo>(info, 0u64)
+    for k in 0u64..A_SAMPLES + 1u64 { set(c, C_ATTACHMENTS + k, 0u64) }
+    set(c, C_ATTACHMENTS + A_COUNT, i.colorAttachmentCount.to_u64())
+    set(c, C_ATTACHMENTS + A_VIEWS, i.viewMask.to_u64())
+    for k in 0u64..std.num.min(i.colorAttachmentCount.to_u64(), 8u64) {
+        attachment(c, item<vkblood.abi.VkRenderingAttachmentInfo>(i.pColorAttachments, k), A_FORMAT + k, "pRenderingInfo-09592")
+    }
+    if i.pDepthAttachment != 0u64 { attachment(c, item<vkblood.abi.VkRenderingAttachmentInfo>(i.pDepthAttachment, 0u64), A_DEPTH, "pRenderingInfo-09588") }
+    if i.pStencilAttachment != 0u64 { attachment(c, item<vkblood.abi.VkRenderingAttachmentInfo>(i.pStencilAttachment, 0u64), A_STENCIL, "pRenderingInfo-09590") }
+    set(c, C_INSIDE, 1u64)
+    soil(c, DIRTY_ATTACHMENTS)
+    Vk.vkCmdBeginRendering(pass(c, N_vkCmdBeginRendering), cb, info)
+} } } }
+
+@c_fn("draws_vkCmdEndRendering")
+pub fn cmd_end_rendering(cb: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    set(c, C_INSIDE, 0u64)
+    Vk.vkCmdEndRendering(pass(c, N_vkCmdEndRendering), cb)
+} } } }
+
+@c_fn("draws_vkCmdEndRendering2KHR")
+pub fn cmd_end_rendering2(cb: u64, info: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    set(c, C_INSIDE, 0u64)
+    Vk.vkCmdEndRendering2KHR(pass(c, N_vkCmdEndRendering2KHR), cb, info)
+} } } }
+
+fn plane_part(p: Part, planes: u64) -> Part { Part { planes: p.planes & planes, ..p } }
+
+fn begin_pass(c: u64, info: u64, command: str, rule: str) needs { State, Vk, std.Unsafe } {
+    let i = item<vkblood.abi.VkRenderPassBeginInfo>(info, 0u64)
+    let d = device_of(c)
+    let (pass, frame) = (find(i.renderPass, PASS, d), find(i.framebuffer, FRAMEBUFFER, d))
+    let given = chained(i.pNext, 1000108003u32)
+    let n = if pass == 0u64 || frame == 0u64 { 0u64 } else if given != 0u64 { get32(given, 4u64).to_u64() } else { get(frame, F_COUNT) }
+    set(c, C_PASS_COUNT, 0u64)
+    for k in 0u64..n {
+        let v = if given != 0u64 { find(get(get(given, 3u64), k), VIEW, d) } else { get(frame, F_LIST + k * 2u64) }
+        if v == 0u64 || k >= get(pass, Q_COUNT) { continue }
+        let gen = if given != 0u64 { get(v, GEN) } else { get(frame, F_LIST + k * 2u64 + 1u64) }
+        let _ = refer_as(c, v, gen)
+        if !alive(v, gen) || !alive(get(v, V_OBJECT), get(v, V_GEN)) { continue }
+        let (im, p) = (get(v, V_OBJECT), view_part(v))
+        let (main, stencil) = (get(pass, Q_LIST + k * 2u64), get(pass, Q_LIST + k * 2u64 + 1u64))
+        let ok = begin_pass_layout(c, im, plane_part(p, 1u64), main & 0xFFFFFFFFu64)
+        let ok2 = begin_pass_layout(c, im, plane_part(p, 2u64), stencil & 0xFFFFFFFFu64)
+        if !ok || !ok2 { bad(im, command, rule, "an attachment is not in the render pass's initialLayout.") }
+        let at = get(c, C_PASS_COUNT)
+        if at == PASS_ROOM { continue }
+        set(c, C_PASS_LIST + at * 3u64, v)
+        set(c, C_PASS_LIST + at * 3u64 + 1u64, gen)
+        set(c, C_PASS_LIST + at * 3u64 + 2u64, (main >> 32u64) | (stencil & 0xFFFFFFFF00000000u64))
+        set(c, C_PASS_COUNT, at + 1u64)
+    }
+    set(c, C_INSIDE, 1u64)
+    set(c, C_ATTACHMENTS + A_COUNT, A_UNKNOWN)
+    soil(c, DIRTY_ATTACHMENTS | DIRTY_SETS)
+}
+
+fn end_pass(c: u64) needs { State, std.Unsafe } {
+    for k in 0u64..get(c, C_PASS_COUNT) {
+        let (v, last) = (get(c, C_PASS_LIST + k * 3u64), get(c, C_PASS_LIST + k * 3u64 + 2u64))
+        if !alive(v, get(c, C_PASS_LIST + k * 3u64 + 1u64)) || !alive(get(v, V_OBJECT), get(v, V_GEN)) { continue }
+        let (im, p) = (get(v, V_OBJECT), view_part(v))
+        end_pass_layout(c, im, plane_part(p, 1u64), last & 0xFFFFFFFFu64)
+        end_pass_layout(c, im, plane_part(p, 2u64), last >> 32u64)
+    }
+    set(c, C_PASS_COUNT, 0u64)
+    set(c, C_INSIDE, 0u64)
+    soil(c, DIRTY_SETS)
+}
+
+@c_fn("draws_vkCmdBeginRenderPass")
+pub fn cmd_begin_pass(cb: u64, info: u64, contents: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    begin_pass(c, info, "vkCmdBeginRenderPass", "initialLayout-00900")
+    Vk.vkCmdBeginRenderPass(pass(c, N_vkCmdBeginRenderPass), cb, info, contents)
+} } } }
+
+@c_fn("draws_vkCmdBeginRenderPass2")
+pub fn cmd_begin_pass2(cb: u64, info: u64, subpass: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    begin_pass(c, info, "vkCmdBeginRenderPass2", "initialLayout-03100")
+    Vk.vkCmdBeginRenderPass2(pass(c, N_vkCmdBeginRenderPass2), cb, info, subpass)
+} } } }
+
+@c_fn("draws_vkCmdEndRenderPass")
+pub fn cmd_end_pass(cb: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    end_pass(c)
+    Vk.vkCmdEndRenderPass(pass(c, N_vkCmdEndRenderPass), cb)
+} } } }
+
+@c_fn("draws_vkCmdEndRenderPass2")
+pub fn cmd_end_pass2(cb: u64, subpass: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    end_pass(c)
+    Vk.vkCmdEndRenderPass2(pass(c, N_vkCmdEndRenderPass2), cb, subpass)
+} } } }
+
+@c_fn("draws_vkCmdExecuteCommands")
+pub fn cmd_execute(cb: u64, count: u32, buffers: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    let d = device_of(c)
+    for k in 0u64..count.to_u64() {
+        let s = find(get(buffers, k), COMMANDS, d)
+        if s == 0u64 { continue }
+        for r in 0u64..get(s, C_REF_COUNT) {
+            let e = get(s, C_REFS) + r * R_WORDS * 8u64
+            let (o, gen) = (get(e, R_OBJECT), get(e, R_GEN))
+            let _ = refer_as(c, o, gen)
+            if !alive(o, gen) || kind_of(o) != IMAGE { continue }
+            if !merge_layouts(c, o, e) { bad(o, LAYER, "secondary-layout", "vkCmdExecuteCommands: a secondary command buffer expects an image in another layout.") }
+        }
+    }
+    // Everything that was bound is undefined after this command.
+    for k in C_DYNAMIC..C_ATTACHMENTS { set(c, k, 0u64) }
+    let _ = State.clear(c + C_SETS * 8u64, 0i32, (C_END - C_SETS) * 8u64)
+    soil(c, 15u64)
+    Vk.vkCmdExecuteCommands(pass(c, N_vkCmdExecuteCommands), cb, count, buffers)
+} } } }
+
+fn dynamic_set(c: u64, bit: u64) needs { std.Unsafe } { set(c, C_DYNAMIC, get(c, C_DYNAMIC) | bit) }
+
+@c_fn("draws_vkCmdSetViewport")
+pub fn cmd_viewport(cb: u64, first: u32, count: u32, p: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    dynamic_set(c, DYN_VIEWPORT)
+    Vk.vkCmdSetViewport(pass(c, N_vkCmdSetViewport), cb, first, count, p)
+} } } }
+
+@c_fn("draws_vkCmdSetScissor")
+pub fn cmd_scissor(cb: u64, first: u32, count: u32, p: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    dynamic_set(c, DYN_SCISSOR)
+    Vk.vkCmdSetScissor(pass(c, N_vkCmdSetScissor), cb, first, count, p)
+} } } }
+
+@c_fn("draws_vkCmdSetViewportWithCount")
+pub fn cmd_viewport_count(cb: u64, count: u32, p: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    dynamic_set(c, DYN_VIEWPORT_COUNT)
+    Vk.vkCmdSetViewportWithCount(pass(c, N_vkCmdSetViewportWithCount), cb, count, p)
+} } } }
+
+@c_fn("draws_vkCmdSetScissorWithCount")
+pub fn cmd_scissor_count(cb: u64, count: u32, p: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    dynamic_set(c, DYN_SCISSOR_COUNT)
+    Vk.vkCmdSetScissorWithCount(pass(c, N_vkCmdSetScissorWithCount), cb, count, p)
+} } } }
+
+@c_fn("draws_vkCmdBindPipeline")
+pub fn cmd_bind_pipeline(cb: u64, point: u32, pipeline: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    let d = device_of(c)
+    check_recording(c, "vkCmdBindPipeline", QUEUE_GRAPHICS | QUEUE_COMPUTE)
+    if point < 2u32 {
+        let (at, p) = (point.to_u64(), find(pipeline, PIPELINE, d))
+        if at == 0u64 && get(c, C_QUEUE) & QUEUE_GRAPHICS == 0u64 { bad(c, "vkCmdBindPipeline", "pipelineBindPoint-00778", "the queue family has no graphics.") }
+        if at == 1u64 && get(c, C_QUEUE) & QUEUE_COMPUTE == 0u64 { bad(c, "vkCmdBindPipeline", "pipelineBindPoint-00777", "the queue family has no compute.") }
+        if p == 0u64 { bad(c, "vkCmdBindPipeline", "pipeline-parameter", "the pipeline does not exist.") } else {
+            if get(p, G_POINT) != at { bad(p, "vkCmdBindPipeline", if at == 0u64 { "pipelineBindPoint-00779" } else { "pipelineBindPoint-00780" }, "the pipeline was made for another bind point.") }
+            let _ = refer(c, p)
+            set(c, C_PIPE_GEN + at, get(p, GEN))
+            // State the pipeline fixes replaces what was set by commands.
+            if at == 0u64 && get(p, G_DYNAMIC) != DYN_ANY { set(c, C_DYNAMIC, get(c, C_DYNAMIC) & get(p, G_DYNAMIC)) }
+        }
+        set(c, C_PIPE + at, p)
+        set(c, C_DIRTY + at, get(c, C_DIRTY + at) | DIRTY_PIPE)
+    }
+    Vk.vkCmdBindPipeline(pass(c, N_vkCmdBindPipeline), cb, point, pipeline)
+} } } }
+
+// Shader objects take the place of a pipeline. What they read is not followed.
+@c_fn("draws_vkCmdBindShadersEXT")
+pub fn cmd_bind_shaders(cb: u64, count: u32, stages: u64, shaders: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    for k in 0u64..count.to_u64() { set(c, C_PIPE + (if get32(stages, k) == 0x20u32 { 1u64 } else { 0u64 }), SHADERS) }
+    Vk.vkCmdBindShadersEXT(pass(c, N_vkCmdBindShadersEXT), cb, count, stages, shaders)
+} } } }
+
+// Forgets the sets a new layout disturbs: those below that were bound with another layout, and those above when this one was.
+fn disturb(c: u64, point: u64, layout: u64, from: u64, to: u64) needs { std.Unsafe } {
+    for k in 0u64..from {
+        let s = c + set_place(point, k) * 8u64
+        if get(s, 2u64) != get(layout, P_COMPAT + k) { set(s, 0u64, 0u64) }
+    }
+    if to == from || get(c, set_place(point, to - 1u64) + 2u64) == get(layout, P_COMPAT + to - 1u64) { return }
+    for k in to..MAX_SETS { set(c, set_place(point, k), 0u64) }
+}
+
+fn bind_sets(c: u64, command: str, point: u64, layout: u64, first: u64, count: u64, sets: u64, dynamic_count: u64) needs { State, Vk, std.Unsafe } {
+    let d = device_of(c)
+    let l = find(layout, PIPE_LAYOUT, d)
+    if l == 0u64 {
+        bad(c, command, "layout-parameter", "the pipeline layout does not exist.")
+        return
+    }
+    let to = first + count
+    if to > get(l, P_SETS) {
+        bad(c, command, "firstSet-00360", "the pipeline layout has fewer sets than this.")
+        return
+    }
+    disturb(c, point, l, first, to)
+    let dynamic = 0u64
+    for k in first..to {
+        let (h, place) = (get(sets, k - first), c + set_place(point, k) * 8u64)
+        let s = find(h, SET, d)
+        set(place, 0u64, s)
+        set(place, 2u64, get(l, P_COMPAT + k))
+        if s == 0u64 {
+            if h != 0u64 { bad(c, command, "pDescriptorSets-parameter", "a descriptor set does not exist.") }
+            continue
+        }
+        if get(s, S_SHAPE) != get(l, P_SHAPES + k) {
+            bad(s, command, "pDescriptorSets-00358", "the set's layout differs from the one in the pipeline layout.")
+            set(place, 0u64, 0u64)
+        }
+        dynamic += get(get(s, S_SHAPE), L_DYNAMIC)
+        set(place, 1u64, get(s, GEN))
+        let _ = refer(c, s)
+    }
+    if dynamic != dynamic_count { bad(c, command, "dynamicOffsetCount-00359", "the sets need another number of dynamic offsets.") }
+    set(c, C_DIRTY + point, get(c, C_DIRTY + point) | DIRTY_SETS)
+}
+
+@c_fn("draws_vkCmdBindDescriptorSets")
+pub fn cmd_bind_sets(cb: u64, point: u32, layout: u64, first: u32, count: u32, sets: u64, dynamic_count: u32, offsets: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_recording(c, "vkCmdBindDescriptorSets", QUEUE_GRAPHICS | QUEUE_COMPUTE)
+    if point < 2u32 {
+        if get(c, C_QUEUE) & (point.to_u64() + 1u64) == 0u64 { bad(c, "vkCmdBindDescriptorSets", "pipelineBindPoint-00361", "the queue family cannot use this bind point.") }
+        bind_sets(c, "vkCmdBindDescriptorSets", point.to_u64(), layout, first.to_u64(), count.to_u64(), sets, dynamic_count.to_u64())
+    }
+    Vk.vkCmdBindDescriptorSets(pass(c, N_vkCmdBindDescriptorSets), cb, point, layout, first, count, sets, dynamic_count, offsets)
+} } } }
+
+// The bind points that a mask of shader stages reaches.
+fn reaches(stages: u32, point: u64) -> bool { if point == 0u64 { stages & 0x1Fu32 != 0u32 } else { stages & 0x20u32 != 0u32 } }
+
+@c_fn("draws_vkCmdBindDescriptorSets2")
+pub fn cmd_bind_sets2(cb: u64, info: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_recording(c, "vkCmdBindDescriptorSets2", QUEUE_GRAPHICS | QUEUE_COMPUTE)
+    let i = item<vkblood.abi.VkBindDescriptorSetsInfo>(info, 0u64)
+    for point in 0u64..2u64 {
+        // A null layout is described in the chain instead.
+        if i.layout != 0u64 && reaches(i.stageFlags, point) { bind_sets(c, "VkBindDescriptorSetsInfo", point, i.layout, i.firstSet.to_u64(), i.descriptorSetCount.to_u64(), i.pDescriptorSets, i.dynamicOffsetCount.to_u64()) }
+    }
+    Vk.vkCmdBindDescriptorSets2(pass(c, N_vkCmdBindDescriptorSets2), cb, info)
+} } } }
+
+fn push_set(c: u64, point: u64, layout: u64, number: u64) needs { State, std.Unsafe } {
+    let l = find(layout, PIPE_LAYOUT, device_of(c))
+    if l == 0u64 || number >= get(l, P_SETS) { return }
+    disturb(c, point, l, number, number + 1u64)
+    set(c, set_place(point, number), PUSHED)
+    set(c, set_place(point, number) + 2u64, get(l, P_COMPAT + number))
+    set(c, C_DIRTY + point, get(c, C_DIRTY + point) | DIRTY_SETS)
+}
+
+@c_fn("draws_vkCmdPushDescriptorSet")
+pub fn cmd_push_set(cb: u64, point: u32, layout: u64, number: u32, count: u32, writes: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    if point < 2u32 { push_set(c, point.to_u64(), layout, number.to_u64()) }
+    Vk.vkCmdPushDescriptorSet(pass(c, N_vkCmdPushDescriptorSet), cb, point, layout, number, count, writes)
+} } } }
+
+@c_fn("draws_vkCmdPushDescriptorSet2")
+pub fn cmd_push_set2(cb: u64, info: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    let i = item<vkblood.abi.VkPushDescriptorSetInfo>(info, 0u64)
+    for point in 0u64..2u64 { if reaches(i.stageFlags, point) { push_set(c, point, i.layout, i.set.to_u64()) } }
+    Vk.vkCmdPushDescriptorSet2(pass(c, N_vkCmdPushDescriptorSet2), cb, info)
+} } } }
+
+@c_fn("draws_vkCmdPushDescriptorSetWithTemplate")
+pub fn cmd_push_set_template(cb: u64, template: u64, layout: u64, number: u32, data: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    // The template names the bind point. Both are marked, which can only hide a mistake.
+    for point in 0u64..2u64 { push_set(c, point, layout, number.to_u64()) }
+    Vk.vkCmdPushDescriptorSetWithTemplate(pass(c, N_vkCmdPushDescriptorSetWithTemplate), cb, template, layout, number, data)
+} } } }
+
+@c_fn("draws_vkCmdPushDescriptorSetWithTemplate2")
+pub fn cmd_push_set_template2(cb: u64, info: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    let i = item<vkblood.abi.VkPushDescriptorSetWithTemplateInfo>(info, 0u64)
+    for point in 0u64..2u64 { push_set(c, point, i.layout, i.set.to_u64()) }
+    Vk.vkCmdPushDescriptorSetWithTemplate2(pass(c, N_vkCmdPushDescriptorSetWithTemplate2), cb, info)
+} } } }
+
+fn push_constants(c: u64, command: str, layout: u64, stages: u64, from: u64, to: u64) needs { State, Vk, std.Unsafe } {
+    let l = find(layout, PIPE_LAYOUT, device_of(c))
+    if l == 0u64 {
+        bad(c, command, "layout-parameter", "the pipeline layout does not exist.")
+        return
+    }
+    let covered = 0u64
+    for k in 0u64..get(l, P_RANGES) {
+        let r = l + (P_RANGE + k * 3u64) * 8u64
+        let (used_by, start, stop) = (get(r, 0u64), get(r, 1u64), get(r, 2u64))
+        if start <= from && to <= stop { covered |= used_by }
+        if from < stop && start < to && without(used_by, stages) != 0u64 { bad(c, command, "offset-01796", "stageFlags leaves out a stage that shares these bytes.") }
+    }
+    if without(stages, covered) != 0u64 { bad(c, command, "offset-01795", "the pipeline layout has no push constant range for these bytes and stages.") }
+    if get(c, C_PUSH_ID) != get(l, P_PUSH) {
+        set(c, C_PUSH, 0u64)
+        set(c, C_PUSH_ID, get(l, P_PUSH))
+    }
+    set(c, C_PUSH, get(c, C_PUSH) | dwords(from, to))
+    soil(c, DIRTY_PUSH)
+}
+
+@c_fn("draws_vkCmdPushConstants")
+pub fn cmd_push(cb: u64, layout: u64, stages: u32, offset: u32, size: u32, data: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_recording(c, "vkCmdPushConstants", QUEUE_GRAPHICS | QUEUE_COMPUTE)
+    push_constants(c, "vkCmdPushConstants", layout, stages.to_u64(), offset.to_u64(), offset.to_u64() + size.to_u64())
+    Vk.vkCmdPushConstants(pass(c, N_vkCmdPushConstants), cb, layout, stages, offset, size, data)
+} } } }
+
+@c_fn("draws_vkCmdPushConstants2")
+pub fn cmd_push2(cb: u64, info: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_recording(c, "vkCmdPushConstants2", QUEUE_GRAPHICS | QUEUE_COMPUTE)
+    let i = item<vkblood.abi.VkPushConstantsInfo>(info, 0u64)
+    if i.layout != 0u64 { push_constants(c, "VkPushConstantsInfo", i.layout, i.stageFlags.to_u64(), i.offset.to_u64(), i.offset.to_u64() + i.size.to_u64()) }
+    Vk.vkCmdPushConstants2(pass(c, N_vkCmdPushConstants2), cb, info)
+} } } }
+
+struct VertexRules {
+    null: str
+    usage: str
+    offset: str
+    memory: str
+    check_offset: bool
+}
+
+fn bind_vertex(c: u64, command: str, rules: VertexRules, first: u64, count: u64, buffers: u64, offsets: u64) needs { State, Vk, std.Unsafe } {
+    let d = device_of(c)
+    let bound = 0u64
+    for k in 0u64..count {
+        let h = get(buffers, k)
+        let b = find(h, BUFFER, d)
+        if first + k < 64u64 { bound |= 1u64 << (first + k) }
+        if b == 0u64 {
+            if h != 0u64 { bad(c, command, "pBuffers-parameter", "a vertex buffer does not exist.") }
+            else if get(d, X_NULL_DESCRIPTOR) == 0u64 { bad(c, command, rules.null, "a vertex buffer is null and nullDescriptor is off.") }
+            continue
+        }
+        if get(b, B_USAGE) & VERTEX_USAGE == 0u64 { bad(b, command, rules.usage, "the buffer was made without VK_BUFFER_USAGE_VERTEX_BUFFER_BIT.") }
+        if rules.check_offset && get(offsets, k) >= get(b, B_SIZE) { bad(b, command, rules.offset, "the offset is past the end of the buffer.") }
+        if get(b, B_BOUND) == 0u64 { bad(b, command, rules.memory, "the buffer has no memory.") }
+        let _ = refer(c, b)
+    }
+    set(c, C_VERTEX, get(c, C_VERTEX) | bound)
+}
+
+@c_fn("draws_vkCmdBindVertexBuffers")
+pub fn cmd_bind_vertex(cb: u64, first: u32, count: u32, buffers: u64, offsets: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_recording(c, "vkCmdBindVertexBuffers", QUEUE_GRAPHICS)
+    bind_vertex(c, "vkCmdBindVertexBuffers", VertexRules { null: "pBuffers-04001", usage: "pBuffers-00627", offset: "pOffsets-00626", memory: "pBuffers-00628", check_offset: true }, first.to_u64(), count.to_u64(), buffers, offsets)
+    Vk.vkCmdBindVertexBuffers(pass(c, N_vkCmdBindVertexBuffers), cb, first, count, buffers, offsets)
+} } } }
+
+@c_fn("draws_vkCmdBindVertexBuffers2")
+pub fn cmd_bind_vertex2(cb: u64, first: u32, count: u32, buffers: u64, offsets: u64, sizes: u64, strides: u64) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_recording(c, "vkCmdBindVertexBuffers2", QUEUE_GRAPHICS)
+    bind_vertex(c, "vkCmdBindVertexBuffers2", VertexRules { null: "pBuffers-04111", usage: "pBuffers-03359", offset: "pOffsets-03357", memory: "pBuffers-03360", check_offset: sizes != 0u64 }, first.to_u64(), count.to_u64(), buffers, offsets)
+    Vk.vkCmdBindVertexBuffers2(pass(c, N_vkCmdBindVertexBuffers2), cb, first, count, buffers, offsets, sizes, strides)
+} } } }
+
+const WHOLE_SIZE: u64 = 0xFFFFFFFFFFFFFFFFu64
+
+fn bind_index(c: u64, command: str, h: u64, offset: u64, size: u64, kind: u32) needs { State, Vk, std.Unsafe } {
+    let index = match kind { 0u32 => 2u64, 1u32 => 4u64, _ => 1u64 }
+    let b = find(h, BUFFER, device_of(c))
+    set(c, C_INDEX_SIZE, index)
+    if b == 0u64 {
+        // A null index buffer reads zeros, so no index is out of range.
+        set(c, C_INDEX_BYTES, WHOLE_SIZE)
+        if h != 0u64 { bad(c, command, "buffer-parameter", "the index buffer does not exist.") }
+        else if get(device_of(c), X_NULL_INDEX) == 0u64 { bad(c, command, "None-09493", "the index buffer is null and maintenance6 is off.") }
+        return
+    }
+    if get(b, B_USAGE) & INDEX_USAGE == 0u64 { bad(b, command, "buffer-08784", "the buffer was made without VK_BUFFER_USAGE_INDEX_BUFFER_BIT.") }
+    if get(b, B_BOUND) == 0u64 { bad(b, command, "buffer-08785", "the buffer has no memory.") }
+    if offset.wrapping_add(get(b, B_OFFSET)) & (index - 1u64) != 0u64 { bad(b, command, "offset-08783", "the offset is not a multiple of the index size.") }
+    if offset >= get(b, B_SIZE) { bad(b, command, "offset-08782", "the offset is past the end of the buffer.") }
+    let rest = if offset < get(b, B_SIZE) { get(b, B_SIZE) - offset } else { 0u64 }
+    set(c, C_INDEX_BYTES, std.num.min(rest, size))
+    let _ = refer(c, b)
+}
+
+@c_fn("draws_vkCmdBindIndexBuffer")
+pub fn cmd_bind_index(cb: u64, buffer: u64, offset: u64, kind: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_recording(c, "vkCmdBindIndexBuffer", QUEUE_GRAPHICS)
+    bind_index(c, "vkCmdBindIndexBuffer", buffer, offset, WHOLE_SIZE, kind)
+    Vk.vkCmdBindIndexBuffer(pass(c, N_vkCmdBindIndexBuffer), cb, buffer, offset, kind)
+} } } }
+
+@c_fn("draws_vkCmdBindIndexBuffer2")
+pub fn cmd_bind_index2(cb: u64, buffer: u64, offset: u64, size: u64, kind: u32) { provide { std.Unsafe } { provide { State } { provide { Vk } {
+    let c = commands(cb)
+    check_recording(c, "vkCmdBindIndexBuffer2", QUEUE_GRAPHICS)
+    bind_index(c, "vkCmdBindIndexBuffer2", buffer, offset, size, kind)
+    Vk.vkCmdBindIndexBuffer2(pass(c, N_vkCmdBindIndexBuffer2), cb, buffer, offset, size, kind)
+} } } }

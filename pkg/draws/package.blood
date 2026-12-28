@@ -1,0 +1,13 @@
+Package {
+    name: "vkblood.draws"
+    version: "0.1.0"
+    ffi: Ffi {
+        symbols: [
+            "calloc", "free", "memcpy", "memset", "strcmp", "strlen", "write",
+            "pthread_mutex_lock", "pthread_mutex_unlock",
+            "draws_*", "vkNegotiateLoaderLayerInterfaceVersion",
+            "@indirect",
+        ]
+    }
+    deps: [Dep { name: "vkblood.abi", source: .Path { path: "../abi" } }]
+}

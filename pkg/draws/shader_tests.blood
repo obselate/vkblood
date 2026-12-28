@@ -1,0 +1,49 @@
+namespace vkblood.draws
+
+// Vertex entry "vs": input vec4 at 0 and mat4 at 2, push member 0 (float at 16), and set 0 binding 1 through a helper function.
+// Fragment entry "main": set 2 binding 3, and the whole push block (float at 16, mat4 at 32).
+// Set 5 binding 5 is only used by a function nothing calls.
+const TWO_ENTRIES: [u32; 235] = [
+    119734787u32, 66304u32, 458752u32, 38u32, 0u32, 131089u32, 1u32, 196622u32, 0u32, 1u32, 393231u32, 0u32,
+    1u32, 29558u32, 2u32, 3u32, 327695u32, 4u32, 4u32, 1852399981u32, 0u32, 196624u32, 4u32, 7u32,
+    262215u32, 2u32, 30u32, 0u32, 262215u32, 3u32, 30u32, 2u32, 196679u32, 5u32, 2u32, 327752u32,
+    5u32, 0u32, 35u32, 16u32, 327752u32, 5u32, 1u32, 35u32, 32u32, 327752u32, 5u32, 1u32,
+    7u32, 16u32, 262216u32, 5u32, 1u32, 5u32, 196679u32, 6u32, 2u32, 327752u32, 6u32, 0u32,
+    35u32, 0u32, 262215u32, 7u32, 34u32, 0u32, 262215u32, 7u32, 33u32, 1u32, 262215u32, 8u32,
+    34u32, 2u32, 262215u32, 8u32, 33u32, 3u32, 262215u32, 9u32, 34u32, 5u32, 262215u32, 9u32,
+    33u32, 5u32, 131091u32, 10u32, 196641u32, 11u32, 10u32, 196630u32, 12u32, 32u32, 262165u32, 13u32,
+    32u32, 1u32, 262187u32, 13u32, 14u32, 0u32, 262167u32, 15u32, 12u32, 4u32, 262168u32, 16u32,
+    15u32, 4u32, 262176u32, 17u32, 1u32, 15u32, 262176u32, 18u32, 1u32, 16u32, 262203u32, 17u32,
+    2u32, 1u32, 262203u32, 18u32, 3u32, 1u32, 262174u32, 5u32, 12u32, 16u32, 262176u32, 19u32,
+    9u32, 5u32, 262176u32, 20u32, 9u32, 12u32, 262203u32, 19u32, 21u32, 9u32, 196638u32, 6u32,
+    15u32, 262176u32, 22u32, 2u32, 6u32, 262176u32, 23u32, 2u32, 15u32, 262203u32, 22u32, 7u32,
+    2u32, 262203u32, 22u32, 8u32, 2u32, 262203u32, 22u32, 9u32, 2u32, 327734u32, 10u32, 1u32,
+    0u32, 11u32, 131320u32, 24u32, 327745u32, 20u32, 25u32, 21u32, 14u32, 262205u32, 12u32, 26u32,
+    25u32, 262201u32, 10u32, 27u32, 28u32, 65789u32, 65592u32, 327734u32, 10u32, 28u32, 0u32, 11u32,
+    131320u32, 29u32, 327745u32, 23u32, 30u32, 7u32, 14u32, 262205u32, 15u32, 31u32, 30u32, 65789u32,
+    65592u32, 327734u32, 10u32, 4u32, 0u32, 11u32, 131320u32, 32u32, 262205u32, 6u32, 33u32, 8u32,
+    262205u32, 5u32, 34u32, 21u32, 65789u32, 65592u32, 327734u32, 10u32, 35u32, 0u32, 11u32, 131320u32,
+    36u32, 262205u32, 6u32, 37u32, 9u32, 65789u32, 65592u32,
+]
+
+test "read_shader_lists_only_what_each_entry_point_uses" {
+    let r = read_shader(TWO_ENTRIES)
+    assert r[0] == 2u64
+    let vs = 1u64
+    assert r[vs + E_NAME] == hash_name(b"vs")
+    assert r[vs + E_MODEL] == 0u64
+    assert r[vs + E_PUSH] == 0x10u64
+    assert r[vs + E_INPUTS] == 0x3Du64
+    assert r[vs + E_COUNT] == 1u64
+    assert r[vs + E_BINDINGS] == 1u64
+    let fs = vs + E_BINDINGS + 1u64
+    assert r[fs + E_NAME] == hash_name(b"main")
+    assert r[fs + E_MODEL] == 4u64
+    assert r[fs + E_PUSH] == 0xFFFF10u64
+    assert r[fs + E_COUNT] == 1u64
+    assert r[fs + E_BINDINGS] == (2u64 << 32u64) | 3u64
+}
+
+test "read_shader_ignores_what_is_not_spirv" {
+    assert read_shader([1u32, 2u32, 3u32, 4u32, 5u32])[0] == 0u64
+}
