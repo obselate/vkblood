@@ -49,11 +49,14 @@ fn check_descriptor(c: u64, s: u64, slot: u64, kind: u64, command: str) -> bool 
         bad(s, command, "None-08114", "a descriptor the shaders use has a destroyed sampler.")
         return false
     }
+    if sampler != 0u64 { let _ = refer(c, sampler) }
     if o == 0u64 { return true }
     if !alive(o, get(slot, D_GEN)) || (kind_of(o) != BUFFER && !alive(get(o, V_OBJECT), get(o, V_GEN))) {
         bad(s, command, "None-08114", "a descriptor the shaders use points at a destroyed object.")
         return false
     }
+    let _ = refer(c, o)
+    if kind_of(o) == BUFFER_VIEW { let _ = refer(c, get(o, V_OBJECT)) }
     if !is_image_type(kind) { return true }
     if use_layout(c, get(o, V_OBJECT), view_part(o), state & 0xFFFFFFFFu64) { return true }
     bad(get(o, V_OBJECT), command, "imageLayout-00344", "the image is not in the layout its descriptor names.")

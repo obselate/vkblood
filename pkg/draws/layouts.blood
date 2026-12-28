@@ -103,8 +103,8 @@ fn apply(im: u64, planes: u64, cell: u64, old: u64, new: u64, change: Change) ->
 }
 
 fn change_layout(c: u64, im: u64, p: Part, old: u64, new: u64, change: Change) -> bool needs { State, std.Unsafe } {
-    if get(im, I_UNCHECKED) != 0u64 { return true }
     let e = refer(c, im)
+    if get(im, I_UNCHECKED) != 0u64 { return true }
     let cell = get(e, R_LAYOUTS)
     if get(e, R_PARTS) == 0u64 && (covers(im, p) || (change is .Use && cell != UNTOUCHED)) {
         let (after, ok) = apply(im, p.planes, cell, old, new, change)
