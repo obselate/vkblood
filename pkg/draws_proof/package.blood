@@ -1,0 +1,7 @@
+Package {
+    name: "vkblood.draws_proof"
+    version: "0.1.0"
+    entry: "vkblood.draws_proof.main"
+    ffi: Ffi { symbols: ["calloc", "memcpy", "dlopen", "dlsym", "@indirect"] }
+    deps: [Dep { name: "vkblood.abi", source: .Path { path: "../abi" } }]
+}
