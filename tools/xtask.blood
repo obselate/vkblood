@@ -253,6 +253,7 @@ priv fn task_build(root: str, blood_bin: str) needs { std.sys.Fs, std.sys.Proces
         "-Wl,-soname,libvulkan.so.1",
         "-Wl,--whole-archive", "./libblood_vulkan_core.a", "-Wl,--no-whole-archive",
         "-Wl,--version-script=asm_trampolines/exports.map",
+        "-Wl,-Bsymbolic", "-Wl,-z,nodelete",
     ]
     run_inherit("gcc", gcc_args, root, .None)?
 

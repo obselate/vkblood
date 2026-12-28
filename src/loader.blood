@@ -4,6 +4,8 @@ namespace blood_vulkan
 pub struct IcdManifestInner {
     pub library_path: str
     pub api_version: str = ""
+    pub library_arch: str = "64"
+    pub is_portability_driver: bool = false
 }
 
 @derive(std.Json)

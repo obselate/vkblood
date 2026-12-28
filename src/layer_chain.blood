@@ -63,9 +63,13 @@ pub struct LayerExtension {
 pub struct LayerManifestInner {
     pub name: str = ""
     pub library_path: str = ""
+    pub library_arch: str = "64"
     pub api_version: str = "1.0.0"
     pub implementation_version: str = "1"
     pub description: str = ""
+    pub functions: Option<Map<str, str>> = .None
+    pub enable_environment: Option<Map<str, str>> = .None
+    pub disable_environment: Option<Map<str, str>> = .None
     pub instance_extensions: Option<Vec<LayerExtension>> = .None
     pub device_extensions: Option<Vec<LayerExtension>> = .None
 }
@@ -73,7 +77,18 @@ pub struct LayerManifestInner {
 @derive(std.Json)
 pub struct LayerManifest {
     pub file_format_version: str = ""
+    pub layer: Option<LayerManifestInner> = .None
+    pub layers: Option<Vec<LayerManifestInner>> = .None
+}
+
+pub struct FoundLayer {
     pub layer: LayerManifestInner
+    pub implicit: bool
+}
+
+pub struct FoundIcd {
+    pub library_path: str
+    pub portability: bool
 }
 
 pub fn read_file_libc(path: str) -> Option<str> needs { CLibMem, std.mem.Arena } {
@@ -91,8 +106,15 @@ pub fn read_file_libc(path: str) -> Option<str> needs { CLibMem, std.mem.Arena }
         if n < 4096u64 { break }
         continue
     }
-    if out.len() == 0u64 { return .None }
-    try { Option.Some(out.to_str()?) } catch { std.Malformed { .. } => .None }
+    let all = out.view_of()
+    let text = if all.len() >= 3u64 && all[0] == 0xEFu8 && all[1] == 0xBBu8 && all[2] == 0xBFu8 { all[3u64..all.len()] } else { all }
+    if text.len() == 0u64 { return .None }
+    // Manifests in other encodings still load: only their non-ASCII characters are lost.
+    try { Option.Some(std.text.from_utf8_slice(text)?) } catch { std.Malformed { .. } => {
+        let ascii = std.bytes.Bytes.with_capacity(text.len())
+        for b in text { ascii.push_byte(if b < 128u8 { b } else { 63u8 }) }
+        try { Option.Some(ascii.to_str()?) } catch { std.Malformed { .. } => .None }
+    } }
 }
 
 pub fn scan_json_dir_libc(dir: str) -> Vec<str> needs { CLibMem, std.mem.Arena, std.Unsafe } {
@@ -123,117 +145,184 @@ pub fn scan_json_dir_libc(dir: str) -> Vec<str> needs { CLibMem, std.mem.Arena, 
     out
 }
 
-priv fn standard_vulkan_subdirs_libc(sub: str) -> Vec<str> needs { CLibMem, std.mem.Arena, std.Unsafe } {
-    let dirs = Vec.new<str>()
-    if CLibMem.getenv(std.ffi.cstr_static("XDG_CONFIG_HOME")) is .Some(cs) {
-        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
-        if s.len() > 0u64 { dirs.push("$s/vulkan/$sub") }
-    }
-    if CLibMem.getenv(std.ffi.cstr_static("XDG_DATA_HOME")) is .Some(cs) {
-        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
-        if s.len() > 0u64 { dirs.push("$s/vulkan/$sub") }
-    }
-    dirs.push("/etc/vulkan/$sub")
-    dirs.push("/usr/local/share/vulkan/$sub")
-    dirs.push("/usr/share/vulkan/$sub")
-    dirs
-}
-
-priv fn icd_env_paths(mut out: Vec<str>, cs_key: std.ffi.CStr) needs { CLibMem, std.mem.Arena, std.Unsafe } {
-    if CLibMem.getenv(cs_key) is .Some(cs) {
-        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
-        for part in s.split(":") {
-            let p = part.trim()
-            if p.len() == 0u64 { continue }
-            if p.ends_with(".json") {
-                if read_file_libc(p) is .Some(text) {
-                    if (try std.json.decode<IcdManifest>(text)) is .Ok(m) {
-                        if !out.contains(m.ICD.library_path) { out.push(m.ICD.library_path) }
-                    }
-                }
-            } else if !out.contains(p) {
-                out.push(p.clone())
-            }
-        }
+// Unset for setuid programs, so they never load drivers or layers chosen by the caller.
+pub fn env_str(name: str) -> Option<str> needs { CLibMem, std.mem.Arena } {
+    let key = try { std.ffi.CStr.from_str(name)? } catch { std.Malformed { .. } => return .None }
+    match CLibMem.secure_getenv(key) {
+        .Some(cs) => try { Option.Some(cs.to_str()?.clone()) } catch { std.Malformed { .. } => .None },
+        .None => .None,
     }
 }
 
-priv fn is_software_icd(manifest_path: str, lib_path: str) -> bool {
-    manifest_path.contains("lvp") || manifest_path.contains("swiftshader") ||
-    lib_path.contains("lvp") || lib_path.contains("swiftshader")
-}
-
-pub fn discover_icd_paths_libc() -> Vec<str> needs { CLibMem, std.mem.Arena, std.Unsafe } {
+priv fn split_list(text: str, sep: str) -> Vec<str> {
     let out = Vec.new<str>()
-    icd_env_paths(mut out, std.ffi.cstr_static("VK_DRIVER_FILES"))
-    if out.len() > 0u64 { return out }
-    icd_env_paths(mut out, std.ffi.cstr_static("VK_ICD_FILENAMES"))
-    if out.len() > 0u64 { return out }
-    // Discover all ICD manifests across standard dirs; place hardware ICDs before software fallbacks.
-    let dirs = standard_vulkan_subdirs_libc("icd.d")
-    let seen_libs = Set.new<str>()
-    let first = Vec.new<str>()
-    let rest = Vec.new<str>()
-    for dir in dirs {
-        for f in scan_json_dir_libc(dir) {
-            if read_file_libc(f) is .Some(text) {
-                if (try std.json.decode<IcdManifest>(text)) is .Ok(m) {
-                    let lib = m.ICD.library_path
-                    if lib.len() == 0u64 || seen_libs.contains(lib) { continue }
-                    let _ = seen_libs.insert(lib.clone())
-                    if is_software_icd(f, lib) {
-                        rest.push(lib)
-                    } else {
-                        first.push(lib)
-                    }
-                }
-            }
-        }
+    for part in text.split(sep) {
+        if part.len() > 0u64 { out.push(part.clone()) }
     }
-    for p in move first { out.push(move p) }
-    for p in move rest { out.push(move p) }
     out
 }
 
-pub fn discover_layer_manifests_libc() -> Vec<LayerManifestInner> needs { CLibMem, std.mem.Arena, std.Unsafe } {
-    let out = Vec.new<LayerManifestInner>()
-    let dirs = Vec.new<str>()
-    let override_dirs = Vec.new<str>()
-    if CLibMem.getenv(std.ffi.cstr_static("VK_LAYER_PATH")) is .Some(cs) {
-        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
-        for part in s.split(":") {
-            let p = part.trim()
-            if p.len() > 0u64 { override_dirs.push(p) }
+priv fn standard_dirs(sub: str) -> Vec<str> needs { CLibMem, std.mem.Arena } {
+    let home = env_str("HOME") ?? ""
+    let bases = split_list(env_str("XDG_CONFIG_HOME") ?? "$home/.config", ":")
+    for d in split_list(env_str("XDG_CONFIG_DIRS") ?? "/etc/xdg", ":") { bases.push(d.clone()) }
+    bases.push("/etc")
+    for d in split_list(env_str("XDG_DATA_HOME") ?? "$home/.local/share", ":") { bases.push(d.clone()) }
+    for d in split_list(env_str("XDG_DATA_DIRS") ?? "/usr/local/share:/usr/share", ":") { bases.push(d.clone()) }
+    let out = Vec.new<str>()
+    for b in bases { out.push(std.path.join(b, "vulkan/$sub")) }
+    out
+}
+
+// Manifests from the first variable in only that is set, else from add plus the standard folders.
+priv fn manifest_files(only: [str], add: str, sub: str) -> Vec<str> needs { CLibMem, std.mem.Arena, std.Unsafe } {
+    let places = split_list(env_str(add) ?? "", ":")
+    for d in standard_dirs(sub) { places.push(d.clone()) }
+    for name in only {
+        if env_str(name) is .Some(v) {
+            places = split_list(v, ":")
+            break
         }
     }
-    if CLibMem.getenv(std.ffi.cstr_static("VK_ADD_LAYER_PATH")) is .Some(cs) {
-        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
-        for part in s.split(":") {
-            let p = part.trim()
-            if p.len() > 0u64 { dirs.push(p) }
+    let out = Vec.new<str>()
+    for p in places {
+        let files = if p.ends_with(".json") { [p.clone()].to_vec() } else { scan_json_dir_libc(p) }
+        for f in files {
+            if !out.contains(f) { out.push(f.clone()) }
         }
     }
-    if override_dirs.len() > 0u64 {
-        for d in override_dirs { dirs.push(d.clone()) }
-    } else {
-        for d in standard_vulkan_subdirs_libc("explicit_layer.d") {
-            dirs.push(d.clone())
+    out
+}
+
+// A library path with a slash is relative to its manifest. A bare name is left to dlopen.
+pub fn resolve_library(manifest: str, lib: str) -> str {
+    if lib.starts_with("/") || !lib.contains("/") { return lib.clone() }
+    let dir = try { std.path.parent(manifest)? } catch { _ => "." }
+    std.path.join(dir, lib)
+}
+
+priv fn glob_match(pattern: str, name: str) -> bool {
+    let n = pattern.len()
+    if pattern == "*" || pattern == "**" { return true }
+    let open_start = pattern.starts_with("*")
+    let open_end = pattern.ends_with("*")
+    if open_start && open_end { return name.contains(pattern[1u64..n - 1u64]) }
+    if open_start { return name.ends_with(pattern[1u64..n]) }
+    if open_end { return name.starts_with(pattern[0u64..n - 1u64]) }
+    name == pattern
+}
+
+priv fn env_filter(name: str) -> Vec<str> needs { CLibMem, std.mem.Arena } {
+    split_list(std.text.ascii_lower_str(env_str(name) ?? ""), ",")
+}
+
+pub fn filter_matches(filter: [str], name: str) -> bool {
+    let low = std.text.ascii_lower_str(name)
+    for p in filter {
+        if glob_match(p, low) { return true }
+    }
+    false
+}
+
+pub fn layer_matches(filter: [str], l: FoundLayer) -> bool {
+    for p in filter {
+        if p == "~all~" || p == (if l.implicit { "~implicit~" } else { "~explicit~" }) { return true }
+    }
+    filter_matches(filter, l.layer.name)
+}
+
+pub fn discover_icds() -> Vec<FoundIcd> needs { CLibMem, std.mem.Arena, std.Unsafe } {
+    let select = env_filter("VK_LOADER_DRIVERS_SELECT")
+    let disable = env_filter("VK_LOADER_DRIVERS_DISABLE")
+    let out = Vec.new<FoundIcd>()
+    for f in manifest_files(["VK_DRIVER_FILES", "VK_ICD_FILENAMES"], "VK_ADD_DRIVER_FILES", "icd.d") {
+        let parts = f.split("/")
+        let base = parts[parts.len() - 1u64]
+        if (select.len() > 0u64 && !filter_matches(select, base)) || filter_matches(disable, base) { continue }
+        if read_file_libc(f) is .Some(text) {
+            if (try std.json.decode<IcdManifest>(text)) is .Ok(m) {
+                if m.ICD.library_path.len() == 0u64 || m.ICD.library_arch != "64" { continue }
+                out.push(FoundIcd { library_path: resolve_library(f, m.ICD.library_path), portability: m.ICD.is_portability_driver })
+            }
         }
     }
-    let seen_names = Set.new<str>()
-    for dir in dirs {
-        for f in scan_json_dir_libc(dir) {
+    out
+}
+
+// Usable layers, implicit ones first, without those turned off by VK_LOADER_LAYERS_DISABLE.
+pub fn discover_layers(explicit: bool) -> Vec<FoundLayer> needs { CLibMem, std.mem.Arena, std.Unsafe } {
+    let enable = env_filter("VK_LOADER_LAYERS_ENABLE")
+    let disable = env_filter("VK_LOADER_LAYERS_DISABLE")
+    let allow = env_filter("VK_LOADER_LAYERS_ALLOW")
+    let out = Vec.new<FoundLayer>()
+    let seen = Set.new<str>()
+    for implicit in [true, false] {
+        if !implicit && !explicit { break }
+        let files = if implicit {
+            manifest_files(["VK_IMPLICIT_LAYER_PATH"], "VK_ADD_IMPLICIT_LAYER_PATH", "implicit_layer.d")
+        } else {
+            manifest_files(["VK_LAYER_PATH"], "VK_ADD_LAYER_PATH", "explicit_layer.d")
+        }
+        for f in files {
             if read_file_libc(f) is .Some(text) {
                 if (try std.json.decode<LayerManifest>(text)) is .Ok(m) {
-                    if m.layer.name.len() > 0u64 && m.layer.library_path.len() > 0u64 && !seen_names.contains(m.layer.name) {
-                        let _ = seen_names.insert(m.layer.name.clone())
-                        out.push(m.layer)
+                    let found = m.layers ?? Vec.new<LayerManifestInner>()
+                    if m.layer is .Some(l) { found.push(l) }
+                    for l in found {
+                        if l.name == "" || l.library_path == "" || l.library_arch != "64" || seen.contains(l.name) { continue }
+                        if implicit && l.disable_environment.is_none() { continue }
+                        let entry = FoundLayer { layer: LayerManifestInner { library_path: resolve_library(f, l.library_path), ..l.clone() }, implicit }
+                        if layer_matches(disable, entry) && !layer_matches(allow, entry) && !layer_matches(enable, entry) { continue }
+                        let _ = seen.insert(l.name.clone())
+                        out.push(entry)
                     }
                 }
             }
         }
     }
     out
+}
+
+// Implicit layers are on unless their environment variables or the application's API version say otherwise.
+pub fn implicit_layer_on(l: FoundLayer, app_version: u32) -> bool needs { CLibMem, std.mem.Arena } {
+    if !l.implicit || parse_api_version_str(l.layer.api_version) >> 12u32 < app_version >> 12u32 { return false }
+    for name in (l.layer.disable_environment ?? Map.new<str, str>()).keys_view() {
+        if env_str(name).is_some() { return false }
+    }
+    if layer_matches(env_filter("VK_LOADER_LAYERS_ENABLE"), l) { return true }
+    let enable = l.layer.enable_environment ?? Map.new<str, str>()
+    for name in enable.keys_view() {
+        if (env_str(name) ?? "") != (enable.lookup(name) ?? "") || env_str(name).is_none() { return false }
+    }
+    true
+}
+
+// Layers for a new instance, top first: implicit, then from the environment, then the application's.
+// None when a layer the application asked for does not exist.
+pub fn layers_to_load(app_layers: [str], app_version: u32) -> Option<Vec<FoundLayer>> needs { CLibMem, std.mem.Arena, std.Unsafe } {
+    let enable = env_filter("VK_LOADER_LAYERS_ENABLE")
+    let from_env = split_list(env_str("VK_INSTANCE_LAYERS") ?? "", ":")
+    let all = discover_layers(app_layers.len() + from_env.len() + enable.len() > 0u64)
+    let names = Vec.new<str>()
+    for l in all {
+        if implicit_layer_on(l, app_version) { names.push(l.layer.name.clone()) }
+    }
+    for n in from_env { names.push(n.clone()) }
+    for l in all {
+        if !l.implicit && layer_matches(enable, l) { names.push(l.layer.name.clone()) }
+    }
+    for n in app_layers {
+        if !all.any({ l => l.layer.name == n }) { return .None }
+        names.push(n.clone())
+    }
+    let out = Vec.new<FoundLayer>()
+    for n in names {
+        if out.any({ l => l.layer.name == n }) { continue }
+        for l in all {
+            if l.layer.name == n { out.push(l.clone()) }
+        }
+    }
+    .Some(out)
 }
 
 pub fn parse_api_version_str(s: str) -> u32 {

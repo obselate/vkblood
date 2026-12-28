@@ -3,221 +3,369 @@ namespace blood_vulkan
 // Generated from custom_cabi_specs() by tools/gen_vk
 
 pub extern service SelfVkSyms {
-    @c_symbol("vkGetInstanceProcAddr")
-    fn sym_exp_0() -> std.ffi.Ptr<u8>
-    @c_symbol("vkCreateInstance")
-    fn sym_exp_1() -> std.ffi.Ptr<u8>
-    @c_symbol("vkEnumerateInstanceVersion")
-    fn sym_exp_2() -> std.ffi.Ptr<u8>
-    @c_symbol("vkEnumerateInstanceExtensionProperties")
-    fn sym_exp_3() -> std.ffi.Ptr<u8>
-    @c_symbol("vkEnumerateInstanceLayerProperties")
-    fn sym_exp_4() -> std.ffi.Ptr<u8>
-    @c_symbol("vkDestroyInstance")
-    fn sym_exp_5() -> std.ffi.Ptr<u8>
-    @c_symbol("vkEnumeratePhysicalDevices")
-    fn sym_exp_6() -> std.ffi.Ptr<u8>
-    @c_symbol("vkEnumerateDeviceExtensionProperties")
-    fn sym_exp_7() -> std.ffi.Ptr<u8>
-    @c_symbol("vkEnumeratePhysicalDeviceGroups")
-    fn sym_exp_8() -> std.ffi.Ptr<u8>
-    @c_symbol("vkEnumeratePhysicalDeviceGroupsKHR")
-    fn sym_exp_9() -> std.ffi.Ptr<u8>
-    @c_symbol("vkCreateDevice")
-    fn sym_exp_10() -> std.ffi.Ptr<u8>
-    @c_symbol("vkCreateWaylandSurfaceKHR")
-    fn sym_exp_11() -> std.ffi.Ptr<u8>
-    @c_symbol("vkCreateXcbSurfaceKHR")
-    fn sym_exp_12() -> std.ffi.Ptr<u8>
-    @c_symbol("vkCreateXlibSurfaceKHR")
-    fn sym_exp_13() -> std.ffi.Ptr<u8>
-    @c_symbol("vkCreateHeadlessSurfaceEXT")
-    fn sym_exp_14() -> std.ffi.Ptr<u8>
-    @c_symbol("vkCreateDisplayPlaneSurfaceKHR")
-    fn sym_exp_15() -> std.ffi.Ptr<u8>
-    @c_symbol("vkDestroySurfaceKHR")
-    fn sym_exp_16() -> std.ffi.Ptr<u8>
-    @c_symbol("vkGetPhysicalDeviceSurfaceSupportKHR")
-    fn sym_exp_17() -> std.ffi.Ptr<u8>
-    @c_symbol("vkGetPhysicalDeviceSurfaceCapabilitiesKHR")
-    fn sym_exp_18() -> std.ffi.Ptr<u8>
-    @c_symbol("vkGetPhysicalDeviceSurfaceFormatsKHR")
-    fn sym_exp_19() -> std.ffi.Ptr<u8>
-    @c_symbol("vkGetPhysicalDeviceSurfacePresentModesKHR")
-    fn sym_exp_20() -> std.ffi.Ptr<u8>
-    @c_symbol("vkGetPhysicalDeviceSurfaceCapabilities2KHR")
-    fn sym_exp_21() -> std.ffi.Ptr<u8>
-    @c_symbol("vkGetPhysicalDeviceSurfaceCapabilities2EXT")
-    fn sym_exp_22() -> std.ffi.Ptr<u8>
-    @c_symbol("vkGetPhysicalDeviceSurfaceFormats2KHR")
-    fn sym_exp_23() -> std.ffi.Ptr<u8>
-    @c_symbol("vkCreateDebugUtilsMessengerEXT")
-    fn sym_exp_24() -> std.ffi.Ptr<u8>
-    @c_symbol("vkDestroyDebugUtilsMessengerEXT")
-    fn sym_exp_25() -> std.ffi.Ptr<u8>
-    @c_symbol("vkSubmitDebugUtilsMessageEXT")
-    fn sym_exp_26() -> std.ffi.Ptr<u8>
-    @c_symbol("vkCreateDebugReportCallbackEXT")
-    fn sym_exp_27() -> std.ffi.Ptr<u8>
-    @c_symbol("vkDestroyDebugReportCallbackEXT")
-    fn sym_exp_28() -> std.ffi.Ptr<u8>
-    @c_symbol("vkDebugReportMessageEXT")
-    fn sym_exp_29() -> std.ffi.Ptr<u8>
-    @c_symbol("vkGetDeviceProcAddr")
-    fn sym_exp_30() -> std.ffi.Ptr<u8>
-    @c_symbol("vkDestroyDevice")
-    fn sym_exp_31() -> std.ffi.Ptr<u8>
-    @c_symbol("vkGetDeviceQueue")
-    fn sym_exp_32() -> std.ffi.Ptr<u8>
-    @c_symbol("vkGetDeviceQueue2")
-    fn sym_exp_33() -> std.ffi.Ptr<u8>
-    @c_symbol("vkAllocateCommandBuffers")
-    fn sym_exp_34() -> std.ffi.Ptr<u8>
-    @c_symbol("vkCreateSwapchainKHR")
-    fn sym_exp_35() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_gipa")
-    fn sym_trm_0() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_gipa() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_vkCreateInstance")
-    fn sym_trm_1() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_vkCreateInstance() -> std.ffi.Ptr<u8>
     @c_symbol("vkEnumerateInstanceVersion")
-    fn sym_trm_2() -> std.ffi.Ptr<u8>
+    fn sym_vkEnumerateInstanceVersion() -> std.ffi.Ptr<u8>
     @c_symbol("vkEnumerateInstanceExtensionProperties")
-    fn sym_trm_3() -> std.ffi.Ptr<u8>
+    fn sym_vkEnumerateInstanceExtensionProperties() -> std.ffi.Ptr<u8>
     @c_symbol("vkEnumerateInstanceLayerProperties")
-    fn sym_trm_4() -> std.ffi.Ptr<u8>
+    fn sym_vkEnumerateInstanceLayerProperties() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_vkDestroyInstance")
-    fn sym_trm_5() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_vkEnumeratePhysicalDevices")
-    fn sym_trm_6() -> std.ffi.Ptr<u8>
-    @c_symbol("vkEnumerateDeviceExtensionProperties")
-    fn sym_trm_7() -> std.ffi.Ptr<u8>
-    @c_symbol("vkEnumeratePhysicalDeviceGroups")
-    fn sym_trm_8() -> std.ffi.Ptr<u8>
-    @c_symbol("vkEnumeratePhysicalDeviceGroupsKHR")
-    fn sym_trm_9() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_vkDestroyInstance() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_vkCreateDevice")
-    fn sym_trm_10() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_vkCreateDevice() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumerateDeviceLayerProperties")
+    fn sym_vkEnumerateDeviceLayerProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkEnumeratePhysicalDevices")
+    fn sym_blood_term_vkEnumeratePhysicalDevices() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkEnumeratePhysicalDeviceGroups")
+    fn sym_blood_term_vkEnumeratePhysicalDeviceGroups() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkEnumeratePhysicalDeviceGroupsKHR")
+    fn sym_blood_term_vkEnumeratePhysicalDeviceGroupsKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkEnumerateDeviceExtensionProperties")
+    fn sym_blood_term_vkEnumerateDeviceExtensionProperties() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_vkCreateWaylandSurfaceKHR")
-    fn sym_trm_11() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_vkCreateWaylandSurfaceKHR() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_vkCreateXcbSurfaceKHR")
-    fn sym_trm_12() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_vkCreateXcbSurfaceKHR() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_vkCreateXlibSurfaceKHR")
-    fn sym_trm_13() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_vkCreateXlibSurfaceKHR() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_vkCreateHeadlessSurfaceEXT")
-    fn sym_trm_14() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_vkCreateHeadlessSurfaceEXT() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_vkCreateDisplayPlaneSurfaceKHR")
-    fn sym_trm_15() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_vkCreateDisplayPlaneSurfaceKHR() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_vkDestroySurfaceKHR")
-    fn sym_trm_16() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_pd_surf_support")
-    fn sym_trm_17() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_pd_surf_caps")
-    fn sym_trm_18() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_pd_surf_fmts")
-    fn sym_trm_19() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_pd_surf_pmodes")
-    fn sym_trm_20() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_pd_surf_caps2")
-    fn sym_trm_21() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_pd_surf_caps2_ext")
-    fn sym_trm_22() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_pd_surf_fmts2")
-    fn sym_trm_23() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_gdpa")
-    fn sym_trm_30() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_gipa")
-    fn sym_term_gipa() -> std.ffi.Ptr<u8>
-    @c_symbol("blood_term_gdpa")
-    fn sym_term_gdpa() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_vkDestroySurfaceKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSurfaceSupportKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceSurfaceSupportKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSurfaceCapabilitiesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceSurfaceCapabilitiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSurfaceFormatsKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceSurfaceFormatsKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSurfacePresentModesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceSurfacePresentModesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSurfaceCapabilities2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceSurfaceCapabilities2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSurfaceCapabilities2EXT")
+    fn sym_blood_term_vkGetPhysicalDeviceSurfaceCapabilities2EXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSurfaceFormats2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceSurfaceFormats2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDevicePresentRectanglesKHR")
+    fn sym_blood_term_vkGetPhysicalDevicePresentRectanglesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceDisplayProperties2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceDisplayProperties2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceDisplayPlaneProperties2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceDisplayPlaneProperties2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetDisplayModeProperties2KHR")
+    fn sym_blood_term_vkGetDisplayModeProperties2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetDisplayPlaneCapabilities2KHR")
+    fn sym_blood_term_vkGetDisplayPlaneCapabilities2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateDebugUtilsMessengerEXT")
+    fn sym_blood_term_vkCreateDebugUtilsMessengerEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkDestroyDebugUtilsMessengerEXT")
+    fn sym_blood_term_vkDestroyDebugUtilsMessengerEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkSubmitDebugUtilsMessageEXT")
+    fn sym_blood_term_vkSubmitDebugUtilsMessageEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateDebugReportCallbackEXT")
+    fn sym_blood_term_vkCreateDebugReportCallbackEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkDestroyDebugReportCallbackEXT")
+    fn sym_blood_term_vkDestroyDebugReportCallbackEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkDebugReportMessageEXT")
+    fn sym_blood_term_vkDebugReportMessageEXT() -> std.ffi.Ptr<u8>
     @c_symbol("blood_term_vkCreateSwapchainKHR")
-    fn sym_term_create_sw() -> std.ffi.Ptr<u8>
+    fn sym_blood_term_vkCreateSwapchainKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateSharedSwapchainsKHR")
+    fn sym_blood_term_vkCreateSharedSwapchainsKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetDeviceGroupSurfacePresentModesKHR")
+    fn sym_blood_term_vkGetDeviceGroupSurfacePresentModesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkSetDebugUtilsObjectNameEXT")
+    fn sym_blood_term_vkSetDebugUtilsObjectNameEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkSetDebugUtilsObjectTagEXT")
+    fn sym_blood_term_vkSetDebugUtilsObjectTagEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkDebugMarkerSetObjectNameEXT")
+    fn sym_blood_term_vkDebugMarkerSetObjectNameEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkDebugMarkerSetObjectTagEXT")
+    fn sym_blood_term_vkDebugMarkerSetObjectTagEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_gdpa")
+    fn sym_blood_term_gdpa() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceFeatures")
+    fn sym_blood_term_vkGetPhysicalDeviceFeatures() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceFormatProperties")
+    fn sym_blood_term_vkGetPhysicalDeviceFormatProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceImageFormatProperties")
+    fn sym_blood_term_vkGetPhysicalDeviceImageFormatProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceProperties")
+    fn sym_blood_term_vkGetPhysicalDeviceProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceQueueFamilyProperties")
+    fn sym_blood_term_vkGetPhysicalDeviceQueueFamilyProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceMemoryProperties")
+    fn sym_blood_term_vkGetPhysicalDeviceMemoryProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSparseImageFormatProperties")
+    fn sym_blood_term_vkGetPhysicalDeviceSparseImageFormatProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceFeatures2")
+    fn sym_blood_term_vkGetPhysicalDeviceFeatures2() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceProperties2")
+    fn sym_blood_term_vkGetPhysicalDeviceProperties2() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceFormatProperties2")
+    fn sym_blood_term_vkGetPhysicalDeviceFormatProperties2() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceImageFormatProperties2")
+    fn sym_blood_term_vkGetPhysicalDeviceImageFormatProperties2() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceQueueFamilyProperties2")
+    fn sym_blood_term_vkGetPhysicalDeviceQueueFamilyProperties2() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceMemoryProperties2")
+    fn sym_blood_term_vkGetPhysicalDeviceMemoryProperties2() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSparseImageFormatProperties2")
+    fn sym_blood_term_vkGetPhysicalDeviceSparseImageFormatProperties2() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceExternalBufferProperties")
+    fn sym_blood_term_vkGetPhysicalDeviceExternalBufferProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceExternalFenceProperties")
+    fn sym_blood_term_vkGetPhysicalDeviceExternalFenceProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceExternalSemaphoreProperties")
+    fn sym_blood_term_vkGetPhysicalDeviceExternalSemaphoreProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceToolProperties")
+    fn sym_blood_term_vkGetPhysicalDeviceToolProperties() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceDisplayPropertiesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceDisplayPropertiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceDisplayPlanePropertiesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceDisplayPlanePropertiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetDisplayPlaneSupportedDisplaysKHR")
+    fn sym_blood_term_vkGetDisplayPlaneSupportedDisplaysKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetDisplayModePropertiesKHR")
+    fn sym_blood_term_vkGetDisplayModePropertiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateDisplayModeKHR")
+    fn sym_blood_term_vkCreateDisplayModeKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetDisplayPlaneCapabilitiesKHR")
+    fn sym_blood_term_vkGetDisplayPlaneCapabilitiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceXlibPresentationSupportKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceXlibPresentationSupportKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceXcbPresentationSupportKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceXcbPresentationSupportKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceWaylandPresentationSupportKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceWaylandPresentationSupportKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceVideoCapabilitiesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceVideoCapabilitiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceVideoFormatPropertiesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceVideoFormatPropertiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceExternalImageFormatPropertiesNV")
+    fn sym_blood_term_vkGetPhysicalDeviceExternalImageFormatPropertiesNV() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceFeatures2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceFeatures2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceProperties2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceProperties2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceFormatProperties2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceFormatProperties2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceImageFormatProperties2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceImageFormatProperties2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceQueueFamilyProperties2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceQueueFamilyProperties2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceMemoryProperties2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceMemoryProperties2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSparseImageFormatProperties2KHR")
+    fn sym_blood_term_vkGetPhysicalDeviceSparseImageFormatProperties2KHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceExternalBufferPropertiesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceExternalBufferPropertiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkReleaseDisplayEXT")
+    fn sym_blood_term_vkReleaseDisplayEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkAcquireXlibDisplayEXT")
+    fn sym_blood_term_vkAcquireXlibDisplayEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetRandROutputDisplayEXT")
+    fn sym_blood_term_vkGetRandROutputDisplayEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceExternalFencePropertiesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceExternalFencePropertiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR")
+    fn sym_blood_term_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceDescriptorSizeEXT")
+    fn sym_blood_term_vkGetPhysicalDeviceDescriptorSizeEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceMultisamplePropertiesEXT")
+    fn sym_blood_term_vkGetPhysicalDeviceMultisamplePropertiesEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT")
+    fn sym_blood_term_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceFragmentShadingRatesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceFragmentShadingRatesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceToolPropertiesEXT")
+    fn sym_blood_term_vkGetPhysicalDeviceToolPropertiesEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV")
+    fn sym_blood_term_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV")
+    fn sym_blood_term_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkAcquireDrmDisplayEXT")
+    fn sym_blood_term_vkAcquireDrmDisplayEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetDrmDisplayEXT")
+    fn sym_blood_term_vkGetDrmDisplayEXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceExternalTensorPropertiesARM")
+    fn sym_blood_term_vkGetPhysicalDeviceExternalTensorPropertiesARM() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceOpticalFlowImageFormatsNV")
+    fn sym_blood_term_vkGetPhysicalDeviceOpticalFlowImageFormatsNV() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceCooperativeVectorPropertiesNV")
+    fn sym_blood_term_vkGetPhysicalDeviceCooperativeVectorPropertiesNV() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM")
+    fn sym_blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM")
+    fn sym_blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM")
+    fn sym_blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR")
+    fn sym_blood_term_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV")
+    fn sym_blood_term_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM")
+    fn sym_blood_term_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM")
+    fn sym_blood_term_vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM")
+    fn sym_blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT")
+    fn sym_blood_term_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_missing_count1")
+    fn missing_count1() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_missing_count2")
+    fn missing_count2() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_missing_count3")
+    fn missing_count3() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_missing_count4")
+    fn missing_count4() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_missing_surface_caps")
+    fn missing_surface_caps() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_missing_plane_caps")
+    fn missing_plane_caps() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_missing_ext")
+    fn missing_ext() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_missing_void")
+    fn missing_void() -> std.ffi.Ptr<u8>
     @c_symbol("blood_set_instance_loader_data")
     fn sym_set_inst_data() -> std.ffi.Ptr<u8>
     @c_symbol("blood_set_device_loader_data")
     fn sym_set_dev_data() -> std.ffi.Ptr<u8>
 }
 
-pub fn lookup_bootstrap_sym(name: str) -> u64 needs { SelfVkSyms } {
-    if name == "vkGetInstanceProcAddr" { return SelfVkSyms.sym_exp_0().raw() }
-    if name == "vkCreateInstance" { return SelfVkSyms.sym_exp_1().raw() }
-    if name == "vkEnumerateInstanceVersion" { return SelfVkSyms.sym_exp_2().raw() }
-    if name == "vkEnumerateInstanceExtensionProperties" { return SelfVkSyms.sym_exp_3().raw() }
-    if name == "vkEnumerateInstanceLayerProperties" { return SelfVkSyms.sym_exp_4().raw() }
-    0u64
-}
-
-pub fn lookup_instance_sym(name: str) -> u64 needs { SelfVkSyms } {
-    let b = lookup_bootstrap_sym(name)
-    if b != 0u64 { return b }
-    if name == "vkDestroyInstance" { return SelfVkSyms.sym_exp_5().raw() }
-    if name == "vkEnumeratePhysicalDevices" { return SelfVkSyms.sym_exp_6().raw() }
-    if name == "vkEnumerateDeviceExtensionProperties" { return SelfVkSyms.sym_exp_7().raw() }
-    if name == "vkEnumeratePhysicalDeviceGroups" { return SelfVkSyms.sym_exp_8().raw() }
-    if name == "vkEnumeratePhysicalDeviceGroupsKHR" { return SelfVkSyms.sym_exp_9().raw() }
-    if name == "vkCreateDevice" { return SelfVkSyms.sym_exp_10().raw() }
-    if name == "vkCreateWaylandSurfaceKHR" { return SelfVkSyms.sym_exp_11().raw() }
-    if name == "vkCreateXcbSurfaceKHR" { return SelfVkSyms.sym_exp_12().raw() }
-    if name == "vkCreateXlibSurfaceKHR" { return SelfVkSyms.sym_exp_13().raw() }
-    if name == "vkCreateHeadlessSurfaceEXT" { return SelfVkSyms.sym_exp_14().raw() }
-    if name == "vkCreateDisplayPlaneSurfaceKHR" { return SelfVkSyms.sym_exp_15().raw() }
-    if name == "vkDestroySurfaceKHR" { return SelfVkSyms.sym_exp_16().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceSupportKHR" { return SelfVkSyms.sym_exp_17().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceCapabilitiesKHR" { return SelfVkSyms.sym_exp_18().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceFormatsKHR" { return SelfVkSyms.sym_exp_19().raw() }
-    if name == "vkGetPhysicalDeviceSurfacePresentModesKHR" { return SelfVkSyms.sym_exp_20().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceCapabilities2KHR" { return SelfVkSyms.sym_exp_21().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceCapabilities2EXT" { return SelfVkSyms.sym_exp_22().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceFormats2KHR" { return SelfVkSyms.sym_exp_23().raw() }
-    if name == "vkCreateDebugUtilsMessengerEXT" { return SelfVkSyms.sym_exp_24().raw() }
-    if name == "vkDestroyDebugUtilsMessengerEXT" { return SelfVkSyms.sym_exp_25().raw() }
-    if name == "vkSubmitDebugUtilsMessageEXT" { return SelfVkSyms.sym_exp_26().raw() }
-    if name == "vkCreateDebugReportCallbackEXT" { return SelfVkSyms.sym_exp_27().raw() }
-    if name == "vkDestroyDebugReportCallbackEXT" { return SelfVkSyms.sym_exp_28().raw() }
-    if name == "vkDebugReportMessageEXT" { return SelfVkSyms.sym_exp_29().raw() }
-    if name == "vkGetDeviceProcAddr" { return SelfVkSyms.sym_exp_30().raw() }
-    if name == "vkDestroyDevice" { return SelfVkSyms.sym_exp_31().raw() }
-    if name == "vkGetDeviceQueue" { return SelfVkSyms.sym_exp_32().raw() }
-    if name == "vkGetDeviceQueue2" { return SelfVkSyms.sym_exp_33().raw() }
-    if name == "vkAllocateCommandBuffers" { return SelfVkSyms.sym_exp_34().raw() }
-    if name == "vkCreateSwapchainKHR" { return SelfVkSyms.sym_exp_35().raw() }
-    0u64
-}
-
-pub fn lookup_device_sym(name: str) -> u64 needs { SelfVkSyms } {
-    if name == "vkGetDeviceProcAddr" { return SelfVkSyms.sym_exp_30().raw() }
-    if name == "vkDestroyDevice" { return SelfVkSyms.sym_exp_31().raw() }
-    if name == "vkGetDeviceQueue" { return SelfVkSyms.sym_exp_32().raw() }
-    if name == "vkGetDeviceQueue2" { return SelfVkSyms.sym_exp_33().raw() }
-    if name == "vkAllocateCommandBuffers" { return SelfVkSyms.sym_exp_34().raw() }
-    if name == "vkCreateSwapchainKHR" { return SelfVkSyms.sym_exp_35().raw() }
-    0u64
-}
-
 pub fn lookup_term_sym(name: str) -> u64 needs { SelfVkSyms } {
-    if name == "vkGetInstanceProcAddr" { return SelfVkSyms.sym_trm_0().raw() }
-    if name == "vkCreateInstance" { return SelfVkSyms.sym_trm_1().raw() }
-    if name == "vkEnumerateInstanceVersion" { return SelfVkSyms.sym_trm_2().raw() }
-    if name == "vkEnumerateInstanceExtensionProperties" { return SelfVkSyms.sym_trm_3().raw() }
-    if name == "vkEnumerateInstanceLayerProperties" { return SelfVkSyms.sym_trm_4().raw() }
-    if name == "vkDestroyInstance" { return SelfVkSyms.sym_trm_5().raw() }
-    if name == "vkEnumeratePhysicalDevices" { return SelfVkSyms.sym_trm_6().raw() }
-    if name == "vkEnumerateDeviceExtensionProperties" { return SelfVkSyms.sym_trm_7().raw() }
-    if name == "vkEnumeratePhysicalDeviceGroups" { return SelfVkSyms.sym_trm_8().raw() }
-    if name == "vkEnumeratePhysicalDeviceGroupsKHR" { return SelfVkSyms.sym_trm_9().raw() }
-    if name == "vkCreateDevice" { return SelfVkSyms.sym_trm_10().raw() }
-    if name == "vkCreateWaylandSurfaceKHR" { return SelfVkSyms.sym_trm_11().raw() }
-    if name == "vkCreateXcbSurfaceKHR" { return SelfVkSyms.sym_trm_12().raw() }
-    if name == "vkCreateXlibSurfaceKHR" { return SelfVkSyms.sym_trm_13().raw() }
-    if name == "vkCreateHeadlessSurfaceEXT" { return SelfVkSyms.sym_trm_14().raw() }
-    if name == "vkCreateDisplayPlaneSurfaceKHR" { return SelfVkSyms.sym_trm_15().raw() }
-    if name == "vkDestroySurfaceKHR" { return SelfVkSyms.sym_trm_16().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceSupportKHR" { return SelfVkSyms.sym_trm_17().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceCapabilitiesKHR" { return SelfVkSyms.sym_trm_18().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceFormatsKHR" { return SelfVkSyms.sym_trm_19().raw() }
-    if name == "vkGetPhysicalDeviceSurfacePresentModesKHR" { return SelfVkSyms.sym_trm_20().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceCapabilities2KHR" { return SelfVkSyms.sym_trm_21().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceCapabilities2EXT" { return SelfVkSyms.sym_trm_22().raw() }
-    if name == "vkGetPhysicalDeviceSurfaceFormats2KHR" { return SelfVkSyms.sym_trm_23().raw() }
-    if name == "vkGetDeviceProcAddr" { return SelfVkSyms.sym_trm_30().raw() }
+    if name == "vkGetInstanceProcAddr" { return SelfVkSyms.sym_blood_term_gipa().raw() }
+    if name == "vkCreateInstance" { return SelfVkSyms.sym_blood_term_vkCreateInstance().raw() }
+    if name == "vkEnumerateInstanceVersion" { return SelfVkSyms.sym_vkEnumerateInstanceVersion().raw() }
+    if name == "vkEnumerateInstanceExtensionProperties" { return SelfVkSyms.sym_vkEnumerateInstanceExtensionProperties().raw() }
+    if name == "vkEnumerateInstanceLayerProperties" { return SelfVkSyms.sym_vkEnumerateInstanceLayerProperties().raw() }
+    if name == "vkDestroyInstance" { return SelfVkSyms.sym_blood_term_vkDestroyInstance().raw() }
+    if name == "vkCreateDevice" { return SelfVkSyms.sym_blood_term_vkCreateDevice().raw() }
+    if name == "vkEnumerateDeviceLayerProperties" { return SelfVkSyms.sym_vkEnumerateDeviceLayerProperties().raw() }
+    if name == "vkEnumeratePhysicalDevices" { return SelfVkSyms.sym_blood_term_vkEnumeratePhysicalDevices().raw() }
+    if name == "vkEnumeratePhysicalDeviceGroups" { return SelfVkSyms.sym_blood_term_vkEnumeratePhysicalDeviceGroups().raw() }
+    if name == "vkEnumeratePhysicalDeviceGroupsKHR" { return SelfVkSyms.sym_blood_term_vkEnumeratePhysicalDeviceGroupsKHR().raw() }
+    if name == "vkEnumerateDeviceExtensionProperties" { return SelfVkSyms.sym_blood_term_vkEnumerateDeviceExtensionProperties().raw() }
+    if name == "vkCreateWaylandSurfaceKHR" { return SelfVkSyms.sym_blood_term_vkCreateWaylandSurfaceKHR().raw() }
+    if name == "vkCreateXcbSurfaceKHR" { return SelfVkSyms.sym_blood_term_vkCreateXcbSurfaceKHR().raw() }
+    if name == "vkCreateXlibSurfaceKHR" { return SelfVkSyms.sym_blood_term_vkCreateXlibSurfaceKHR().raw() }
+    if name == "vkCreateHeadlessSurfaceEXT" { return SelfVkSyms.sym_blood_term_vkCreateHeadlessSurfaceEXT().raw() }
+    if name == "vkCreateDisplayPlaneSurfaceKHR" { return SelfVkSyms.sym_blood_term_vkCreateDisplayPlaneSurfaceKHR().raw() }
+    if name == "vkDestroySurfaceKHR" { return SelfVkSyms.sym_blood_term_vkDestroySurfaceKHR().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceSupportKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceSupportKHR().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceCapabilitiesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceCapabilitiesKHR().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceFormatsKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceFormatsKHR().raw() }
+    if name == "vkGetPhysicalDeviceSurfacePresentModesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfacePresentModesKHR().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceCapabilities2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceCapabilities2KHR().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceCapabilities2EXT" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceCapabilities2EXT().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceFormats2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceFormats2KHR().raw() }
+    if name == "vkGetPhysicalDevicePresentRectanglesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDevicePresentRectanglesKHR().raw() }
+    if name == "vkGetPhysicalDeviceDisplayProperties2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceDisplayProperties2KHR().raw() }
+    if name == "vkGetPhysicalDeviceDisplayPlaneProperties2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceDisplayPlaneProperties2KHR().raw() }
+    if name == "vkGetDisplayModeProperties2KHR" { return SelfVkSyms.sym_blood_term_vkGetDisplayModeProperties2KHR().raw() }
+    if name == "vkGetDisplayPlaneCapabilities2KHR" { return SelfVkSyms.sym_blood_term_vkGetDisplayPlaneCapabilities2KHR().raw() }
+    if name == "vkCreateDebugUtilsMessengerEXT" { return SelfVkSyms.sym_blood_term_vkCreateDebugUtilsMessengerEXT().raw() }
+    if name == "vkDestroyDebugUtilsMessengerEXT" { return SelfVkSyms.sym_blood_term_vkDestroyDebugUtilsMessengerEXT().raw() }
+    if name == "vkSubmitDebugUtilsMessageEXT" { return SelfVkSyms.sym_blood_term_vkSubmitDebugUtilsMessageEXT().raw() }
+    if name == "vkCreateDebugReportCallbackEXT" { return SelfVkSyms.sym_blood_term_vkCreateDebugReportCallbackEXT().raw() }
+    if name == "vkDestroyDebugReportCallbackEXT" { return SelfVkSyms.sym_blood_term_vkDestroyDebugReportCallbackEXT().raw() }
+    if name == "vkDebugReportMessageEXT" { return SelfVkSyms.sym_blood_term_vkDebugReportMessageEXT().raw() }
+    if name == "vkGetDeviceProcAddr" { return SelfVkSyms.sym_blood_term_gdpa().raw() }
+    if name == "vkGetPhysicalDeviceFeatures" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceFeatures().raw() }
+    if name == "vkGetPhysicalDeviceFormatProperties" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceFormatProperties().raw() }
+    if name == "vkGetPhysicalDeviceImageFormatProperties" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceImageFormatProperties().raw() }
+    if name == "vkGetPhysicalDeviceProperties" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceProperties().raw() }
+    if name == "vkGetPhysicalDeviceQueueFamilyProperties" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceQueueFamilyProperties().raw() }
+    if name == "vkGetPhysicalDeviceMemoryProperties" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceMemoryProperties().raw() }
+    if name == "vkGetPhysicalDeviceSparseImageFormatProperties" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSparseImageFormatProperties().raw() }
+    if name == "vkGetPhysicalDeviceFeatures2" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceFeatures2().raw() }
+    if name == "vkGetPhysicalDeviceProperties2" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceProperties2().raw() }
+    if name == "vkGetPhysicalDeviceFormatProperties2" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceFormatProperties2().raw() }
+    if name == "vkGetPhysicalDeviceImageFormatProperties2" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceImageFormatProperties2().raw() }
+    if name == "vkGetPhysicalDeviceQueueFamilyProperties2" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceQueueFamilyProperties2().raw() }
+    if name == "vkGetPhysicalDeviceMemoryProperties2" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceMemoryProperties2().raw() }
+    if name == "vkGetPhysicalDeviceSparseImageFormatProperties2" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSparseImageFormatProperties2().raw() }
+    if name == "vkGetPhysicalDeviceExternalBufferProperties" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceExternalBufferProperties().raw() }
+    if name == "vkGetPhysicalDeviceExternalFenceProperties" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceExternalFenceProperties().raw() }
+    if name == "vkGetPhysicalDeviceExternalSemaphoreProperties" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceExternalSemaphoreProperties().raw() }
+    if name == "vkGetPhysicalDeviceToolProperties" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceToolProperties().raw() }
+    if name == "vkGetPhysicalDeviceDisplayPropertiesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceDisplayPropertiesKHR().raw() }
+    if name == "vkGetPhysicalDeviceDisplayPlanePropertiesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceDisplayPlanePropertiesKHR().raw() }
+    if name == "vkGetDisplayPlaneSupportedDisplaysKHR" { return SelfVkSyms.sym_blood_term_vkGetDisplayPlaneSupportedDisplaysKHR().raw() }
+    if name == "vkGetDisplayModePropertiesKHR" { return SelfVkSyms.sym_blood_term_vkGetDisplayModePropertiesKHR().raw() }
+    if name == "vkCreateDisplayModeKHR" { return SelfVkSyms.sym_blood_term_vkCreateDisplayModeKHR().raw() }
+    if name == "vkGetDisplayPlaneCapabilitiesKHR" { return SelfVkSyms.sym_blood_term_vkGetDisplayPlaneCapabilitiesKHR().raw() }
+    if name == "vkGetPhysicalDeviceXlibPresentationSupportKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceXlibPresentationSupportKHR().raw() }
+    if name == "vkGetPhysicalDeviceXcbPresentationSupportKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceXcbPresentationSupportKHR().raw() }
+    if name == "vkGetPhysicalDeviceWaylandPresentationSupportKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceWaylandPresentationSupportKHR().raw() }
+    if name == "vkGetPhysicalDeviceVideoCapabilitiesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceVideoCapabilitiesKHR().raw() }
+    if name == "vkGetPhysicalDeviceVideoFormatPropertiesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceVideoFormatPropertiesKHR().raw() }
+    if name == "vkGetPhysicalDeviceExternalImageFormatPropertiesNV" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceExternalImageFormatPropertiesNV().raw() }
+    if name == "vkGetPhysicalDeviceFeatures2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceFeatures2KHR().raw() }
+    if name == "vkGetPhysicalDeviceProperties2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceProperties2KHR().raw() }
+    if name == "vkGetPhysicalDeviceFormatProperties2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceFormatProperties2KHR().raw() }
+    if name == "vkGetPhysicalDeviceImageFormatProperties2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceImageFormatProperties2KHR().raw() }
+    if name == "vkGetPhysicalDeviceQueueFamilyProperties2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceQueueFamilyProperties2KHR().raw() }
+    if name == "vkGetPhysicalDeviceMemoryProperties2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceMemoryProperties2KHR().raw() }
+    if name == "vkGetPhysicalDeviceSparseImageFormatProperties2KHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSparseImageFormatProperties2KHR().raw() }
+    if name == "vkGetPhysicalDeviceExternalBufferPropertiesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceExternalBufferPropertiesKHR().raw() }
+    if name == "vkGetPhysicalDeviceExternalSemaphorePropertiesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR().raw() }
+    if name == "vkReleaseDisplayEXT" { return SelfVkSyms.sym_blood_term_vkReleaseDisplayEXT().raw() }
+    if name == "vkAcquireXlibDisplayEXT" { return SelfVkSyms.sym_blood_term_vkAcquireXlibDisplayEXT().raw() }
+    if name == "vkGetRandROutputDisplayEXT" { return SelfVkSyms.sym_blood_term_vkGetRandROutputDisplayEXT().raw() }
+    if name == "vkGetPhysicalDeviceExternalFencePropertiesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceExternalFencePropertiesKHR().raw() }
+    if name == "vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR" { return SelfVkSyms.sym_blood_term_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR().raw() }
+    if name == "vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR().raw() }
+    if name == "vkGetPhysicalDeviceDescriptorSizeEXT" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceDescriptorSizeEXT().raw() }
+    if name == "vkGetPhysicalDeviceMultisamplePropertiesEXT" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceMultisamplePropertiesEXT().raw() }
+    if name == "vkGetPhysicalDeviceCalibrateableTimeDomainsEXT" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT().raw() }
+    if name == "vkGetPhysicalDeviceFragmentShadingRatesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceFragmentShadingRatesKHR().raw() }
+    if name == "vkGetPhysicalDeviceToolPropertiesEXT" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceToolPropertiesEXT().raw() }
+    if name == "vkGetPhysicalDeviceCooperativeMatrixPropertiesNV" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV().raw() }
+    if name == "vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV().raw() }
+    if name == "vkAcquireDrmDisplayEXT" { return SelfVkSyms.sym_blood_term_vkAcquireDrmDisplayEXT().raw() }
+    if name == "vkGetDrmDisplayEXT" { return SelfVkSyms.sym_blood_term_vkGetDrmDisplayEXT().raw() }
+    if name == "vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR().raw() }
+    if name == "vkGetPhysicalDeviceExternalTensorPropertiesARM" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceExternalTensorPropertiesARM().raw() }
+    if name == "vkGetPhysicalDeviceOpticalFlowImageFormatsNV" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceOpticalFlowImageFormatsNV().raw() }
+    if name == "vkGetPhysicalDeviceCooperativeVectorPropertiesNV" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceCooperativeVectorPropertiesNV().raw() }
+    if name == "vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR().raw() }
+    if name == "vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM().raw() }
+    if name == "vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM().raw() }
+    if name == "vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM().raw() }
+    if name == "vkGetPhysicalDeviceCalibrateableTimeDomainsKHR" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR().raw() }
+    if name == "vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV().raw() }
+    if name == "vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM" { return SelfVkSyms.sym_blood_term_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM().raw() }
+    if name == "vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM" { return SelfVkSyms.sym_blood_term_vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM().raw() }
+    if name == "vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM().raw() }
+    if name == "vkGetPhysicalDeviceCooperativeMatrixProperties2EXT" { return SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT().raw() }
+    0u64
+}
+
+pub fn lookup_dev_term_sym(name: str) -> u64 needs { SelfVkSyms } {
+    if name == "vkCreateSwapchainKHR" { return SelfVkSyms.sym_blood_term_vkCreateSwapchainKHR().raw() }
+    if name == "vkCreateSharedSwapchainsKHR" { return SelfVkSyms.sym_blood_term_vkCreateSharedSwapchainsKHR().raw() }
+    if name == "vkGetDeviceGroupSurfacePresentModesKHR" { return SelfVkSyms.sym_blood_term_vkGetDeviceGroupSurfacePresentModesKHR().raw() }
+    if name == "vkSetDebugUtilsObjectNameEXT" { return SelfVkSyms.sym_blood_term_vkSetDebugUtilsObjectNameEXT().raw() }
+    if name == "vkSetDebugUtilsObjectTagEXT" { return SelfVkSyms.sym_blood_term_vkSetDebugUtilsObjectTagEXT().raw() }
+    if name == "vkDebugMarkerSetObjectNameEXT" { return SelfVkSyms.sym_blood_term_vkDebugMarkerSetObjectNameEXT().raw() }
+    if name == "vkDebugMarkerSetObjectTagEXT" { return SelfVkSyms.sym_blood_term_vkDebugMarkerSetObjectTagEXT().raw() }
+    if name == "vkGetDeviceProcAddr" { return SelfVkSyms.sym_blood_term_gdpa().raw() }
     0u64
 }

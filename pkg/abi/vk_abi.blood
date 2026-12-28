@@ -3,6 +3,7 @@ namespace vkblood.abi
 // Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk
 // Covers Vulkan 1.0, 1.1, 1.2, and 1.3 core constants, enums, and @repr(C) structs.
 
+pub const VK_HEADER_VERSION: u32 = 363u32
 pub const VK_ATTACHMENT_UNUSED: u32 = 4294967295u32
 pub const VK_COMPRESSED_TRIANGLE_FORMAT_DGF1_BYTE_ALIGNMENT_AMDX: u32 = 128u32
 pub const VK_COMPRESSED_TRIANGLE_FORMAT_DGF1_BYTE_STRIDE_AMDX: u32 = 128u32

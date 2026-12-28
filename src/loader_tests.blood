@@ -1,0 +1,39 @@
+namespace blood_vulkan
+
+test "layer_and_driver_filters_follow_the_loader_globs" {
+    assert filter_matches(["*validation*"], "VK_LAYER_KHRONOS_validation")
+    assert filter_matches(["nvidia*", "lvp_icd.json"], "lvp_icd.json")
+    assert !filter_matches(["*.x86.json"], "radeon_icd.x86_64.json")
+    let implicit = FoundLayer { layer: LayerManifestInner { name: "VK_LAYER_A" }, implicit: true }
+    assert layer_matches(["~implicit~"], implicit)
+    assert !layer_matches(["~explicit~"], implicit)
+}
+
+test "relative_library_paths_resolve_from_the_manifest" {
+    assert resolve_library("/etc/vulkan/icd.d/a.json", "../lib/libvk.so") == "/etc/vulkan/icd.d/../lib/libvk.so"
+    assert resolve_library("/etc/vulkan/icd.d/a.json", "libvk.so") == "libvk.so"
+    assert resolve_library("/etc/vulkan/icd.d/a.json", "/opt/libvk.so") == "/opt/libvk.so"
+}
+
+test "a_requested_layer_that_is_not_installed_is_an_error" {
+    provide { std.mem.Arena } { provide { CLibMem } { provide { std.Unsafe } {
+        assert layers_to_load(["VK_LAYER_BLOOD_not_installed"], 0u32).is_none()
+    } } }
+}
+
+test "older_results_fill_the_newer_structs_without_passing_the_callers_room" {
+    provide { CLibMem } { provide { std.Unsafe } {
+        let sc = CScratch.new()
+        defer sc.free_all()
+        let count = sc.put(2u32)
+        let out = sc.put_slice([VkSurfaceFormat2KHR { surfaceFormat: VkSurfaceFormatKHR { format: 7u32, colorSpace: 7u32 } }; 3])
+        let old = older_list(mut sc, count, out, std.mem.size_of<VkSurfaceFormatKHR>())
+        std.ffi.MutPtr.from_raw<VkSurfaceFormatKHR>(old.ptr).write_at(1u64, VkSurfaceFormatKHR { format: 44u32, colorSpace: 1u32 })
+        std.ffi.MutPtr.from_raw<u32>(count).write(3u32)
+        assert widen_list(VK_SUCCESS, old, count, out, std.mem.size_of<VkSurfaceFormat2KHR>()) == VK_SUCCESS
+        let formats = std.ffi.Ptr.from_raw<VkSurfaceFormat2KHR>(out)
+        assert formats.read_at(1u64).sType == 1000119002u32
+        assert formats.read_at(1u64).surfaceFormat.format == 44u32
+        assert formats.read_at(2u64).surfaceFormat.format == 7u32
+    } }
+}

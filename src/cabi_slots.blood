@@ -3,30 +3,74 @@ namespace blood_vulkan
 // Dispatch table u64 slot offsets (generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk)
 
 pub const INST_SLOT_vkDestroyInstance: u64 = 1u64
-pub const INST_SLOT_vkEnumeratePhysicalDevices: u64 = 2u64
-pub const INST_SLOT_vkEnumerateDeviceExtensionProperties: u64 = 11u64
-pub const INST_SLOT_vkEnumeratePhysicalDeviceGroups: u64 = 14u64
-pub const INST_SLOT_vkEnumeratePhysicalDeviceGroupsKHR: u64 = 55u64
 pub const INST_SLOT_vkCreateDevice: u64 = 10u64
-pub const INST_SLOT_vkGetDeviceProcAddr: u64 = 9u64
+pub const INST_SLOT_vkEnumerateDeviceLayerProperties: u64 = 12u64
+pub const INST_SLOT_vkEnumeratePhysicalDevices: u64 = 2u64
+pub const INST_SLOT_vkEnumeratePhysicalDeviceGroups: u64 = 14u64
+pub const INST_SLOT_vkEnumeratePhysicalDeviceGroupsKHR: u64 = 58u64
+pub const INST_SLOT_vkEnumerateDeviceExtensionProperties: u64 = 11u64
 pub const INST_SLOT_vkCreateWaylandSurfaceKHR: u64 = 43u64
 pub const INST_SLOT_vkCreateXcbSurfaceKHR: u64 = 41u64
 pub const INST_SLOT_vkCreateXlibSurfaceKHR: u64 = 39u64
-pub const INST_SLOT_vkCreateHeadlessSurfaceEXT: u64 = 70u64
+pub const INST_SLOT_vkCreateHeadlessSurfaceEXT: u64 = 84u64
+pub const INST_SLOT_vkCreateDisplayPlaneSurfaceKHR: u64 = 38u64
 pub const INST_SLOT_vkDestroySurfaceKHR: u64 = 26u64
 pub const INST_SLOT_vkGetPhysicalDeviceSurfaceSupportKHR: u64 = 27u64
 pub const INST_SLOT_vkGetPhysicalDeviceSurfaceCapabilitiesKHR: u64 = 28u64
 pub const INST_SLOT_vkGetPhysicalDeviceSurfaceFormatsKHR: u64 = 29u64
 pub const INST_SLOT_vkGetPhysicalDeviceSurfacePresentModesKHR: u64 = 30u64
-pub const INST_SLOT_vkGetPhysicalDeviceSurfaceCapabilities2KHR: u64 = 60u64
-pub const INST_SLOT_vkGetPhysicalDeviceSurfaceCapabilities2EXT: u64 = 58u64
-pub const INST_SLOT_vkGetPhysicalDeviceSurfaceFormats2KHR: u64 = 61u64
+pub const INST_SLOT_vkGetPhysicalDeviceSurfaceCapabilities2KHR: u64 = 68u64
+pub const INST_SLOT_vkGetPhysicalDeviceSurfaceCapabilities2EXT: u64 = 64u64
+pub const INST_SLOT_vkGetPhysicalDeviceSurfaceFormats2KHR: u64 = 69u64
+pub const INST_SLOT_vkGetPhysicalDevicePresentRectanglesKHR: u64 = 31u64
+pub const INST_SLOT_vkGetPhysicalDeviceDisplayProperties2KHR: u64 = 70u64
+pub const INST_SLOT_vkGetPhysicalDeviceDisplayPlaneProperties2KHR: u64 = 71u64
+pub const INST_SLOT_vkGetDisplayModeProperties2KHR: u64 = 72u64
+pub const INST_SLOT_vkGetDisplayPlaneCapabilities2KHR: u64 = 73u64
+pub const INST_SLOT_vkCreateDebugUtilsMessengerEXT: u64 = 74u64
+pub const INST_SLOT_vkDestroyDebugUtilsMessengerEXT: u64 = 75u64
+pub const INST_SLOT_vkSubmitDebugUtilsMessageEXT: u64 = 76u64
+pub const INST_SLOT_vkCreateDebugReportCallbackEXT: u64 = 45u64
+pub const INST_SLOT_vkDestroyDebugReportCallbackEXT: u64 = 46u64
+pub const INST_SLOT_vkDebugReportMessageEXT: u64 = 47u64
+pub const DEV_SLOT_vkCreateSwapchainKHR: u64 = 204u64
+pub const DEV_SLOT_vkCreateSharedSwapchainsKHR: u64 = 212u64
+pub const DEV_SLOT_vkGetDeviceGroupSurfacePresentModesKHR: u64 = 210u64
+pub const DEV_SLOT_vkSetDebugUtilsObjectNameEXT: u64 = 284u64
+pub const DEV_SLOT_vkSetDebugUtilsObjectTagEXT: u64 = 285u64
+pub const DEV_SLOT_vkDebugMarkerSetObjectNameEXT: u64 = 214u64
+pub const DEV_SLOT_vkDebugMarkerSetObjectTagEXT: u64 = 213u64
+pub const INST_SLOT_vkGetDeviceProcAddr: u64 = 9u64
 pub const DEV_SLOT_vkDestroyDevice: u64 = 18u64
 pub const DEV_SLOT_vkGetDeviceQueue: u64 = 19u64
 pub const DEV_SLOT_vkGetDeviceQueue2: u64 = 131u64
 pub const DEV_SLOT_vkAllocateCommandBuffers: u64 = 16u64
-pub const DEV_SLOT_vkCreateSwapchainKHR: u64 = 204u64
-pub const INST_DISP_SLOTS: u64 = 71u64
-pub const DEV_DISP_SLOTS: u64 = 254u64
-pub const INST_LAYER_COUNT_OFF: u64 = 588u64
-pub const DEV_GDPA_OFF: u64 = 2032u64
+pub const INST_DISP_SLOTS: u64 = 101u64
+pub const DEV_DISP_SLOTS: u64 = 691u64
+pub const INST_EXTS_OFF: u64 = 824u64
+pub const DEV_GDPA_OFF: u64 = 5528u64
+
+// Bit in BloodInstanceObj.enabled_exts for each instance extension that adds commands.
+pub fn instance_ext_bit(name: str) -> u64 {
+    if name == "VK_KHR_surface" { return 1u64 }
+    if name == "VK_KHR_display" { return 2u64 }
+    if name == "VK_KHR_xlib_surface" { return 4u64 }
+    if name == "VK_KHR_xcb_surface" { return 8u64 }
+    if name == "VK_KHR_wayland_surface" { return 16u64 }
+    if name == "VK_EXT_debug_report" { return 32u64 }
+    if name == "VK_NV_external_memory_capabilities" { return 64u64 }
+    if name == "VK_KHR_get_physical_device_properties2" { return 128u64 }
+    if name == "VK_KHR_device_group_creation" { return 256u64 }
+    if name == "VK_KHR_external_memory_capabilities" { return 512u64 }
+    if name == "VK_KHR_external_semaphore_capabilities" { return 1024u64 }
+    if name == "VK_EXT_direct_mode_display" { return 2048u64 }
+    if name == "VK_EXT_acquire_xlib_display" { return 4096u64 }
+    if name == "VK_EXT_display_surface_counter" { return 8192u64 }
+    if name == "VK_KHR_external_fence_capabilities" { return 16384u64 }
+    if name == "VK_KHR_get_surface_capabilities2" { return 32768u64 }
+    if name == "VK_KHR_get_display_properties2" { return 65536u64 }
+    if name == "VK_EXT_debug_utils" { return 131072u64 }
+    if name == "VK_EXT_headless_surface" { return 262144u64 }
+    if name == "VK_EXT_acquire_drm_display" { return 524288u64 }
+    0u64
+}

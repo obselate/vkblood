@@ -1,0 +1,481 @@
+namespace blood_vulkan
+
+// Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk
+// Bottom of the layer chain for physical device commands: calls the driver that owns the device.
+
+@c_fn("blood_term_vkGetPhysicalDeviceFeatures")
+pub fn blood_term_vkGetPhysicalDeviceFeatures(physicalDevice: u64, pFeatures: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceFeatures(pd_proc(physicalDevice, 3u64), physicalDevice, pFeatures)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceFormatProperties")
+pub fn blood_term_vkGetPhysicalDeviceFormatProperties(physicalDevice: u64, format: u32, pFormatProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceFormatProperties(pd_proc(physicalDevice, 4u64), physicalDevice, format, pFormatProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceImageFormatProperties")
+pub fn blood_term_vkGetPhysicalDeviceImageFormatProperties(physicalDevice: u64, format: u32, r#type: u32, tiling: u32, usage: u32, flags: u32, pImageFormatProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceImageFormatProperties(pd_proc(physicalDevice, 5u64), physicalDevice, format, r#type, tiling, usage, flags, pImageFormatProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceProperties")
+pub fn blood_term_vkGetPhysicalDeviceProperties(physicalDevice: u64, pProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceProperties(pd_proc(physicalDevice, 6u64), physicalDevice, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceQueueFamilyProperties")
+pub fn blood_term_vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice: u64, pQueueFamilyPropertyCount: u64, pQueueFamilyProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceQueueFamilyProperties(pd_proc(physicalDevice, 7u64), physicalDevice, pQueueFamilyPropertyCount, pQueueFamilyProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceMemoryProperties")
+pub fn blood_term_vkGetPhysicalDeviceMemoryProperties(physicalDevice: u64, pMemoryProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceMemoryProperties(pd_proc(physicalDevice, 8u64), physicalDevice, pMemoryProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceSparseImageFormatProperties")
+pub fn blood_term_vkGetPhysicalDeviceSparseImageFormatProperties(physicalDevice: u64, format: u32, r#type: u32, samples: u32, usage: u32, tiling: u32, pPropertyCount: u64, pProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceSparseImageFormatProperties(pd_proc(physicalDevice, 13u64), physicalDevice, format, r#type, samples, usage, tiling, pPropertyCount, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceFeatures2")
+pub fn blood_term_vkGetPhysicalDeviceFeatures2(physicalDevice: u64, pFeatures: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceFeatures2(pd_proc(physicalDevice, 15u64), physicalDevice, pFeatures)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceProperties2")
+pub fn blood_term_vkGetPhysicalDeviceProperties2(physicalDevice: u64, pProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceProperties2(pd_proc(physicalDevice, 16u64), physicalDevice, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceFormatProperties2")
+pub fn blood_term_vkGetPhysicalDeviceFormatProperties2(physicalDevice: u64, format: u32, pFormatProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceFormatProperties2(pd_proc(physicalDevice, 17u64), physicalDevice, format, pFormatProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceImageFormatProperties2")
+pub fn blood_term_vkGetPhysicalDeviceImageFormatProperties2(physicalDevice: u64, pImageFormatInfo: u64, pImageFormatProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceImageFormatProperties2(pd_proc(physicalDevice, 18u64), physicalDevice, pImageFormatInfo, pImageFormatProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceQueueFamilyProperties2")
+pub fn blood_term_vkGetPhysicalDeviceQueueFamilyProperties2(physicalDevice: u64, pQueueFamilyPropertyCount: u64, pQueueFamilyProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceQueueFamilyProperties2(pd_proc(physicalDevice, 19u64), physicalDevice, pQueueFamilyPropertyCount, pQueueFamilyProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceMemoryProperties2")
+pub fn blood_term_vkGetPhysicalDeviceMemoryProperties2(physicalDevice: u64, pMemoryProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceMemoryProperties2(pd_proc(physicalDevice, 20u64), physicalDevice, pMemoryProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceSparseImageFormatProperties2")
+pub fn blood_term_vkGetPhysicalDeviceSparseImageFormatProperties2(physicalDevice: u64, pFormatInfo: u64, pPropertyCount: u64, pProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceSparseImageFormatProperties2(pd_proc(physicalDevice, 21u64), physicalDevice, pFormatInfo, pPropertyCount, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceExternalBufferProperties")
+pub fn blood_term_vkGetPhysicalDeviceExternalBufferProperties(physicalDevice: u64, pExternalBufferInfo: u64, pExternalBufferProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceExternalBufferProperties(pd_proc(physicalDevice, 22u64), physicalDevice, pExternalBufferInfo, pExternalBufferProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceExternalFenceProperties")
+pub fn blood_term_vkGetPhysicalDeviceExternalFenceProperties(physicalDevice: u64, pExternalFenceInfo: u64, pExternalFenceProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceExternalFenceProperties(pd_proc(physicalDevice, 23u64), physicalDevice, pExternalFenceInfo, pExternalFenceProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceExternalSemaphoreProperties")
+pub fn blood_term_vkGetPhysicalDeviceExternalSemaphoreProperties(physicalDevice: u64, pExternalSemaphoreInfo: u64, pExternalSemaphoreProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceExternalSemaphoreProperties(pd_proc(physicalDevice, 24u64), physicalDevice, pExternalSemaphoreInfo, pExternalSemaphoreProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceToolProperties")
+pub fn blood_term_vkGetPhysicalDeviceToolProperties(physicalDevice: u64, pToolCount: u64, pToolProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceToolProperties(pd_proc(physicalDevice, 25u64), physicalDevice, pToolCount, pToolProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceDisplayPropertiesKHR")
+pub fn blood_term_vkGetPhysicalDeviceDisplayPropertiesKHR(physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceDisplayPropertiesKHR(pd_proc(physicalDevice, 32u64), physicalDevice, pPropertyCount, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceDisplayPlanePropertiesKHR")
+pub fn blood_term_vkGetPhysicalDeviceDisplayPlanePropertiesKHR(physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceDisplayPlanePropertiesKHR(pd_proc(physicalDevice, 33u64), physicalDevice, pPropertyCount, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetDisplayPlaneSupportedDisplaysKHR")
+pub fn blood_term_vkGetDisplayPlaneSupportedDisplaysKHR(physicalDevice: u64, planeIndex: u32, pDisplayCount: u64, pDisplays: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetDisplayPlaneSupportedDisplaysKHR(pd_proc(physicalDevice, 34u64), physicalDevice, planeIndex, pDisplayCount, pDisplays)
+    } } }
+}
+
+@c_fn("blood_term_vkGetDisplayModePropertiesKHR")
+pub fn blood_term_vkGetDisplayModePropertiesKHR(physicalDevice: u64, display: u64, pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetDisplayModePropertiesKHR(pd_proc(physicalDevice, 35u64), physicalDevice, display, pPropertyCount, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkCreateDisplayModeKHR")
+pub fn blood_term_vkCreateDisplayModeKHR(physicalDevice: u64, display: u64, pCreateInfo: u64, pAllocator: u64, pMode: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkCreateDisplayModeKHR(pd_proc(physicalDevice, 36u64), physicalDevice, display, pCreateInfo, pAllocator, pMode)
+    } } }
+}
+
+@c_fn("blood_term_vkGetDisplayPlaneCapabilitiesKHR")
+pub fn blood_term_vkGetDisplayPlaneCapabilitiesKHR(physicalDevice: u64, mode: u64, planeIndex: u32, pCapabilities: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetDisplayPlaneCapabilitiesKHR(pd_proc(physicalDevice, 37u64), physicalDevice, mode, planeIndex, pCapabilities)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceXlibPresentationSupportKHR")
+pub fn blood_term_vkGetPhysicalDeviceXlibPresentationSupportKHR(physicalDevice: u64, queueFamilyIndex: u32, dpy: u64, visualID: u64) -> u32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceXlibPresentationSupportKHR(pd_proc(physicalDevice, 40u64), physicalDevice, queueFamilyIndex, dpy, visualID)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceXcbPresentationSupportKHR")
+pub fn blood_term_vkGetPhysicalDeviceXcbPresentationSupportKHR(physicalDevice: u64, queueFamilyIndex: u32, connection: u64, visual_id: u32) -> u32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceXcbPresentationSupportKHR(pd_proc(physicalDevice, 42u64), physicalDevice, queueFamilyIndex, connection, visual_id)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceWaylandPresentationSupportKHR")
+pub fn blood_term_vkGetPhysicalDeviceWaylandPresentationSupportKHR(physicalDevice: u64, queueFamilyIndex: u32, display: u64) -> u32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceWaylandPresentationSupportKHR(pd_proc(physicalDevice, 44u64), physicalDevice, queueFamilyIndex, display)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceVideoCapabilitiesKHR")
+pub fn blood_term_vkGetPhysicalDeviceVideoCapabilitiesKHR(physicalDevice: u64, pVideoProfile: u64, pCapabilities: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceVideoCapabilitiesKHR(pd_proc(physicalDevice, 48u64), physicalDevice, pVideoProfile, pCapabilities)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceVideoFormatPropertiesKHR")
+pub fn blood_term_vkGetPhysicalDeviceVideoFormatPropertiesKHR(physicalDevice: u64, pVideoFormatInfo: u64, pVideoFormatPropertyCount: u64, pVideoFormatProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceVideoFormatPropertiesKHR(pd_proc(physicalDevice, 49u64), physicalDevice, pVideoFormatInfo, pVideoFormatPropertyCount, pVideoFormatProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceExternalImageFormatPropertiesNV")
+pub fn blood_term_vkGetPhysicalDeviceExternalImageFormatPropertiesNV(physicalDevice: u64, format: u32, r#type: u32, tiling: u32, usage: u32, flags: u32, externalHandleType: u32, pExternalImageFormatProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceExternalImageFormatPropertiesNV(pd_proc(physicalDevice, 50u64), physicalDevice, format, r#type, tiling, usage, flags, externalHandleType, pExternalImageFormatProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceFeatures2KHR")
+pub fn blood_term_vkGetPhysicalDeviceFeatures2KHR(physicalDevice: u64, pFeatures: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceFeatures2KHR(pd_proc(physicalDevice, 51u64), physicalDevice, pFeatures)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceProperties2KHR")
+pub fn blood_term_vkGetPhysicalDeviceProperties2KHR(physicalDevice: u64, pProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceProperties2KHR(pd_proc(physicalDevice, 52u64), physicalDevice, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceFormatProperties2KHR")
+pub fn blood_term_vkGetPhysicalDeviceFormatProperties2KHR(physicalDevice: u64, format: u32, pFormatProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceFormatProperties2KHR(pd_proc(physicalDevice, 53u64), physicalDevice, format, pFormatProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceImageFormatProperties2KHR")
+pub fn blood_term_vkGetPhysicalDeviceImageFormatProperties2KHR(physicalDevice: u64, pImageFormatInfo: u64, pImageFormatProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceImageFormatProperties2KHR(pd_proc(physicalDevice, 54u64), physicalDevice, pImageFormatInfo, pImageFormatProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceQueueFamilyProperties2KHR")
+pub fn blood_term_vkGetPhysicalDeviceQueueFamilyProperties2KHR(physicalDevice: u64, pQueueFamilyPropertyCount: u64, pQueueFamilyProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceQueueFamilyProperties2KHR(pd_proc(physicalDevice, 55u64), physicalDevice, pQueueFamilyPropertyCount, pQueueFamilyProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceMemoryProperties2KHR")
+pub fn blood_term_vkGetPhysicalDeviceMemoryProperties2KHR(physicalDevice: u64, pMemoryProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceMemoryProperties2KHR(pd_proc(physicalDevice, 56u64), physicalDevice, pMemoryProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceSparseImageFormatProperties2KHR")
+pub fn blood_term_vkGetPhysicalDeviceSparseImageFormatProperties2KHR(physicalDevice: u64, pFormatInfo: u64, pPropertyCount: u64, pProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceSparseImageFormatProperties2KHR(pd_proc(physicalDevice, 57u64), physicalDevice, pFormatInfo, pPropertyCount, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceExternalBufferPropertiesKHR")
+pub fn blood_term_vkGetPhysicalDeviceExternalBufferPropertiesKHR(physicalDevice: u64, pExternalBufferInfo: u64, pExternalBufferProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceExternalBufferPropertiesKHR(pd_proc(physicalDevice, 59u64), physicalDevice, pExternalBufferInfo, pExternalBufferProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR")
+pub fn blood_term_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR(physicalDevice: u64, pExternalSemaphoreInfo: u64, pExternalSemaphoreProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceExternalSemaphorePropertiesKHR(pd_proc(physicalDevice, 60u64), physicalDevice, pExternalSemaphoreInfo, pExternalSemaphoreProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkReleaseDisplayEXT")
+pub fn blood_term_vkReleaseDisplayEXT(physicalDevice: u64, display: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkReleaseDisplayEXT(pd_proc(physicalDevice, 61u64), physicalDevice, display)
+    } } }
+}
+
+@c_fn("blood_term_vkAcquireXlibDisplayEXT")
+pub fn blood_term_vkAcquireXlibDisplayEXT(physicalDevice: u64, dpy: u64, display: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkAcquireXlibDisplayEXT(pd_proc(physicalDevice, 62u64), physicalDevice, dpy, display)
+    } } }
+}
+
+@c_fn("blood_term_vkGetRandROutputDisplayEXT")
+pub fn blood_term_vkGetRandROutputDisplayEXT(physicalDevice: u64, dpy: u64, rrOutput: u64, pDisplay: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetRandROutputDisplayEXT(pd_proc(physicalDevice, 63u64), physicalDevice, dpy, rrOutput, pDisplay)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceExternalFencePropertiesKHR")
+pub fn blood_term_vkGetPhysicalDeviceExternalFencePropertiesKHR(physicalDevice: u64, pExternalFenceInfo: u64, pExternalFenceProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceExternalFencePropertiesKHR(pd_proc(physicalDevice, 65u64), physicalDevice, pExternalFenceInfo, pExternalFenceProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR")
+pub fn blood_term_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR(physicalDevice: u64, queueFamilyIndex: u32, pCounterCount: u64, pCounters: u64, pCounterDescriptions: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR(pd_proc(physicalDevice, 66u64), physicalDevice, queueFamilyIndex, pCounterCount, pCounters, pCounterDescriptions)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR")
+pub fn blood_term_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR(physicalDevice: u64, pPerformanceQueryCreateInfo: u64, pNumPasses: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR(pd_proc(physicalDevice, 67u64), physicalDevice, pPerformanceQueryCreateInfo, pNumPasses)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceDescriptorSizeEXT")
+pub fn blood_term_vkGetPhysicalDeviceDescriptorSizeEXT(physicalDevice: u64, descriptorType: u32) -> u64 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceDescriptorSizeEXT(pd_proc(physicalDevice, 77u64), physicalDevice, descriptorType)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceMultisamplePropertiesEXT")
+pub fn blood_term_vkGetPhysicalDeviceMultisamplePropertiesEXT(physicalDevice: u64, samples: u32, pMultisampleProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceMultisamplePropertiesEXT(pd_proc(physicalDevice, 78u64), physicalDevice, samples, pMultisampleProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT")
+pub fn blood_term_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT(physicalDevice: u64, pTimeDomainCount: u64, pTimeDomains: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceCalibrateableTimeDomainsEXT(pd_proc(physicalDevice, 79u64), physicalDevice, pTimeDomainCount, pTimeDomains)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceFragmentShadingRatesKHR")
+pub fn blood_term_vkGetPhysicalDeviceFragmentShadingRatesKHR(physicalDevice: u64, pFragmentShadingRateCount: u64, pFragmentShadingRates: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceFragmentShadingRatesKHR(pd_proc(physicalDevice, 80u64), physicalDevice, pFragmentShadingRateCount, pFragmentShadingRates)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceToolPropertiesEXT")
+pub fn blood_term_vkGetPhysicalDeviceToolPropertiesEXT(physicalDevice: u64, pToolCount: u64, pToolProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceToolPropertiesEXT(pd_proc(physicalDevice, 81u64), physicalDevice, pToolCount, pToolProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV")
+pub fn blood_term_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV(physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceCooperativeMatrixPropertiesNV(pd_proc(physicalDevice, 82u64), physicalDevice, pPropertyCount, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV")
+pub fn blood_term_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV(physicalDevice: u64, pCombinationCount: u64, pCombinations: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV(pd_proc(physicalDevice, 83u64), physicalDevice, pCombinationCount, pCombinations)
+    } } }
+}
+
+@c_fn("blood_term_vkAcquireDrmDisplayEXT")
+pub fn blood_term_vkAcquireDrmDisplayEXT(physicalDevice: u64, drmFd: i32, display: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkAcquireDrmDisplayEXT(pd_proc(physicalDevice, 85u64), physicalDevice, drmFd, display)
+    } } }
+}
+
+@c_fn("blood_term_vkGetDrmDisplayEXT")
+pub fn blood_term_vkGetDrmDisplayEXT(physicalDevice: u64, drmFd: i32, connectorId: u32, display: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetDrmDisplayEXT(pd_proc(physicalDevice, 86u64), physicalDevice, drmFd, connectorId, display)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR")
+pub fn blood_term_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR(physicalDevice: u64, pQualityLevelInfo: u64, pQualityLevelProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR(pd_proc(physicalDevice, 87u64), physicalDevice, pQualityLevelInfo, pQualityLevelProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceExternalTensorPropertiesARM")
+pub fn blood_term_vkGetPhysicalDeviceExternalTensorPropertiesARM(physicalDevice: u64, pExternalTensorInfo: u64, pExternalTensorProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceExternalTensorPropertiesARM(pd_proc(physicalDevice, 88u64), physicalDevice, pExternalTensorInfo, pExternalTensorProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceOpticalFlowImageFormatsNV")
+pub fn blood_term_vkGetPhysicalDeviceOpticalFlowImageFormatsNV(physicalDevice: u64, pOpticalFlowImageFormatInfo: u64, pFormatCount: u64, pImageFormatProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceOpticalFlowImageFormatsNV(pd_proc(physicalDevice, 89u64), physicalDevice, pOpticalFlowImageFormatInfo, pFormatCount, pImageFormatProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceCooperativeVectorPropertiesNV")
+pub fn blood_term_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceCooperativeVectorPropertiesNV(pd_proc(physicalDevice, 90u64), physicalDevice, pPropertyCount, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR")
+pub fn blood_term_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR(physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR(pd_proc(physicalDevice, 91u64), physicalDevice, pPropertyCount, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM")
+pub fn blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM(physicalDevice: u64, queueFamilyIndex: u32, pQueueFamilyDataGraphPropertyCount: u64, pQueueFamilyDataGraphProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM(pd_proc(physicalDevice, 92u64), physicalDevice, queueFamilyIndex, pQueueFamilyDataGraphPropertyCount, pQueueFamilyDataGraphProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM")
+pub fn blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM(physicalDevice: u64, pQueueFamilyDataGraphProcessingEngineInfo: u64, pQueueFamilyDataGraphProcessingEngineProperties: u64) {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM(pd_proc(physicalDevice, 93u64), physicalDevice, pQueueFamilyDataGraphProcessingEngineInfo, pQueueFamilyDataGraphProcessingEngineProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM")
+pub fn blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM(physicalDevice: u64, queueFamilyIndex: u32, pQueueFamilyDataGraphProperties: u64, pProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM(pd_proc(physicalDevice, 94u64), physicalDevice, queueFamilyIndex, pQueueFamilyDataGraphProperties, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR")
+pub fn blood_term_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR(physicalDevice: u64, pTimeDomainCount: u64, pTimeDomains: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceCalibrateableTimeDomainsKHR(pd_proc(physicalDevice, 95u64), physicalDevice, pTimeDomainCount, pTimeDomains)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV")
+pub fn blood_term_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV(physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV(pd_proc(physicalDevice, 96u64), physicalDevice, pPropertyCount, pProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM")
+pub fn blood_term_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM(physicalDevice: u64, queueFamilyIndex: u32, pCounterCount: u64, pCounters: u64, pCounterDescriptions: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM(pd_proc(physicalDevice, 97u64), physicalDevice, queueFamilyIndex, pCounterCount, pCounters, pCounterDescriptions)
+    } } }
+}
+
+@c_fn("blood_term_vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM")
+pub fn blood_term_vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM(physicalDevice: u64, pDescriptionCount: u64, pDescriptions: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM(pd_proc(physicalDevice, 98u64), physicalDevice, pDescriptionCount, pDescriptions)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM")
+pub fn blood_term_vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM(physicalDevice: u64, queueFamilyIndex: u32, pQueueFamilyDataGraphProperties: u64, pOpticalFlowImageFormatInfo: u64, pFormatCount: u64, pImageFormatProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM(pd_proc(physicalDevice, 99u64), physicalDevice, queueFamilyIndex, pQueueFamilyDataGraphProperties, pOpticalFlowImageFormatInfo, pFormatCount, pImageFormatProperties)
+    } } }
+}
+
+@c_fn("blood_term_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT")
+pub fn blood_term_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT(physicalDevice: u64, pCooperativeMatrixInfo: u64, pPropertyCount: u64, pProperties: u64) -> i32 {
+    provide { LoaderCacheSys } { provide { std.Unsafe } { provide { VkIcdDispatch } {
+        VkIcdDispatch.vkGetPhysicalDeviceCooperativeMatrixProperties2EXT(pd_proc(physicalDevice, 100u64), physicalDevice, pCooperativeMatrixInfo, pPropertyCount, pProperties)
+    } } }
+}
+

@@ -53,6 +53,9 @@ pub struct VkInstanceDispatch {
     pub vkCreateDebugReportCallbackEXT: u64 = 0u64
     pub vkDestroyDebugReportCallbackEXT: u64 = 0u64
     pub vkDebugReportMessageEXT: u64 = 0u64
+    pub vkGetPhysicalDeviceVideoCapabilitiesKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceVideoFormatPropertiesKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceExternalImageFormatPropertiesNV: u64 = 0u64
     pub vkGetPhysicalDeviceFeatures2KHR: u64 = 0u64
     pub vkGetPhysicalDeviceProperties2KHR: u64 = 0u64
     pub vkGetPhysicalDeviceFormatProperties2KHR: u64 = 0u64
@@ -63,8 +66,13 @@ pub struct VkInstanceDispatch {
     pub vkEnumeratePhysicalDeviceGroupsKHR: u64 = 0u64
     pub vkGetPhysicalDeviceExternalBufferPropertiesKHR: u64 = 0u64
     pub vkGetPhysicalDeviceExternalSemaphorePropertiesKHR: u64 = 0u64
+    pub vkReleaseDisplayEXT: u64 = 0u64
+    pub vkAcquireXlibDisplayEXT: u64 = 0u64
+    pub vkGetRandROutputDisplayEXT: u64 = 0u64
     pub vkGetPhysicalDeviceSurfaceCapabilities2EXT: u64 = 0u64
     pub vkGetPhysicalDeviceExternalFencePropertiesKHR: u64 = 0u64
+    pub vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR: u64 = 0u64
     pub vkGetPhysicalDeviceSurfaceCapabilities2KHR: u64 = 0u64
     pub vkGetPhysicalDeviceSurfaceFormats2KHR: u64 = 0u64
     pub vkGetPhysicalDeviceDisplayProperties2KHR: u64 = 0u64
@@ -74,8 +82,30 @@ pub struct VkInstanceDispatch {
     pub vkCreateDebugUtilsMessengerEXT: u64 = 0u64
     pub vkDestroyDebugUtilsMessengerEXT: u64 = 0u64
     pub vkSubmitDebugUtilsMessageEXT: u64 = 0u64
+    pub vkGetPhysicalDeviceDescriptorSizeEXT: u64 = 0u64
+    pub vkGetPhysicalDeviceMultisamplePropertiesEXT: u64 = 0u64
+    pub vkGetPhysicalDeviceCalibrateableTimeDomainsEXT: u64 = 0u64
+    pub vkGetPhysicalDeviceFragmentShadingRatesKHR: u64 = 0u64
     pub vkGetPhysicalDeviceToolPropertiesEXT: u64 = 0u64
+    pub vkGetPhysicalDeviceCooperativeMatrixPropertiesNV: u64 = 0u64
+    pub vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV: u64 = 0u64
     pub vkCreateHeadlessSurfaceEXT: u64 = 0u64
+    pub vkAcquireDrmDisplayEXT: u64 = 0u64
+    pub vkGetDrmDisplayEXT: u64 = 0u64
+    pub vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceExternalTensorPropertiesARM: u64 = 0u64
+    pub vkGetPhysicalDeviceOpticalFlowImageFormatsNV: u64 = 0u64
+    pub vkGetPhysicalDeviceCooperativeVectorPropertiesNV: u64 = 0u64
+    pub vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM: u64 = 0u64
+    pub vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM: u64 = 0u64
+    pub vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM: u64 = 0u64
+    pub vkGetPhysicalDeviceCalibrateableTimeDomainsKHR: u64 = 0u64
+    pub vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV: u64 = 0u64
+    pub vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM: u64 = 0u64
+    pub vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM: u64 = 0u64
+    pub vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM: u64 = 0u64
+    pub vkGetPhysicalDeviceCooperativeMatrixProperties2EXT: u64 = 0u64
 }
 
 pub fn VkInstanceDispatch.load(gipa: u64, instance: u64) -> VkInstanceDispatch needs { VkIcdDispatch, std.mem.Arena } {
@@ -127,6 +157,9 @@ pub fn VkInstanceDispatch.load(gipa: u64, instance: u64) -> VkInstanceDispatch n
     d.vkCreateDebugReportCallbackEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkCreateDebugReportCallbackEXT"))
     d.vkDestroyDebugReportCallbackEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkDestroyDebugReportCallbackEXT"))
     d.vkDebugReportMessageEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkDebugReportMessageEXT"))
+    d.vkGetPhysicalDeviceVideoCapabilitiesKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceVideoCapabilitiesKHR"))
+    d.vkGetPhysicalDeviceVideoFormatPropertiesKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceVideoFormatPropertiesKHR"))
+    d.vkGetPhysicalDeviceExternalImageFormatPropertiesNV = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceExternalImageFormatPropertiesNV"))
     d.vkGetPhysicalDeviceFeatures2KHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceFeatures2KHR"))
     d.vkGetPhysicalDeviceProperties2KHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceProperties2KHR"))
     d.vkGetPhysicalDeviceFormatProperties2KHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceFormatProperties2KHR"))
@@ -137,8 +170,13 @@ pub fn VkInstanceDispatch.load(gipa: u64, instance: u64) -> VkInstanceDispatch n
     d.vkEnumeratePhysicalDeviceGroupsKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkEnumeratePhysicalDeviceGroupsKHR"))
     d.vkGetPhysicalDeviceExternalBufferPropertiesKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceExternalBufferPropertiesKHR"))
     d.vkGetPhysicalDeviceExternalSemaphorePropertiesKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceExternalSemaphorePropertiesKHR"))
+    d.vkReleaseDisplayEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkReleaseDisplayEXT"))
+    d.vkAcquireXlibDisplayEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkAcquireXlibDisplayEXT"))
+    d.vkGetRandROutputDisplayEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetRandROutputDisplayEXT"))
     d.vkGetPhysicalDeviceSurfaceCapabilities2EXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceSurfaceCapabilities2EXT"))
     d.vkGetPhysicalDeviceExternalFencePropertiesKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceExternalFencePropertiesKHR"))
+    d.vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR"))
+    d.vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR"))
     d.vkGetPhysicalDeviceSurfaceCapabilities2KHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceSurfaceCapabilities2KHR"))
     d.vkGetPhysicalDeviceSurfaceFormats2KHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceSurfaceFormats2KHR"))
     d.vkGetPhysicalDeviceDisplayProperties2KHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceDisplayProperties2KHR"))
@@ -148,8 +186,170 @@ pub fn VkInstanceDispatch.load(gipa: u64, instance: u64) -> VkInstanceDispatch n
     d.vkCreateDebugUtilsMessengerEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkCreateDebugUtilsMessengerEXT"))
     d.vkDestroyDebugUtilsMessengerEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkDestroyDebugUtilsMessengerEXT"))
     d.vkSubmitDebugUtilsMessageEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkSubmitDebugUtilsMessageEXT"))
+    d.vkGetPhysicalDeviceDescriptorSizeEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceDescriptorSizeEXT"))
+    d.vkGetPhysicalDeviceMultisamplePropertiesEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceMultisamplePropertiesEXT"))
+    d.vkGetPhysicalDeviceCalibrateableTimeDomainsEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceCalibrateableTimeDomainsEXT"))
+    d.vkGetPhysicalDeviceFragmentShadingRatesKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceFragmentShadingRatesKHR"))
     d.vkGetPhysicalDeviceToolPropertiesEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceToolPropertiesEXT"))
+    d.vkGetPhysicalDeviceCooperativeMatrixPropertiesNV = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceCooperativeMatrixPropertiesNV"))
+    d.vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV"))
     d.vkCreateHeadlessSurfaceEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkCreateHeadlessSurfaceEXT"))
+    d.vkAcquireDrmDisplayEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkAcquireDrmDisplayEXT"))
+    d.vkGetDrmDisplayEXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetDrmDisplayEXT"))
+    d.vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR"))
+    d.vkGetPhysicalDeviceExternalTensorPropertiesARM = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceExternalTensorPropertiesARM"))
+    d.vkGetPhysicalDeviceOpticalFlowImageFormatsNV = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceOpticalFlowImageFormatsNV"))
+    d.vkGetPhysicalDeviceCooperativeVectorPropertiesNV = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceCooperativeVectorPropertiesNV"))
+    d.vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR"))
+    d.vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM"))
+    d.vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM"))
+    d.vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM"))
+    d.vkGetPhysicalDeviceCalibrateableTimeDomainsKHR = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceCalibrateableTimeDomainsKHR"))
+    d.vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV"))
+    d.vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM"))
+    d.vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM"))
+    d.vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM"))
+    d.vkGetPhysicalDeviceCooperativeMatrixProperties2EXT = VkIcdDispatch.get_proc_addr(gipa, instance, std.ffi.cstr_static("vkGetPhysicalDeviceCooperativeMatrixProperties2EXT"))
+    d
+}
+
+// The table applications call through when no layer is active.
+pub fn with_instance_terminators(loaded: VkInstanceDispatch) -> VkInstanceDispatch needs { SelfVkSyms } {
+    let d = loaded
+    d.vkEnumeratePhysicalDevices = SelfVkSyms.sym_blood_term_vkEnumeratePhysicalDevices().raw()
+    d.vkEnumeratePhysicalDeviceGroups = SelfVkSyms.sym_blood_term_vkEnumeratePhysicalDeviceGroups().raw()
+    d.vkEnumeratePhysicalDeviceGroupsKHR = SelfVkSyms.sym_blood_term_vkEnumeratePhysicalDeviceGroupsKHR().raw()
+    d.vkEnumerateDeviceExtensionProperties = SelfVkSyms.sym_blood_term_vkEnumerateDeviceExtensionProperties().raw()
+    d.vkCreateWaylandSurfaceKHR = SelfVkSyms.sym_blood_term_vkCreateWaylandSurfaceKHR().raw()
+    d.vkCreateXcbSurfaceKHR = SelfVkSyms.sym_blood_term_vkCreateXcbSurfaceKHR().raw()
+    d.vkCreateXlibSurfaceKHR = SelfVkSyms.sym_blood_term_vkCreateXlibSurfaceKHR().raw()
+    d.vkCreateHeadlessSurfaceEXT = SelfVkSyms.sym_blood_term_vkCreateHeadlessSurfaceEXT().raw()
+    d.vkCreateDisplayPlaneSurfaceKHR = SelfVkSyms.sym_blood_term_vkCreateDisplayPlaneSurfaceKHR().raw()
+    d.vkDestroySurfaceKHR = SelfVkSyms.sym_blood_term_vkDestroySurfaceKHR().raw()
+    d.vkGetPhysicalDeviceSurfaceSupportKHR = SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceSupportKHR().raw()
+    d.vkGetPhysicalDeviceSurfaceCapabilitiesKHR = SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceCapabilitiesKHR().raw()
+    d.vkGetPhysicalDeviceSurfaceFormatsKHR = SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceFormatsKHR().raw()
+    d.vkGetPhysicalDeviceSurfacePresentModesKHR = SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfacePresentModesKHR().raw()
+    d.vkGetPhysicalDeviceSurfaceCapabilities2KHR = SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceCapabilities2KHR().raw()
+    d.vkGetPhysicalDeviceSurfaceCapabilities2EXT = SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceCapabilities2EXT().raw()
+    d.vkGetPhysicalDeviceSurfaceFormats2KHR = SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceSurfaceFormats2KHR().raw()
+    d.vkGetPhysicalDevicePresentRectanglesKHR = SelfVkSyms.sym_blood_term_vkGetPhysicalDevicePresentRectanglesKHR().raw()
+    d.vkGetPhysicalDeviceDisplayProperties2KHR = SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceDisplayProperties2KHR().raw()
+    d.vkGetPhysicalDeviceDisplayPlaneProperties2KHR = SelfVkSyms.sym_blood_term_vkGetPhysicalDeviceDisplayPlaneProperties2KHR().raw()
+    d.vkGetDisplayModeProperties2KHR = SelfVkSyms.sym_blood_term_vkGetDisplayModeProperties2KHR().raw()
+    d.vkGetDisplayPlaneCapabilities2KHR = SelfVkSyms.sym_blood_term_vkGetDisplayPlaneCapabilities2KHR().raw()
+    d.vkCreateDebugUtilsMessengerEXT = SelfVkSyms.sym_blood_term_vkCreateDebugUtilsMessengerEXT().raw()
+    d.vkDestroyDebugUtilsMessengerEXT = SelfVkSyms.sym_blood_term_vkDestroyDebugUtilsMessengerEXT().raw()
+    d.vkSubmitDebugUtilsMessageEXT = SelfVkSyms.sym_blood_term_vkSubmitDebugUtilsMessageEXT().raw()
+    d.vkCreateDebugReportCallbackEXT = SelfVkSyms.sym_blood_term_vkCreateDebugReportCallbackEXT().raw()
+    d.vkDestroyDebugReportCallbackEXT = SelfVkSyms.sym_blood_term_vkDestroyDebugReportCallbackEXT().raw()
+    d.vkDebugReportMessageEXT = SelfVkSyms.sym_blood_term_vkDebugReportMessageEXT().raw()
+    d
+}
+
+// Commands the driver lacks answer like the stock loader: an alias, no results, or VK_ERROR_EXTENSION_NOT_PRESENT.
+pub fn with_missing_filled(loaded: VkInstanceDispatch) -> VkInstanceDispatch needs { SelfVkSyms } {
+    let d = loaded
+    if d.vkGetPhysicalDeviceFeatures == 0u64 { d.vkGetPhysicalDeviceFeatures = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceFormatProperties == 0u64 { d.vkGetPhysicalDeviceFormatProperties = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceImageFormatProperties == 0u64 { d.vkGetPhysicalDeviceImageFormatProperties = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetPhysicalDeviceProperties == 0u64 { d.vkGetPhysicalDeviceProperties = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceQueueFamilyProperties == 0u64 { d.vkGetPhysicalDeviceQueueFamilyProperties = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceMemoryProperties == 0u64 { d.vkGetPhysicalDeviceMemoryProperties = SelfVkSyms.missing_void().raw() }
+    if d.vkCreateDevice == 0u64 { d.vkCreateDevice = SelfVkSyms.missing_ext().raw() }
+    if d.vkEnumerateDeviceExtensionProperties == 0u64 { d.vkEnumerateDeviceExtensionProperties = SelfVkSyms.missing_count2().raw() }
+    if d.vkEnumerateDeviceLayerProperties == 0u64 { d.vkEnumerateDeviceLayerProperties = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceSparseImageFormatProperties == 0u64 { d.vkGetPhysicalDeviceSparseImageFormatProperties = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceFeatures2 == 0u64 { d.vkGetPhysicalDeviceFeatures2 = loaded.vkGetPhysicalDeviceFeatures2KHR }
+    if d.vkGetPhysicalDeviceFeatures2 == 0u64 { d.vkGetPhysicalDeviceFeatures2 = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceProperties2 == 0u64 { d.vkGetPhysicalDeviceProperties2 = loaded.vkGetPhysicalDeviceProperties2KHR }
+    if d.vkGetPhysicalDeviceProperties2 == 0u64 { d.vkGetPhysicalDeviceProperties2 = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceFormatProperties2 == 0u64 { d.vkGetPhysicalDeviceFormatProperties2 = loaded.vkGetPhysicalDeviceFormatProperties2KHR }
+    if d.vkGetPhysicalDeviceFormatProperties2 == 0u64 { d.vkGetPhysicalDeviceFormatProperties2 = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceImageFormatProperties2 == 0u64 { d.vkGetPhysicalDeviceImageFormatProperties2 = loaded.vkGetPhysicalDeviceImageFormatProperties2KHR }
+    if d.vkGetPhysicalDeviceImageFormatProperties2 == 0u64 { d.vkGetPhysicalDeviceImageFormatProperties2 = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetPhysicalDeviceQueueFamilyProperties2 == 0u64 { d.vkGetPhysicalDeviceQueueFamilyProperties2 = loaded.vkGetPhysicalDeviceQueueFamilyProperties2KHR }
+    if d.vkGetPhysicalDeviceQueueFamilyProperties2 == 0u64 { d.vkGetPhysicalDeviceQueueFamilyProperties2 = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceMemoryProperties2 == 0u64 { d.vkGetPhysicalDeviceMemoryProperties2 = loaded.vkGetPhysicalDeviceMemoryProperties2KHR }
+    if d.vkGetPhysicalDeviceMemoryProperties2 == 0u64 { d.vkGetPhysicalDeviceMemoryProperties2 = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceSparseImageFormatProperties2 == 0u64 { d.vkGetPhysicalDeviceSparseImageFormatProperties2 = loaded.vkGetPhysicalDeviceSparseImageFormatProperties2KHR }
+    if d.vkGetPhysicalDeviceSparseImageFormatProperties2 == 0u64 { d.vkGetPhysicalDeviceSparseImageFormatProperties2 = SelfVkSyms.missing_count2().raw() }
+    if d.vkGetPhysicalDeviceExternalBufferProperties == 0u64 { d.vkGetPhysicalDeviceExternalBufferProperties = loaded.vkGetPhysicalDeviceExternalBufferPropertiesKHR }
+    if d.vkGetPhysicalDeviceExternalBufferProperties == 0u64 { d.vkGetPhysicalDeviceExternalBufferProperties = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceExternalFenceProperties == 0u64 { d.vkGetPhysicalDeviceExternalFenceProperties = loaded.vkGetPhysicalDeviceExternalFencePropertiesKHR }
+    if d.vkGetPhysicalDeviceExternalFenceProperties == 0u64 { d.vkGetPhysicalDeviceExternalFenceProperties = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceExternalSemaphoreProperties == 0u64 { d.vkGetPhysicalDeviceExternalSemaphoreProperties = loaded.vkGetPhysicalDeviceExternalSemaphorePropertiesKHR }
+    if d.vkGetPhysicalDeviceExternalSemaphoreProperties == 0u64 { d.vkGetPhysicalDeviceExternalSemaphoreProperties = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceToolProperties == 0u64 { d.vkGetPhysicalDeviceToolProperties = loaded.vkGetPhysicalDeviceToolPropertiesEXT }
+    if d.vkGetPhysicalDeviceToolProperties == 0u64 { d.vkGetPhysicalDeviceToolProperties = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceSurfaceSupportKHR == 0u64 { d.vkGetPhysicalDeviceSurfaceSupportKHR = SelfVkSyms.missing_count3().raw() }
+    if d.vkGetPhysicalDeviceSurfaceCapabilitiesKHR == 0u64 { d.vkGetPhysicalDeviceSurfaceCapabilitiesKHR = SelfVkSyms.missing_surface_caps().raw() }
+    if d.vkGetPhysicalDeviceSurfaceFormatsKHR == 0u64 { d.vkGetPhysicalDeviceSurfaceFormatsKHR = SelfVkSyms.missing_count2().raw() }
+    if d.vkGetPhysicalDeviceSurfacePresentModesKHR == 0u64 { d.vkGetPhysicalDeviceSurfacePresentModesKHR = SelfVkSyms.missing_count2().raw() }
+    if d.vkGetPhysicalDevicePresentRectanglesKHR == 0u64 { d.vkGetPhysicalDevicePresentRectanglesKHR = SelfVkSyms.missing_count2().raw() }
+    if d.vkGetPhysicalDeviceDisplayPropertiesKHR == 0u64 { d.vkGetPhysicalDeviceDisplayPropertiesKHR = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceDisplayPlanePropertiesKHR == 0u64 { d.vkGetPhysicalDeviceDisplayPlanePropertiesKHR = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetDisplayPlaneSupportedDisplaysKHR == 0u64 { d.vkGetDisplayPlaneSupportedDisplaysKHR = SelfVkSyms.missing_count2().raw() }
+    if d.vkGetDisplayModePropertiesKHR == 0u64 { d.vkGetDisplayModePropertiesKHR = SelfVkSyms.missing_count2().raw() }
+    if d.vkCreateDisplayModeKHR == 0u64 { d.vkCreateDisplayModeKHR = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetDisplayPlaneCapabilitiesKHR == 0u64 { d.vkGetDisplayPlaneCapabilitiesKHR = SelfVkSyms.missing_plane_caps().raw() }
+    if d.vkGetPhysicalDeviceXlibPresentationSupportKHR == 0u64 { d.vkGetPhysicalDeviceXlibPresentationSupportKHR = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceXcbPresentationSupportKHR == 0u64 { d.vkGetPhysicalDeviceXcbPresentationSupportKHR = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceWaylandPresentationSupportKHR == 0u64 { d.vkGetPhysicalDeviceWaylandPresentationSupportKHR = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceVideoCapabilitiesKHR == 0u64 { d.vkGetPhysicalDeviceVideoCapabilitiesKHR = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetPhysicalDeviceVideoFormatPropertiesKHR == 0u64 { d.vkGetPhysicalDeviceVideoFormatPropertiesKHR = SelfVkSyms.missing_count2().raw() }
+    if d.vkGetPhysicalDeviceExternalImageFormatPropertiesNV == 0u64 { d.vkGetPhysicalDeviceExternalImageFormatPropertiesNV = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetPhysicalDeviceFeatures2KHR == 0u64 { d.vkGetPhysicalDeviceFeatures2KHR = loaded.vkGetPhysicalDeviceFeatures2 }
+    if d.vkGetPhysicalDeviceFeatures2KHR == 0u64 { d.vkGetPhysicalDeviceFeatures2KHR = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceProperties2KHR == 0u64 { d.vkGetPhysicalDeviceProperties2KHR = loaded.vkGetPhysicalDeviceProperties2 }
+    if d.vkGetPhysicalDeviceProperties2KHR == 0u64 { d.vkGetPhysicalDeviceProperties2KHR = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceFormatProperties2KHR == 0u64 { d.vkGetPhysicalDeviceFormatProperties2KHR = loaded.vkGetPhysicalDeviceFormatProperties2 }
+    if d.vkGetPhysicalDeviceFormatProperties2KHR == 0u64 { d.vkGetPhysicalDeviceFormatProperties2KHR = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceImageFormatProperties2KHR == 0u64 { d.vkGetPhysicalDeviceImageFormatProperties2KHR = loaded.vkGetPhysicalDeviceImageFormatProperties2 }
+    if d.vkGetPhysicalDeviceImageFormatProperties2KHR == 0u64 { d.vkGetPhysicalDeviceImageFormatProperties2KHR = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetPhysicalDeviceQueueFamilyProperties2KHR == 0u64 { d.vkGetPhysicalDeviceQueueFamilyProperties2KHR = loaded.vkGetPhysicalDeviceQueueFamilyProperties2 }
+    if d.vkGetPhysicalDeviceQueueFamilyProperties2KHR == 0u64 { d.vkGetPhysicalDeviceQueueFamilyProperties2KHR = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceMemoryProperties2KHR == 0u64 { d.vkGetPhysicalDeviceMemoryProperties2KHR = loaded.vkGetPhysicalDeviceMemoryProperties2 }
+    if d.vkGetPhysicalDeviceMemoryProperties2KHR == 0u64 { d.vkGetPhysicalDeviceMemoryProperties2KHR = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceSparseImageFormatProperties2KHR == 0u64 { d.vkGetPhysicalDeviceSparseImageFormatProperties2KHR = loaded.vkGetPhysicalDeviceSparseImageFormatProperties2 }
+    if d.vkGetPhysicalDeviceSparseImageFormatProperties2KHR == 0u64 { d.vkGetPhysicalDeviceSparseImageFormatProperties2KHR = SelfVkSyms.missing_count2().raw() }
+    if d.vkGetPhysicalDeviceExternalBufferPropertiesKHR == 0u64 { d.vkGetPhysicalDeviceExternalBufferPropertiesKHR = loaded.vkGetPhysicalDeviceExternalBufferProperties }
+    if d.vkGetPhysicalDeviceExternalBufferPropertiesKHR == 0u64 { d.vkGetPhysicalDeviceExternalBufferPropertiesKHR = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceExternalSemaphorePropertiesKHR == 0u64 { d.vkGetPhysicalDeviceExternalSemaphorePropertiesKHR = loaded.vkGetPhysicalDeviceExternalSemaphoreProperties }
+    if d.vkGetPhysicalDeviceExternalSemaphorePropertiesKHR == 0u64 { d.vkGetPhysicalDeviceExternalSemaphorePropertiesKHR = SelfVkSyms.missing_void().raw() }
+    if d.vkReleaseDisplayEXT == 0u64 { d.vkReleaseDisplayEXT = SelfVkSyms.missing_ext().raw() }
+    if d.vkAcquireXlibDisplayEXT == 0u64 { d.vkAcquireXlibDisplayEXT = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetRandROutputDisplayEXT == 0u64 { d.vkGetRandROutputDisplayEXT = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetPhysicalDeviceExternalFencePropertiesKHR == 0u64 { d.vkGetPhysicalDeviceExternalFencePropertiesKHR = loaded.vkGetPhysicalDeviceExternalFenceProperties }
+    if d.vkGetPhysicalDeviceExternalFencePropertiesKHR == 0u64 { d.vkGetPhysicalDeviceExternalFencePropertiesKHR = SelfVkSyms.missing_void().raw() }
+    if d.vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR == 0u64 { d.vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR = SelfVkSyms.missing_count2().raw() }
+    if d.vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR == 0u64 { d.vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceDescriptorSizeEXT == 0u64 { d.vkGetPhysicalDeviceDescriptorSizeEXT = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceMultisamplePropertiesEXT == 0u64 { d.vkGetPhysicalDeviceMultisamplePropertiesEXT = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceCalibrateableTimeDomainsEXT == 0u64 { d.vkGetPhysicalDeviceCalibrateableTimeDomainsEXT = loaded.vkGetPhysicalDeviceCalibrateableTimeDomainsKHR }
+    if d.vkGetPhysicalDeviceCalibrateableTimeDomainsEXT == 0u64 { d.vkGetPhysicalDeviceCalibrateableTimeDomainsEXT = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceFragmentShadingRatesKHR == 0u64 { d.vkGetPhysicalDeviceFragmentShadingRatesKHR = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceToolPropertiesEXT == 0u64 { d.vkGetPhysicalDeviceToolPropertiesEXT = loaded.vkGetPhysicalDeviceToolProperties }
+    if d.vkGetPhysicalDeviceToolPropertiesEXT == 0u64 { d.vkGetPhysicalDeviceToolPropertiesEXT = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceCooperativeMatrixPropertiesNV == 0u64 { d.vkGetPhysicalDeviceCooperativeMatrixPropertiesNV = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV == 0u64 { d.vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV = SelfVkSyms.missing_count1().raw() }
+    if d.vkAcquireDrmDisplayEXT == 0u64 { d.vkAcquireDrmDisplayEXT = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetDrmDisplayEXT == 0u64 { d.vkGetDrmDisplayEXT = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR == 0u64 { d.vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetPhysicalDeviceExternalTensorPropertiesARM == 0u64 { d.vkGetPhysicalDeviceExternalTensorPropertiesARM = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceOpticalFlowImageFormatsNV == 0u64 { d.vkGetPhysicalDeviceOpticalFlowImageFormatsNV = SelfVkSyms.missing_count2().raw() }
+    if d.vkGetPhysicalDeviceCooperativeVectorPropertiesNV == 0u64 { d.vkGetPhysicalDeviceCooperativeVectorPropertiesNV = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR == 0u64 { d.vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM == 0u64 { d.vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM = SelfVkSyms.missing_count2().raw() }
+    if d.vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM == 0u64 { d.vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM = SelfVkSyms.missing_void().raw() }
+    if d.vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM == 0u64 { d.vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM = SelfVkSyms.missing_ext().raw() }
+    if d.vkGetPhysicalDeviceCalibrateableTimeDomainsKHR == 0u64 { d.vkGetPhysicalDeviceCalibrateableTimeDomainsKHR = loaded.vkGetPhysicalDeviceCalibrateableTimeDomainsEXT }
+    if d.vkGetPhysicalDeviceCalibrateableTimeDomainsKHR == 0u64 { d.vkGetPhysicalDeviceCalibrateableTimeDomainsKHR = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV == 0u64 { d.vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV = SelfVkSyms.missing_count1().raw() }
+    if d.vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM == 0u64 { d.vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM = SelfVkSyms.missing_count2().raw() }
+    if d.vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM == 0u64 { d.vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM = SelfVkSyms.missing_count1().raw() }
+    if d.vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM == 0u64 { d.vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM = SelfVkSyms.missing_count4().raw() }
+    if d.vkGetPhysicalDeviceCooperativeMatrixProperties2EXT == 0u64 { d.vkGetPhysicalDeviceCooperativeMatrixProperties2EXT = SelfVkSyms.missing_count2().raw() }
     d
 }
 
@@ -368,17 +568,77 @@ pub struct VkDeviceDispatch {
     pub vkGetDeviceGroupSurfacePresentModesKHR: u64 = 0u64
     pub vkAcquireNextImage2KHR: u64 = 0u64
     pub vkCreateSharedSwapchainsKHR: u64 = 0u64
+    pub vkDebugMarkerSetObjectTagEXT: u64 = 0u64
+    pub vkDebugMarkerSetObjectNameEXT: u64 = 0u64
+    pub vkCmdDebugMarkerBeginEXT: u64 = 0u64
+    pub vkCmdDebugMarkerEndEXT: u64 = 0u64
+    pub vkCmdDebugMarkerInsertEXT: u64 = 0u64
+    pub vkCreateVideoSessionKHR: u64 = 0u64
+    pub vkDestroyVideoSessionKHR: u64 = 0u64
+    pub vkGetVideoSessionMemoryRequirementsKHR: u64 = 0u64
+    pub vkBindVideoSessionMemoryKHR: u64 = 0u64
+    pub vkCreateVideoSessionParametersKHR: u64 = 0u64
+    pub vkUpdateVideoSessionParametersKHR: u64 = 0u64
+    pub vkDestroyVideoSessionParametersKHR: u64 = 0u64
+    pub vkCmdBeginVideoCodingKHR: u64 = 0u64
+    pub vkCmdEndVideoCodingKHR: u64 = 0u64
+    pub vkCmdControlVideoCodingKHR: u64 = 0u64
+    pub vkCmdDecodeVideoKHR: u64 = 0u64
+    pub vkCmdBindTransformFeedbackBuffersEXT: u64 = 0u64
+    pub vkCmdBeginTransformFeedbackEXT: u64 = 0u64
+    pub vkCmdEndTransformFeedbackEXT: u64 = 0u64
+    pub vkCmdBeginQueryIndexedEXT: u64 = 0u64
+    pub vkCmdEndQueryIndexedEXT: u64 = 0u64
+    pub vkCmdDrawIndirectByteCountEXT: u64 = 0u64
+    pub vkCreateCuModuleNVX: u64 = 0u64
+    pub vkCreateCuFunctionNVX: u64 = 0u64
+    pub vkDestroyCuModuleNVX: u64 = 0u64
+    pub vkDestroyCuFunctionNVX: u64 = 0u64
+    pub vkCmdCuLaunchKernelNVX: u64 = 0u64
+    pub vkGetImageViewHandleNVX: u64 = 0u64
+    pub vkGetImageViewHandle64NVX: u64 = 0u64
+    pub vkGetImageViewAddressNVX: u64 = 0u64
+    pub vkGetDeviceCombinedImageSamplerIndexNVX: u64 = 0u64
+    pub vkCmdDrawIndirectCountAMD: u64 = 0u64
+    pub vkCmdDrawIndexedIndirectCountAMD: u64 = 0u64
+    pub vkGetShaderInfoAMD: u64 = 0u64
     pub vkCmdBeginRenderingKHR: u64 = 0u64
     pub vkCmdEndRenderingKHR: u64 = 0u64
+    pub vkGetDeviceGroupPeerMemoryFeaturesKHR: u64 = 0u64
+    pub vkCmdSetDeviceMaskKHR: u64 = 0u64
+    pub vkCmdDispatchBaseKHR: u64 = 0u64
     pub vkTrimCommandPoolKHR: u64 = 0u64
     pub vkGetMemoryFdKHR: u64 = 0u64
     pub vkGetMemoryFdPropertiesKHR: u64 = 0u64
+    pub vkImportSemaphoreFdKHR: u64 = 0u64
+    pub vkGetSemaphoreFdKHR: u64 = 0u64
     pub vkCmdPushDescriptorSetKHR: u64 = 0u64
     pub vkCmdPushDescriptorSetWithTemplateKHR: u64 = 0u64
+    pub vkCmdBeginConditionalRenderingEXT: u64 = 0u64
+    pub vkCmdEndConditionalRenderingEXT: u64 = 0u64
+    pub vkCreateDescriptorUpdateTemplateKHR: u64 = 0u64
+    pub vkDestroyDescriptorUpdateTemplateKHR: u64 = 0u64
+    pub vkUpdateDescriptorSetWithTemplateKHR: u64 = 0u64
+    pub vkCmdSetViewportWScalingNV: u64 = 0u64
+    pub vkDisplayPowerControlEXT: u64 = 0u64
+    pub vkRegisterDeviceEventEXT: u64 = 0u64
+    pub vkRegisterDisplayEventEXT: u64 = 0u64
+    pub vkGetSwapchainCounterEXT: u64 = 0u64
+    pub vkGetRefreshCycleDurationGOOGLE: u64 = 0u64
+    pub vkGetPastPresentationTimingGOOGLE: u64 = 0u64
+    pub vkCmdSetDiscardRectangleEXT: u64 = 0u64
+    pub vkCmdSetDiscardRectangleEnableEXT: u64 = 0u64
+    pub vkCmdSetDiscardRectangleModeEXT: u64 = 0u64
+    pub vkSetHdrMetadataEXT: u64 = 0u64
     pub vkCreateRenderPass2KHR: u64 = 0u64
     pub vkCmdBeginRenderPass2KHR: u64 = 0u64
     pub vkCmdNextSubpass2KHR: u64 = 0u64
     pub vkCmdEndRenderPass2KHR: u64 = 0u64
+    pub vkGetSwapchainStatusKHR: u64 = 0u64
+    pub vkImportFenceFdKHR: u64 = 0u64
+    pub vkGetFenceFdKHR: u64 = 0u64
+    pub vkAcquireProfilingLockKHR: u64 = 0u64
+    pub vkReleaseProfilingLockKHR: u64 = 0u64
     pub vkSetDebugUtilsObjectNameEXT: u64 = 0u64
     pub vkSetDebugUtilsObjectTagEXT: u64 = 0u64
     pub vkQueueBeginDebugUtilsLabelEXT: u64 = 0u64
@@ -387,28 +647,405 @@ pub struct VkDeviceDispatch {
     pub vkCmdBeginDebugUtilsLabelEXT: u64 = 0u64
     pub vkCmdEndDebugUtilsLabelEXT: u64 = 0u64
     pub vkCmdInsertDebugUtilsLabelEXT: u64 = 0u64
+    pub vkCreateGpaSessionAMD: u64 = 0u64
+    pub vkDestroyGpaSessionAMD: u64 = 0u64
+    pub vkSetGpaDeviceClockModeAMD: u64 = 0u64
+    pub vkGetGpaDeviceClockInfoAMD: u64 = 0u64
+    pub vkCmdBeginGpaSessionAMD: u64 = 0u64
+    pub vkCmdEndGpaSessionAMD: u64 = 0u64
+    pub vkCmdBeginGpaSampleAMD: u64 = 0u64
+    pub vkCmdEndGpaSampleAMD: u64 = 0u64
+    pub vkGetGpaSessionStatusAMD: u64 = 0u64
+    pub vkGetGpaSessionResultsAMD: u64 = 0u64
+    pub vkResetGpaSessionAMD: u64 = 0u64
+    pub vkCmdCopyGpaSessionResultsAMD: u64 = 0u64
+    pub vkCreateExecutionGraphPipelinesAMDX: u64 = 0u64
+    pub vkGetExecutionGraphPipelineScratchSizeAMDX: u64 = 0u64
+    pub vkGetExecutionGraphPipelineNodeIndexAMDX: u64 = 0u64
+    pub vkCmdInitializeGraphScratchMemoryAMDX: u64 = 0u64
+    pub vkCmdDispatchGraphAMDX: u64 = 0u64
+    pub vkCmdDispatchGraphIndirectAMDX: u64 = 0u64
+    pub vkCmdDispatchGraphIndirectCountAMDX: u64 = 0u64
+    pub vkWriteSamplerDescriptorsEXT: u64 = 0u64
+    pub vkWriteResourceDescriptorsEXT: u64 = 0u64
+    pub vkCmdBindSamplerHeapEXT: u64 = 0u64
+    pub vkCmdBindResourceHeapEXT: u64 = 0u64
+    pub vkCmdPushDataEXT: u64 = 0u64
+    pub vkGetImageOpaqueCaptureDataEXT: u64 = 0u64
+    pub vkRegisterCustomBorderColorEXT: u64 = 0u64
+    pub vkUnregisterCustomBorderColorEXT: u64 = 0u64
+    pub vkGetTensorOpaqueCaptureDataARM: u64 = 0u64
+    pub vkCmdSetSampleLocationsEXT: u64 = 0u64
+    pub vkGetImageMemoryRequirements2KHR: u64 = 0u64
+    pub vkGetBufferMemoryRequirements2KHR: u64 = 0u64
+    pub vkGetImageSparseMemoryRequirements2KHR: u64 = 0u64
+    pub vkCreateAccelerationStructureKHR: u64 = 0u64
+    pub vkDestroyAccelerationStructureKHR: u64 = 0u64
+    pub vkCmdBuildAccelerationStructuresKHR: u64 = 0u64
+    pub vkCmdBuildAccelerationStructuresIndirectKHR: u64 = 0u64
+    pub vkBuildAccelerationStructuresKHR: u64 = 0u64
+    pub vkCopyAccelerationStructureKHR: u64 = 0u64
+    pub vkCopyAccelerationStructureToMemoryKHR: u64 = 0u64
+    pub vkCopyMemoryToAccelerationStructureKHR: u64 = 0u64
+    pub vkWriteAccelerationStructuresPropertiesKHR: u64 = 0u64
+    pub vkCmdCopyAccelerationStructureKHR: u64 = 0u64
+    pub vkCmdCopyAccelerationStructureToMemoryKHR: u64 = 0u64
+    pub vkCmdCopyMemoryToAccelerationStructureKHR: u64 = 0u64
+    pub vkGetAccelerationStructureDeviceAddressKHR: u64 = 0u64
+    pub vkCmdWriteAccelerationStructuresPropertiesKHR: u64 = 0u64
+    pub vkGetDeviceAccelerationStructureCompatibilityKHR: u64 = 0u64
+    pub vkGetAccelerationStructureBuildSizesKHR: u64 = 0u64
+    pub vkCmdTraceRaysKHR: u64 = 0u64
+    pub vkCreateRayTracingPipelinesKHR: u64 = 0u64
+    pub vkGetRayTracingShaderGroupHandlesKHR: u64 = 0u64
+    pub vkGetRayTracingCaptureReplayShaderGroupHandlesKHR: u64 = 0u64
+    pub vkCmdTraceRaysIndirectKHR: u64 = 0u64
+    pub vkGetRayTracingShaderGroupStackSizeKHR: u64 = 0u64
+    pub vkCmdSetRayTracingPipelineStackSizeKHR: u64 = 0u64
+    pub vkCreateSamplerYcbcrConversionKHR: u64 = 0u64
+    pub vkDestroySamplerYcbcrConversionKHR: u64 = 0u64
+    pub vkBindBufferMemory2KHR: u64 = 0u64
+    pub vkBindImageMemory2KHR: u64 = 0u64
+    pub vkGetImageDrmFormatModifierPropertiesEXT: u64 = 0u64
+    pub vkCreateValidationCacheEXT: u64 = 0u64
+    pub vkDestroyValidationCacheEXT: u64 = 0u64
+    pub vkMergeValidationCachesEXT: u64 = 0u64
+    pub vkGetValidationCacheDataEXT: u64 = 0u64
+    pub vkCmdBindShadingRateImageNV: u64 = 0u64
+    pub vkCmdSetViewportShadingRatePaletteNV: u64 = 0u64
+    pub vkCmdSetCoarseSampleOrderNV: u64 = 0u64
+    pub vkCreateAccelerationStructureNV: u64 = 0u64
+    pub vkDestroyAccelerationStructureNV: u64 = 0u64
+    pub vkGetAccelerationStructureMemoryRequirementsNV: u64 = 0u64
+    pub vkBindAccelerationStructureMemoryNV: u64 = 0u64
+    pub vkCmdBuildAccelerationStructureNV: u64 = 0u64
+    pub vkCmdCopyAccelerationStructureNV: u64 = 0u64
+    pub vkCmdTraceRaysNV: u64 = 0u64
+    pub vkCreateRayTracingPipelinesNV: u64 = 0u64
+    pub vkGetRayTracingShaderGroupHandlesNV: u64 = 0u64
+    pub vkGetAccelerationStructureHandleNV: u64 = 0u64
+    pub vkCmdWriteAccelerationStructuresPropertiesNV: u64 = 0u64
+    pub vkCompileDeferredNV: u64 = 0u64
     pub vkGetDescriptorSetLayoutSupportKHR: u64 = 0u64
+    pub vkCmdDrawIndirectCountKHR: u64 = 0u64
+    pub vkCmdDrawIndexedIndirectCountKHR: u64 = 0u64
+    pub vkGetMemoryHostPointerPropertiesEXT: u64 = 0u64
+    pub vkCmdWriteBufferMarkerAMD: u64 = 0u64
+    pub vkCmdWriteBufferMarker2AMD: u64 = 0u64
+    pub vkGetCalibratedTimestampsEXT: u64 = 0u64
+    pub vkCmdDrawMeshTasksNV: u64 = 0u64
+    pub vkCmdDrawMeshTasksIndirectNV: u64 = 0u64
+    pub vkCmdDrawMeshTasksIndirectCountNV: u64 = 0u64
+    pub vkCmdSetExclusiveScissorEnableNV: u64 = 0u64
+    pub vkCmdSetExclusiveScissorNV: u64 = 0u64
+    pub vkCmdSetCheckpointNV: u64 = 0u64
+    pub vkGetQueueCheckpointDataNV: u64 = 0u64
+    pub vkGetQueueCheckpointData2NV: u64 = 0u64
     pub vkGetSemaphoreCounterValueKHR: u64 = 0u64
     pub vkWaitSemaphoresKHR: u64 = 0u64
     pub vkSignalSemaphoreKHR: u64 = 0u64
+    pub vkSetSwapchainPresentTimingQueueSizeEXT: u64 = 0u64
+    pub vkGetSwapchainTimingPropertiesEXT: u64 = 0u64
+    pub vkGetSwapchainTimeDomainPropertiesEXT: u64 = 0u64
+    pub vkGetPastPresentationTimingEXT: u64 = 0u64
+    pub vkInitializePerformanceApiINTEL: u64 = 0u64
+    pub vkUninitializePerformanceApiINTEL: u64 = 0u64
+    pub vkCmdSetPerformanceMarkerINTEL: u64 = 0u64
+    pub vkCmdSetPerformanceStreamMarkerINTEL: u64 = 0u64
+    pub vkCmdSetPerformanceOverrideINTEL: u64 = 0u64
+    pub vkAcquirePerformanceConfigurationINTEL: u64 = 0u64
+    pub vkReleasePerformanceConfigurationINTEL: u64 = 0u64
+    pub vkQueueSetPerformanceConfigurationINTEL: u64 = 0u64
+    pub vkGetPerformanceParameterINTEL: u64 = 0u64
+    pub vkSetLocalDimmingAMD: u64 = 0u64
+    pub vkCmdSetFragmentShadingRateKHR: u64 = 0u64
+    pub vkCmdSetRenderingAttachmentLocationsKHR: u64 = 0u64
+    pub vkCmdSetRenderingInputAttachmentIndicesKHR: u64 = 0u64
+    pub vkGetBufferDeviceAddressEXT: u64 = 0u64
+    pub vkWaitForPresentKHR: u64 = 0u64
     pub vkGetBufferDeviceAddressKHR: u64 = 0u64
     pub vkGetBufferOpaqueCaptureAddressKHR: u64 = 0u64
     pub vkGetDeviceMemoryOpaqueCaptureAddressKHR: u64 = 0u64
+    pub vkCmdSetLineStippleEXT: u64 = 0u64
+    pub vkResetQueryPoolEXT: u64 = 0u64
+    pub vkCmdSetCullModeEXT: u64 = 0u64
+    pub vkCmdSetFrontFaceEXT: u64 = 0u64
+    pub vkCmdSetPrimitiveTopologyEXT: u64 = 0u64
+    pub vkCmdSetViewportWithCountEXT: u64 = 0u64
+    pub vkCmdSetScissorWithCountEXT: u64 = 0u64
+    pub vkCmdBindVertexBuffers2EXT: u64 = 0u64
+    pub vkCmdSetDepthTestEnableEXT: u64 = 0u64
+    pub vkCmdSetDepthWriteEnableEXT: u64 = 0u64
+    pub vkCmdSetDepthCompareOpEXT: u64 = 0u64
+    pub vkCmdSetDepthBoundsTestEnableEXT: u64 = 0u64
+    pub vkCmdSetStencilTestEnableEXT: u64 = 0u64
+    pub vkCmdSetStencilOpEXT: u64 = 0u64
+    pub vkCreateDeferredOperationKHR: u64 = 0u64
+    pub vkDestroyDeferredOperationKHR: u64 = 0u64
+    pub vkGetDeferredOperationMaxConcurrencyKHR: u64 = 0u64
+    pub vkGetDeferredOperationResultKHR: u64 = 0u64
+    pub vkDeferredOperationJoinKHR: u64 = 0u64
+    pub vkGetPipelineExecutablePropertiesKHR: u64 = 0u64
+    pub vkGetPipelineExecutableStatisticsKHR: u64 = 0u64
+    pub vkGetPipelineExecutableInternalRepresentationsKHR: u64 = 0u64
+    pub vkCopyMemoryToImageEXT: u64 = 0u64
+    pub vkCopyImageToMemoryEXT: u64 = 0u64
+    pub vkCopyImageToImageEXT: u64 = 0u64
+    pub vkTransitionImageLayoutEXT: u64 = 0u64
+    pub vkGetImageSubresourceLayout2EXT: u64 = 0u64
+    pub vkMapMemory2KHR: u64 = 0u64
+    pub vkUnmapMemory2KHR: u64 = 0u64
+    pub vkReleaseSwapchainImagesEXT: u64 = 0u64
+    pub vkGetGeneratedCommandsMemoryRequirementsNV: u64 = 0u64
+    pub vkCmdPreprocessGeneratedCommandsNV: u64 = 0u64
+    pub vkCmdExecuteGeneratedCommandsNV: u64 = 0u64
+    pub vkCmdBindPipelineShaderGroupNV: u64 = 0u64
+    pub vkCreateIndirectCommandsLayoutNV: u64 = 0u64
+    pub vkDestroyIndirectCommandsLayoutNV: u64 = 0u64
+    pub vkCmdSetDepthBias2EXT: u64 = 0u64
+    pub vkCreatePrivateDataSlotEXT: u64 = 0u64
+    pub vkDestroyPrivateDataSlotEXT: u64 = 0u64
+    pub vkSetPrivateDataEXT: u64 = 0u64
+    pub vkGetPrivateDataEXT: u64 = 0u64
+    pub vkGetEncodedVideoSessionParametersKHR: u64 = 0u64
+    pub vkCmdEncodeVideoKHR: u64 = 0u64
+    pub vkQueueSetPerfHintQCOM: u64 = 0u64
+    pub vkCreateCudaModuleNV: u64 = 0u64
+    pub vkGetCudaModuleCacheNV: u64 = 0u64
+    pub vkCreateCudaFunctionNV: u64 = 0u64
+    pub vkDestroyCudaModuleNV: u64 = 0u64
+    pub vkDestroyCudaFunctionNV: u64 = 0u64
+    pub vkCmdCudaLaunchKernelNV: u64 = 0u64
+    pub vkCmdDispatchTileQCOM: u64 = 0u64
+    pub vkCmdBeginPerTileExecutionQCOM: u64 = 0u64
+    pub vkCmdEndPerTileExecutionQCOM: u64 = 0u64
+    pub vkSetLatencySleepModeLegacyNV: u64 = 0u64
+    pub vkLatencySleepLegacyNV: u64 = 0u64
+    pub vkSetLatencyMarkerLegacyNV: u64 = 0u64
+    pub vkGetLatencyTimingsLegacyNV: u64 = 0u64
+    pub vkQueueNotifyOutOfBandLegacyNV: u64 = 0u64
+    pub vkGetSleepStatusLegacyNV: u64 = 0u64
+    pub vkShutdownLatencyDeviceLegacyNV: u64 = 0u64
     pub vkCmdSetEvent2KHR: u64 = 0u64
     pub vkCmdResetEvent2KHR: u64 = 0u64
     pub vkCmdWaitEvents2KHR: u64 = 0u64
     pub vkCmdPipelineBarrier2KHR: u64 = 0u64
     pub vkCmdWriteTimestamp2KHR: u64 = 0u64
     pub vkQueueSubmit2KHR: u64 = 0u64
+    pub vkGetDescriptorSetLayoutSizeEXT: u64 = 0u64
+    pub vkGetDescriptorSetLayoutBindingOffsetEXT: u64 = 0u64
+    pub vkGetDescriptorEXT: u64 = 0u64
+    pub vkCmdBindDescriptorBuffersEXT: u64 = 0u64
+    pub vkCmdSetDescriptorBufferOffsetsEXT: u64 = 0u64
+    pub vkCmdBindDescriptorBufferEmbeddedSamplersEXT: u64 = 0u64
+    pub vkGetBufferOpaqueCaptureDescriptorDataEXT: u64 = 0u64
+    pub vkGetImageOpaqueCaptureDescriptorDataEXT: u64 = 0u64
+    pub vkGetImageViewOpaqueCaptureDescriptorDataEXT: u64 = 0u64
+    pub vkGetSamplerOpaqueCaptureDescriptorDataEXT: u64 = 0u64
+    pub vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT: u64 = 0u64
+    pub vkCmdBindIndexBuffer3KHR: u64 = 0u64
+    pub vkCmdBindVertexBuffers3KHR: u64 = 0u64
+    pub vkCmdDrawIndirect2KHR: u64 = 0u64
+    pub vkCmdDrawIndexedIndirect2KHR: u64 = 0u64
+    pub vkCmdDispatchIndirect2KHR: u64 = 0u64
+    pub vkCmdCopyMemoryKHR: u64 = 0u64
+    pub vkCmdCopyMemoryToImageKHR: u64 = 0u64
+    pub vkCmdCopyImageToMemoryKHR: u64 = 0u64
+    pub vkCmdUpdateMemoryKHR: u64 = 0u64
+    pub vkCmdFillMemoryKHR: u64 = 0u64
+    pub vkCmdCopyQueryPoolResultsToMemoryKHR: u64 = 0u64
+    pub vkCmdDrawIndirectCount2KHR: u64 = 0u64
+    pub vkCmdDrawIndexedIndirectCount2KHR: u64 = 0u64
+    pub vkCmdBeginConditionalRendering2EXT: u64 = 0u64
+    pub vkCmdBindTransformFeedbackBuffers2EXT: u64 = 0u64
+    pub vkCmdBeginTransformFeedback2EXT: u64 = 0u64
+    pub vkCmdEndTransformFeedback2EXT: u64 = 0u64
+    pub vkCmdDrawIndirectByteCount2EXT: u64 = 0u64
+    pub vkCmdDrawMeshTasksIndirect2EXT: u64 = 0u64
+    pub vkCmdDrawMeshTasksIndirectCount2EXT: u64 = 0u64
+    pub vkCmdWriteMarkerToMemoryAMD: u64 = 0u64
+    pub vkCreateAccelerationStructure2KHR: u64 = 0u64
+    pub vkCmdSetFragmentShadingRateEnumNV: u64 = 0u64
+    pub vkCmdDrawMeshTasksEXT: u64 = 0u64
+    pub vkCmdDrawMeshTasksIndirectEXT: u64 = 0u64
+    pub vkCmdDrawMeshTasksIndirectCountEXT: u64 = 0u64
     pub vkCmdCopyBuffer2KHR: u64 = 0u64
     pub vkCmdCopyImage2KHR: u64 = 0u64
     pub vkCmdCopyBufferToImage2KHR: u64 = 0u64
     pub vkCmdCopyImageToBuffer2KHR: u64 = 0u64
     pub vkCmdBlitImage2KHR: u64 = 0u64
     pub vkCmdResolveImage2KHR: u64 = 0u64
+    pub vkGetDeviceFaultInfoEXT: u64 = 0u64
+    pub vkCmdSetVertexInputEXT: u64 = 0u64
+    pub vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI: u64 = 0u64
+    pub vkCmdSubpassShadingHUAWEI: u64 = 0u64
+    pub vkCmdBindInvocationMaskHUAWEI: u64 = 0u64
+    pub vkGetMemoryRemoteAddressNV: u64 = 0u64
+    pub vkGetPipelinePropertiesEXT: u64 = 0u64
+    pub vkCmdSetPatchControlPointsEXT: u64 = 0u64
+    pub vkCmdSetRasterizerDiscardEnableEXT: u64 = 0u64
+    pub vkCmdSetDepthBiasEnableEXT: u64 = 0u64
+    pub vkCmdSetLogicOpEXT: u64 = 0u64
+    pub vkCmdSetPrimitiveRestartEnableEXT: u64 = 0u64
+    pub vkCmdSetColorWriteEnableEXT: u64 = 0u64
+    pub vkCmdTraceRaysIndirect2KHR: u64 = 0u64
+    pub vkCmdDrawMultiEXT: u64 = 0u64
+    pub vkCmdDrawMultiIndexedEXT: u64 = 0u64
+    pub vkCreateMicromapEXT: u64 = 0u64
+    pub vkDestroyMicromapEXT: u64 = 0u64
+    pub vkCmdBuildMicromapsEXT: u64 = 0u64
+    pub vkBuildMicromapsEXT: u64 = 0u64
+    pub vkCopyMicromapEXT: u64 = 0u64
+    pub vkCopyMicromapToMemoryEXT: u64 = 0u64
+    pub vkCopyMemoryToMicromapEXT: u64 = 0u64
+    pub vkWriteMicromapsPropertiesEXT: u64 = 0u64
+    pub vkCmdCopyMicromapEXT: u64 = 0u64
+    pub vkCmdCopyMicromapToMemoryEXT: u64 = 0u64
+    pub vkCmdCopyMemoryToMicromapEXT: u64 = 0u64
+    pub vkCmdWriteMicromapsPropertiesEXT: u64 = 0u64
+    pub vkGetDeviceMicromapCompatibilityEXT: u64 = 0u64
+    pub vkGetMicromapBuildSizesEXT: u64 = 0u64
+    pub vkCmdDrawClusterHUAWEI: u64 = 0u64
+    pub vkCmdDrawClusterIndirectHUAWEI: u64 = 0u64
+    pub vkSetDeviceMemoryPriorityEXT: u64 = 0u64
     pub vkGetDeviceBufferMemoryRequirementsKHR: u64 = 0u64
     pub vkGetDeviceImageMemoryRequirementsKHR: u64 = 0u64
     pub vkGetDeviceImageSparseMemoryRequirementsKHR: u64 = 0u64
+    pub vkCmdSetDispatchParametersARM: u64 = 0u64
+    pub vkGetDescriptorSetLayoutHostMappingInfoVALVE: u64 = 0u64
+    pub vkGetDescriptorSetHostMappingVALVE: u64 = 0u64
+    pub vkCmdCopyMemoryIndirectNV: u64 = 0u64
+    pub vkCmdCopyMemoryToImageIndirectNV: u64 = 0u64
+    pub vkCmdDecompressMemoryNV: u64 = 0u64
+    pub vkCmdDecompressMemoryIndirectCountNV: u64 = 0u64
+    pub vkGetPipelineIndirectMemoryRequirementsNV: u64 = 0u64
+    pub vkCmdUpdatePipelineIndirectBufferNV: u64 = 0u64
+    pub vkGetPipelineIndirectDeviceAddressNV: u64 = 0u64
+    pub vkCmdSetDepthClampEnableEXT: u64 = 0u64
+    pub vkCmdSetPolygonModeEXT: u64 = 0u64
+    pub vkCmdSetRasterizationSamplesEXT: u64 = 0u64
+    pub vkCmdSetSampleMaskEXT: u64 = 0u64
+    pub vkCmdSetAlphaToCoverageEnableEXT: u64 = 0u64
+    pub vkCmdSetAlphaToOneEnableEXT: u64 = 0u64
+    pub vkCmdSetLogicOpEnableEXT: u64 = 0u64
+    pub vkCmdSetColorBlendEnableEXT: u64 = 0u64
+    pub vkCmdSetColorBlendEquationEXT: u64 = 0u64
+    pub vkCmdSetColorWriteMaskEXT: u64 = 0u64
+    pub vkCmdSetTessellationDomainOriginEXT: u64 = 0u64
+    pub vkCmdSetRasterizationStreamEXT: u64 = 0u64
+    pub vkCmdSetConservativeRasterizationModeEXT: u64 = 0u64
+    pub vkCmdSetExtraPrimitiveOverestimationSizeEXT: u64 = 0u64
+    pub vkCmdSetDepthClipEnableEXT: u64 = 0u64
+    pub vkCmdSetSampleLocationsEnableEXT: u64 = 0u64
+    pub vkCmdSetColorBlendAdvancedEXT: u64 = 0u64
+    pub vkCmdSetProvokingVertexModeEXT: u64 = 0u64
+    pub vkCmdSetLineRasterizationModeEXT: u64 = 0u64
+    pub vkCmdSetLineStippleEnableEXT: u64 = 0u64
+    pub vkCmdSetDepthClipNegativeOneToOneEXT: u64 = 0u64
+    pub vkCmdSetViewportWScalingEnableNV: u64 = 0u64
+    pub vkCmdSetViewportSwizzleNV: u64 = 0u64
+    pub vkCmdSetCoverageToColorEnableNV: u64 = 0u64
+    pub vkCmdSetCoverageToColorLocationNV: u64 = 0u64
+    pub vkCmdSetCoverageModulationModeNV: u64 = 0u64
+    pub vkCmdSetCoverageModulationTableEnableNV: u64 = 0u64
+    pub vkCmdSetCoverageModulationTableNV: u64 = 0u64
+    pub vkCmdSetShadingRateImageEnableNV: u64 = 0u64
+    pub vkCmdSetRepresentativeFragmentTestEnableNV: u64 = 0u64
+    pub vkCmdSetCoverageReductionModeNV: u64 = 0u64
+    pub vkCreateTensorARM: u64 = 0u64
+    pub vkDestroyTensorARM: u64 = 0u64
+    pub vkCreateTensorViewARM: u64 = 0u64
+    pub vkDestroyTensorViewARM: u64 = 0u64
+    pub vkGetTensorMemoryRequirementsARM: u64 = 0u64
+    pub vkBindTensorMemoryARM: u64 = 0u64
+    pub vkGetDeviceTensorMemoryRequirementsARM: u64 = 0u64
+    pub vkCmdCopyTensorARM: u64 = 0u64
+    pub vkGetTensorOpaqueCaptureDescriptorDataARM: u64 = 0u64
+    pub vkGetTensorViewOpaqueCaptureDescriptorDataARM: u64 = 0u64
+    pub vkGetShaderModuleIdentifierEXT: u64 = 0u64
+    pub vkGetShaderModuleCreateInfoIdentifierEXT: u64 = 0u64
+    pub vkCreateOpticalFlowSessionNV: u64 = 0u64
+    pub vkDestroyOpticalFlowSessionNV: u64 = 0u64
+    pub vkBindOpticalFlowSessionImageNV: u64 = 0u64
+    pub vkCmdOpticalFlowExecuteNV: u64 = 0u64
+    pub vkCmdBindIndexBuffer2KHR: u64 = 0u64
+    pub vkGetRenderingAreaGranularityKHR: u64 = 0u64
+    pub vkGetDeviceImageSubresourceLayoutKHR: u64 = 0u64
+    pub vkGetImageSubresourceLayout2KHR: u64 = 0u64
+    pub vkAntiLagUpdateAMD: u64 = 0u64
+    pub vkWaitForPresent2KHR: u64 = 0u64
+    pub vkCreateShadersEXT: u64 = 0u64
+    pub vkDestroyShaderEXT: u64 = 0u64
+    pub vkGetShaderBinaryDataEXT: u64 = 0u64
+    pub vkCmdBindShadersEXT: u64 = 0u64
+    pub vkCmdSetDepthClampRangeEXT: u64 = 0u64
+    pub vkCreatePipelineBinariesKHR: u64 = 0u64
+    pub vkDestroyPipelineBinaryKHR: u64 = 0u64
+    pub vkGetPipelineKeyKHR: u64 = 0u64
+    pub vkGetPipelineBinaryDataKHR: u64 = 0u64
+    pub vkReleaseCapturedPipelineDataKHR: u64 = 0u64
+    pub vkGetFramebufferTilePropertiesQCOM: u64 = 0u64
+    pub vkGetDynamicRenderingTilePropertiesQCOM: u64 = 0u64
+    pub vkReleaseSwapchainImagesKHR: u64 = 0u64
+    pub vkConvertCooperativeVectorMatrixNV: u64 = 0u64
+    pub vkCmdConvertCooperativeVectorMatrixNV: u64 = 0u64
+    pub vkSetLatencySleepModeNV: u64 = 0u64
+    pub vkLatencySleepNV: u64 = 0u64
+    pub vkSetLatencyMarkerNV: u64 = 0u64
+    pub vkGetLatencyTimingsNV: u64 = 0u64
+    pub vkQueueNotifyOutOfBandNV: u64 = 0u64
+    pub vkCreateDataGraphPipelinesARM: u64 = 0u64
+    pub vkCreateDataGraphPipelineSessionARM: u64 = 0u64
+    pub vkGetDataGraphPipelineSessionBindPointRequirementsARM: u64 = 0u64
+    pub vkGetDataGraphPipelineSessionMemoryRequirementsARM: u64 = 0u64
+    pub vkBindDataGraphPipelineSessionMemoryARM: u64 = 0u64
+    pub vkDestroyDataGraphPipelineSessionARM: u64 = 0u64
+    pub vkCmdDispatchDataGraphARM: u64 = 0u64
+    pub vkGetDataGraphPipelineAvailablePropertiesARM: u64 = 0u64
+    pub vkGetDataGraphPipelinePropertiesARM: u64 = 0u64
+    pub vkCmdSetAttachmentFeedbackLoopEnableEXT: u64 = 0u64
+    pub vkCmdSetLineStippleKHR: u64 = 0u64
+    pub vkGetCalibratedTimestampsKHR: u64 = 0u64
+    pub vkCmdBindDescriptorSets2KHR: u64 = 0u64
+    pub vkCmdPushConstants2KHR: u64 = 0u64
+    pub vkCmdPushDescriptorSet2KHR: u64 = 0u64
+    pub vkCmdPushDescriptorSetWithTemplate2KHR: u64 = 0u64
+    pub vkCmdSetDescriptorBufferOffsets2EXT: u64 = 0u64
+    pub vkCmdBindDescriptorBufferEmbeddedSamplers2EXT: u64 = 0u64
+    pub vkCmdBindTileMemoryQCOM: u64 = 0u64
+    pub vkCmdCopyMemoryIndirectKHR: u64 = 0u64
+    pub vkCmdCopyMemoryToImageIndirectKHR: u64 = 0u64
+    pub vkCmdDecompressMemoryEXT: u64 = 0u64
+    pub vkCmdDecompressMemoryIndirectCountEXT: u64 = 0u64
+    pub vkCreateExternalComputeQueueNV: u64 = 0u64
+    pub vkDestroyExternalComputeQueueNV: u64 = 0u64
+    pub vkGetExternalComputeQueueDataNV: u64 = 0u64
+    pub vkGetClusterAccelerationStructureBuildSizesNV: u64 = 0u64
+    pub vkCmdBuildClusterAccelerationStructureIndirectNV: u64 = 0u64
+    pub vkGetPartitionedAccelerationStructuresBuildSizesNV: u64 = 0u64
+    pub vkCmdBuildPartitionedAccelerationStructuresNV: u64 = 0u64
+    pub vkGetGeneratedCommandsMemoryRequirementsEXT: u64 = 0u64
+    pub vkCmdPreprocessGeneratedCommandsEXT: u64 = 0u64
+    pub vkCmdExecuteGeneratedCommandsEXT: u64 = 0u64
+    pub vkCreateIndirectCommandsLayoutEXT: u64 = 0u64
+    pub vkDestroyIndirectCommandsLayoutEXT: u64 = 0u64
+    pub vkCreateIndirectExecutionSetEXT: u64 = 0u64
+    pub vkDestroyIndirectExecutionSetEXT: u64 = 0u64
+    pub vkUpdateIndirectExecutionSetPipelineEXT: u64 = 0u64
+    pub vkUpdateIndirectExecutionSetShaderEXT: u64 = 0u64
+    pub vkGetDeviceFaultReportsKHR: u64 = 0u64
+    pub vkGetDeviceFaultDebugInfoKHR: u64 = 0u64
+    pub vkCreateShaderInstrumentationARM: u64 = 0u64
+    pub vkDestroyShaderInstrumentationARM: u64 = 0u64
+    pub vkCmdBeginShaderInstrumentationARM: u64 = 0u64
+    pub vkCmdEndShaderInstrumentationARM: u64 = 0u64
+    pub vkGetShaderInstrumentationValuesARM: u64 = 0u64
+    pub vkClearShaderInstrumentationMetricsARM: u64 = 0u64
+    pub vkCmdEndRendering2EXT: u64 = 0u64
+    pub vkCmdBeginCustomResolveEXT: u64 = 0u64
+    pub vkCmdEndRendering2KHR: u64 = 0u64
+    pub vkCmdSetComputeOccupancyPriorityNV: u64 = 0u64
+    pub vkCmdSetPrimitiveRestartIndexEXT: u64 = 0u64
 }
 
 pub fn VkDeviceDispatch.load(gdpa: u64, device: u64) -> VkDeviceDispatch needs { VkIcdDispatch, std.mem.Arena } {
@@ -626,17 +1263,77 @@ pub fn VkDeviceDispatch.load(gdpa: u64, device: u64) -> VkDeviceDispatch needs {
     d.vkGetDeviceGroupSurfacePresentModesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceGroupSurfacePresentModesKHR"))
     d.vkAcquireNextImage2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkAcquireNextImage2KHR"))
     d.vkCreateSharedSwapchainsKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateSharedSwapchainsKHR"))
+    d.vkDebugMarkerSetObjectTagEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDebugMarkerSetObjectTagEXT"))
+    d.vkDebugMarkerSetObjectNameEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDebugMarkerSetObjectNameEXT"))
+    d.vkCmdDebugMarkerBeginEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDebugMarkerBeginEXT"))
+    d.vkCmdDebugMarkerEndEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDebugMarkerEndEXT"))
+    d.vkCmdDebugMarkerInsertEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDebugMarkerInsertEXT"))
+    d.vkCreateVideoSessionKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateVideoSessionKHR"))
+    d.vkDestroyVideoSessionKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyVideoSessionKHR"))
+    d.vkGetVideoSessionMemoryRequirementsKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetVideoSessionMemoryRequirementsKHR"))
+    d.vkBindVideoSessionMemoryKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkBindVideoSessionMemoryKHR"))
+    d.vkCreateVideoSessionParametersKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateVideoSessionParametersKHR"))
+    d.vkUpdateVideoSessionParametersKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkUpdateVideoSessionParametersKHR"))
+    d.vkDestroyVideoSessionParametersKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyVideoSessionParametersKHR"))
+    d.vkCmdBeginVideoCodingKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginVideoCodingKHR"))
+    d.vkCmdEndVideoCodingKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndVideoCodingKHR"))
+    d.vkCmdControlVideoCodingKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdControlVideoCodingKHR"))
+    d.vkCmdDecodeVideoKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDecodeVideoKHR"))
+    d.vkCmdBindTransformFeedbackBuffersEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindTransformFeedbackBuffersEXT"))
+    d.vkCmdBeginTransformFeedbackEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginTransformFeedbackEXT"))
+    d.vkCmdEndTransformFeedbackEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndTransformFeedbackEXT"))
+    d.vkCmdBeginQueryIndexedEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginQueryIndexedEXT"))
+    d.vkCmdEndQueryIndexedEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndQueryIndexedEXT"))
+    d.vkCmdDrawIndirectByteCountEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndirectByteCountEXT"))
+    d.vkCreateCuModuleNVX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateCuModuleNVX"))
+    d.vkCreateCuFunctionNVX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateCuFunctionNVX"))
+    d.vkDestroyCuModuleNVX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyCuModuleNVX"))
+    d.vkDestroyCuFunctionNVX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyCuFunctionNVX"))
+    d.vkCmdCuLaunchKernelNVX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCuLaunchKernelNVX"))
+    d.vkGetImageViewHandleNVX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageViewHandleNVX"))
+    d.vkGetImageViewHandle64NVX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageViewHandle64NVX"))
+    d.vkGetImageViewAddressNVX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageViewAddressNVX"))
+    d.vkGetDeviceCombinedImageSamplerIndexNVX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceCombinedImageSamplerIndexNVX"))
+    d.vkCmdDrawIndirectCountAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndirectCountAMD"))
+    d.vkCmdDrawIndexedIndirectCountAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndexedIndirectCountAMD"))
+    d.vkGetShaderInfoAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetShaderInfoAMD"))
     d.vkCmdBeginRenderingKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginRenderingKHR"))
     d.vkCmdEndRenderingKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndRenderingKHR"))
+    d.vkGetDeviceGroupPeerMemoryFeaturesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceGroupPeerMemoryFeaturesKHR"))
+    d.vkCmdSetDeviceMaskKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDeviceMaskKHR"))
+    d.vkCmdDispatchBaseKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDispatchBaseKHR"))
     d.vkTrimCommandPoolKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkTrimCommandPoolKHR"))
     d.vkGetMemoryFdKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetMemoryFdKHR"))
     d.vkGetMemoryFdPropertiesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetMemoryFdPropertiesKHR"))
+    d.vkImportSemaphoreFdKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkImportSemaphoreFdKHR"))
+    d.vkGetSemaphoreFdKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetSemaphoreFdKHR"))
     d.vkCmdPushDescriptorSetKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSetKHR"))
     d.vkCmdPushDescriptorSetWithTemplateKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSetWithTemplateKHR"))
+    d.vkCmdBeginConditionalRenderingEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginConditionalRenderingEXT"))
+    d.vkCmdEndConditionalRenderingEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndConditionalRenderingEXT"))
+    d.vkCreateDescriptorUpdateTemplateKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateDescriptorUpdateTemplateKHR"))
+    d.vkDestroyDescriptorUpdateTemplateKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyDescriptorUpdateTemplateKHR"))
+    d.vkUpdateDescriptorSetWithTemplateKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkUpdateDescriptorSetWithTemplateKHR"))
+    d.vkCmdSetViewportWScalingNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetViewportWScalingNV"))
+    d.vkDisplayPowerControlEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDisplayPowerControlEXT"))
+    d.vkRegisterDeviceEventEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkRegisterDeviceEventEXT"))
+    d.vkRegisterDisplayEventEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkRegisterDisplayEventEXT"))
+    d.vkGetSwapchainCounterEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetSwapchainCounterEXT"))
+    d.vkGetRefreshCycleDurationGOOGLE = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetRefreshCycleDurationGOOGLE"))
+    d.vkGetPastPresentationTimingGOOGLE = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPastPresentationTimingGOOGLE"))
+    d.vkCmdSetDiscardRectangleEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDiscardRectangleEXT"))
+    d.vkCmdSetDiscardRectangleEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDiscardRectangleEnableEXT"))
+    d.vkCmdSetDiscardRectangleModeEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDiscardRectangleModeEXT"))
+    d.vkSetHdrMetadataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetHdrMetadataEXT"))
     d.vkCreateRenderPass2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateRenderPass2KHR"))
     d.vkCmdBeginRenderPass2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginRenderPass2KHR"))
     d.vkCmdNextSubpass2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdNextSubpass2KHR"))
     d.vkCmdEndRenderPass2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndRenderPass2KHR"))
+    d.vkGetSwapchainStatusKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetSwapchainStatusKHR"))
+    d.vkImportFenceFdKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkImportFenceFdKHR"))
+    d.vkGetFenceFdKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetFenceFdKHR"))
+    d.vkAcquireProfilingLockKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkAcquireProfilingLockKHR"))
+    d.vkReleaseProfilingLockKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkReleaseProfilingLockKHR"))
     d.vkSetDebugUtilsObjectNameEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetDebugUtilsObjectNameEXT"))
     d.vkSetDebugUtilsObjectTagEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetDebugUtilsObjectTagEXT"))
     d.vkQueueBeginDebugUtilsLabelEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkQueueBeginDebugUtilsLabelEXT"))
@@ -645,28 +1342,431 @@ pub fn VkDeviceDispatch.load(gdpa: u64, device: u64) -> VkDeviceDispatch needs {
     d.vkCmdBeginDebugUtilsLabelEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginDebugUtilsLabelEXT"))
     d.vkCmdEndDebugUtilsLabelEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndDebugUtilsLabelEXT"))
     d.vkCmdInsertDebugUtilsLabelEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdInsertDebugUtilsLabelEXT"))
+    d.vkCreateGpaSessionAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateGpaSessionAMD"))
+    d.vkDestroyGpaSessionAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyGpaSessionAMD"))
+    d.vkSetGpaDeviceClockModeAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetGpaDeviceClockModeAMD"))
+    d.vkGetGpaDeviceClockInfoAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetGpaDeviceClockInfoAMD"))
+    d.vkCmdBeginGpaSessionAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginGpaSessionAMD"))
+    d.vkCmdEndGpaSessionAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndGpaSessionAMD"))
+    d.vkCmdBeginGpaSampleAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginGpaSampleAMD"))
+    d.vkCmdEndGpaSampleAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndGpaSampleAMD"))
+    d.vkGetGpaSessionStatusAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetGpaSessionStatusAMD"))
+    d.vkGetGpaSessionResultsAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetGpaSessionResultsAMD"))
+    d.vkResetGpaSessionAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkResetGpaSessionAMD"))
+    d.vkCmdCopyGpaSessionResultsAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyGpaSessionResultsAMD"))
+    d.vkCreateExecutionGraphPipelinesAMDX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateExecutionGraphPipelinesAMDX"))
+    d.vkGetExecutionGraphPipelineScratchSizeAMDX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetExecutionGraphPipelineScratchSizeAMDX"))
+    d.vkGetExecutionGraphPipelineNodeIndexAMDX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetExecutionGraphPipelineNodeIndexAMDX"))
+    d.vkCmdInitializeGraphScratchMemoryAMDX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdInitializeGraphScratchMemoryAMDX"))
+    d.vkCmdDispatchGraphAMDX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDispatchGraphAMDX"))
+    d.vkCmdDispatchGraphIndirectAMDX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDispatchGraphIndirectAMDX"))
+    d.vkCmdDispatchGraphIndirectCountAMDX = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDispatchGraphIndirectCountAMDX"))
+    d.vkWriteSamplerDescriptorsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkWriteSamplerDescriptorsEXT"))
+    d.vkWriteResourceDescriptorsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkWriteResourceDescriptorsEXT"))
+    d.vkCmdBindSamplerHeapEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindSamplerHeapEXT"))
+    d.vkCmdBindResourceHeapEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindResourceHeapEXT"))
+    d.vkCmdPushDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdPushDataEXT"))
+    d.vkGetImageOpaqueCaptureDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageOpaqueCaptureDataEXT"))
+    d.vkRegisterCustomBorderColorEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkRegisterCustomBorderColorEXT"))
+    d.vkUnregisterCustomBorderColorEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkUnregisterCustomBorderColorEXT"))
+    d.vkGetTensorOpaqueCaptureDataARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetTensorOpaqueCaptureDataARM"))
+    d.vkCmdSetSampleLocationsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetSampleLocationsEXT"))
+    d.vkGetImageMemoryRequirements2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageMemoryRequirements2KHR"))
+    d.vkGetBufferMemoryRequirements2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetBufferMemoryRequirements2KHR"))
+    d.vkGetImageSparseMemoryRequirements2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageSparseMemoryRequirements2KHR"))
+    d.vkCreateAccelerationStructureKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateAccelerationStructureKHR"))
+    d.vkDestroyAccelerationStructureKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyAccelerationStructureKHR"))
+    d.vkCmdBuildAccelerationStructuresKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBuildAccelerationStructuresKHR"))
+    d.vkCmdBuildAccelerationStructuresIndirectKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBuildAccelerationStructuresIndirectKHR"))
+    d.vkBuildAccelerationStructuresKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkBuildAccelerationStructuresKHR"))
+    d.vkCopyAccelerationStructureKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCopyAccelerationStructureKHR"))
+    d.vkCopyAccelerationStructureToMemoryKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCopyAccelerationStructureToMemoryKHR"))
+    d.vkCopyMemoryToAccelerationStructureKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCopyMemoryToAccelerationStructureKHR"))
+    d.vkWriteAccelerationStructuresPropertiesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkWriteAccelerationStructuresPropertiesKHR"))
+    d.vkCmdCopyAccelerationStructureKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyAccelerationStructureKHR"))
+    d.vkCmdCopyAccelerationStructureToMemoryKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyAccelerationStructureToMemoryKHR"))
+    d.vkCmdCopyMemoryToAccelerationStructureKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyMemoryToAccelerationStructureKHR"))
+    d.vkGetAccelerationStructureDeviceAddressKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetAccelerationStructureDeviceAddressKHR"))
+    d.vkCmdWriteAccelerationStructuresPropertiesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdWriteAccelerationStructuresPropertiesKHR"))
+    d.vkGetDeviceAccelerationStructureCompatibilityKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceAccelerationStructureCompatibilityKHR"))
+    d.vkGetAccelerationStructureBuildSizesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetAccelerationStructureBuildSizesKHR"))
+    d.vkCmdTraceRaysKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdTraceRaysKHR"))
+    d.vkCreateRayTracingPipelinesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateRayTracingPipelinesKHR"))
+    d.vkGetRayTracingShaderGroupHandlesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetRayTracingShaderGroupHandlesKHR"))
+    d.vkGetRayTracingCaptureReplayShaderGroupHandlesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetRayTracingCaptureReplayShaderGroupHandlesKHR"))
+    d.vkCmdTraceRaysIndirectKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdTraceRaysIndirectKHR"))
+    d.vkGetRayTracingShaderGroupStackSizeKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetRayTracingShaderGroupStackSizeKHR"))
+    d.vkCmdSetRayTracingPipelineStackSizeKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetRayTracingPipelineStackSizeKHR"))
+    d.vkCreateSamplerYcbcrConversionKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateSamplerYcbcrConversionKHR"))
+    d.vkDestroySamplerYcbcrConversionKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroySamplerYcbcrConversionKHR"))
+    d.vkBindBufferMemory2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkBindBufferMemory2KHR"))
+    d.vkBindImageMemory2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkBindImageMemory2KHR"))
+    d.vkGetImageDrmFormatModifierPropertiesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageDrmFormatModifierPropertiesEXT"))
+    d.vkCreateValidationCacheEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateValidationCacheEXT"))
+    d.vkDestroyValidationCacheEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyValidationCacheEXT"))
+    d.vkMergeValidationCachesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkMergeValidationCachesEXT"))
+    d.vkGetValidationCacheDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetValidationCacheDataEXT"))
+    d.vkCmdBindShadingRateImageNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindShadingRateImageNV"))
+    d.vkCmdSetViewportShadingRatePaletteNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetViewportShadingRatePaletteNV"))
+    d.vkCmdSetCoarseSampleOrderNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetCoarseSampleOrderNV"))
+    d.vkCreateAccelerationStructureNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateAccelerationStructureNV"))
+    d.vkDestroyAccelerationStructureNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyAccelerationStructureNV"))
+    d.vkGetAccelerationStructureMemoryRequirementsNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetAccelerationStructureMemoryRequirementsNV"))
+    d.vkBindAccelerationStructureMemoryNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkBindAccelerationStructureMemoryNV"))
+    d.vkCmdBuildAccelerationStructureNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBuildAccelerationStructureNV"))
+    d.vkCmdCopyAccelerationStructureNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyAccelerationStructureNV"))
+    d.vkCmdTraceRaysNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdTraceRaysNV"))
+    d.vkCreateRayTracingPipelinesNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateRayTracingPipelinesNV"))
+    d.vkGetRayTracingShaderGroupHandlesNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetRayTracingShaderGroupHandlesNV"))
+    d.vkGetAccelerationStructureHandleNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetAccelerationStructureHandleNV"))
+    d.vkCmdWriteAccelerationStructuresPropertiesNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdWriteAccelerationStructuresPropertiesNV"))
+    d.vkCompileDeferredNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCompileDeferredNV"))
     d.vkGetDescriptorSetLayoutSupportKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDescriptorSetLayoutSupportKHR"))
+    d.vkCmdDrawIndirectCountKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndirectCountKHR"))
+    d.vkCmdDrawIndexedIndirectCountKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndexedIndirectCountKHR"))
+    d.vkGetMemoryHostPointerPropertiesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetMemoryHostPointerPropertiesEXT"))
+    d.vkCmdWriteBufferMarkerAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdWriteBufferMarkerAMD"))
+    d.vkCmdWriteBufferMarker2AMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdWriteBufferMarker2AMD"))
+    d.vkGetCalibratedTimestampsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetCalibratedTimestampsEXT"))
+    d.vkCmdDrawMeshTasksNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawMeshTasksNV"))
+    d.vkCmdDrawMeshTasksIndirectNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawMeshTasksIndirectNV"))
+    d.vkCmdDrawMeshTasksIndirectCountNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawMeshTasksIndirectCountNV"))
+    d.vkCmdSetExclusiveScissorEnableNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetExclusiveScissorEnableNV"))
+    d.vkCmdSetExclusiveScissorNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetExclusiveScissorNV"))
+    d.vkCmdSetCheckpointNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetCheckpointNV"))
+    d.vkGetQueueCheckpointDataNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetQueueCheckpointDataNV"))
+    d.vkGetQueueCheckpointData2NV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetQueueCheckpointData2NV"))
     d.vkGetSemaphoreCounterValueKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetSemaphoreCounterValueKHR"))
     d.vkWaitSemaphoresKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkWaitSemaphoresKHR"))
     d.vkSignalSemaphoreKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSignalSemaphoreKHR"))
+    d.vkSetSwapchainPresentTimingQueueSizeEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetSwapchainPresentTimingQueueSizeEXT"))
+    d.vkGetSwapchainTimingPropertiesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetSwapchainTimingPropertiesEXT"))
+    d.vkGetSwapchainTimeDomainPropertiesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetSwapchainTimeDomainPropertiesEXT"))
+    d.vkGetPastPresentationTimingEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPastPresentationTimingEXT"))
+    d.vkInitializePerformanceApiINTEL = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkInitializePerformanceApiINTEL"))
+    d.vkUninitializePerformanceApiINTEL = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkUninitializePerformanceApiINTEL"))
+    d.vkCmdSetPerformanceMarkerINTEL = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetPerformanceMarkerINTEL"))
+    d.vkCmdSetPerformanceStreamMarkerINTEL = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetPerformanceStreamMarkerINTEL"))
+    d.vkCmdSetPerformanceOverrideINTEL = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetPerformanceOverrideINTEL"))
+    d.vkAcquirePerformanceConfigurationINTEL = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkAcquirePerformanceConfigurationINTEL"))
+    d.vkReleasePerformanceConfigurationINTEL = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkReleasePerformanceConfigurationINTEL"))
+    d.vkQueueSetPerformanceConfigurationINTEL = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkQueueSetPerformanceConfigurationINTEL"))
+    d.vkGetPerformanceParameterINTEL = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPerformanceParameterINTEL"))
+    d.vkSetLocalDimmingAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetLocalDimmingAMD"))
+    d.vkCmdSetFragmentShadingRateKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetFragmentShadingRateKHR"))
+    d.vkCmdSetRenderingAttachmentLocationsKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetRenderingAttachmentLocationsKHR"))
+    d.vkCmdSetRenderingInputAttachmentIndicesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetRenderingInputAttachmentIndicesKHR"))
+    d.vkGetBufferDeviceAddressEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetBufferDeviceAddressEXT"))
+    d.vkWaitForPresentKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkWaitForPresentKHR"))
     d.vkGetBufferDeviceAddressKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetBufferDeviceAddressKHR"))
     d.vkGetBufferOpaqueCaptureAddressKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetBufferOpaqueCaptureAddressKHR"))
     d.vkGetDeviceMemoryOpaqueCaptureAddressKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceMemoryOpaqueCaptureAddressKHR"))
+    d.vkCmdSetLineStippleEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetLineStippleEXT"))
+    d.vkResetQueryPoolEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkResetQueryPoolEXT"))
+    d.vkCmdSetCullModeEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetCullModeEXT"))
+    d.vkCmdSetFrontFaceEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetFrontFaceEXT"))
+    d.vkCmdSetPrimitiveTopologyEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetPrimitiveTopologyEXT"))
+    d.vkCmdSetViewportWithCountEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetViewportWithCountEXT"))
+    d.vkCmdSetScissorWithCountEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetScissorWithCountEXT"))
+    d.vkCmdBindVertexBuffers2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindVertexBuffers2EXT"))
+    d.vkCmdSetDepthTestEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDepthTestEnableEXT"))
+    d.vkCmdSetDepthWriteEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDepthWriteEnableEXT"))
+    d.vkCmdSetDepthCompareOpEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDepthCompareOpEXT"))
+    d.vkCmdSetDepthBoundsTestEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDepthBoundsTestEnableEXT"))
+    d.vkCmdSetStencilTestEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetStencilTestEnableEXT"))
+    d.vkCmdSetStencilOpEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetStencilOpEXT"))
+    d.vkCreateDeferredOperationKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateDeferredOperationKHR"))
+    d.vkDestroyDeferredOperationKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyDeferredOperationKHR"))
+    d.vkGetDeferredOperationMaxConcurrencyKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeferredOperationMaxConcurrencyKHR"))
+    d.vkGetDeferredOperationResultKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeferredOperationResultKHR"))
+    d.vkDeferredOperationJoinKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDeferredOperationJoinKHR"))
+    d.vkGetPipelineExecutablePropertiesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPipelineExecutablePropertiesKHR"))
+    d.vkGetPipelineExecutableStatisticsKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPipelineExecutableStatisticsKHR"))
+    d.vkGetPipelineExecutableInternalRepresentationsKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPipelineExecutableInternalRepresentationsKHR"))
+    d.vkCopyMemoryToImageEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCopyMemoryToImageEXT"))
+    d.vkCopyImageToMemoryEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCopyImageToMemoryEXT"))
+    d.vkCopyImageToImageEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCopyImageToImageEXT"))
+    d.vkTransitionImageLayoutEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkTransitionImageLayoutEXT"))
+    d.vkGetImageSubresourceLayout2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageSubresourceLayout2EXT"))
+    d.vkMapMemory2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkMapMemory2KHR"))
+    d.vkUnmapMemory2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkUnmapMemory2KHR"))
+    d.vkReleaseSwapchainImagesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkReleaseSwapchainImagesEXT"))
+    d.vkGetGeneratedCommandsMemoryRequirementsNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetGeneratedCommandsMemoryRequirementsNV"))
+    d.vkCmdPreprocessGeneratedCommandsNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdPreprocessGeneratedCommandsNV"))
+    d.vkCmdExecuteGeneratedCommandsNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdExecuteGeneratedCommandsNV"))
+    d.vkCmdBindPipelineShaderGroupNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindPipelineShaderGroupNV"))
+    d.vkCreateIndirectCommandsLayoutNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateIndirectCommandsLayoutNV"))
+    d.vkDestroyIndirectCommandsLayoutNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyIndirectCommandsLayoutNV"))
+    d.vkCmdSetDepthBias2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDepthBias2EXT"))
+    d.vkCreatePrivateDataSlotEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreatePrivateDataSlotEXT"))
+    d.vkDestroyPrivateDataSlotEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyPrivateDataSlotEXT"))
+    d.vkSetPrivateDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetPrivateDataEXT"))
+    d.vkGetPrivateDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPrivateDataEXT"))
+    d.vkGetEncodedVideoSessionParametersKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetEncodedVideoSessionParametersKHR"))
+    d.vkCmdEncodeVideoKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEncodeVideoKHR"))
+    d.vkQueueSetPerfHintQCOM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkQueueSetPerfHintQCOM"))
+    d.vkCreateCudaModuleNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateCudaModuleNV"))
+    d.vkGetCudaModuleCacheNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetCudaModuleCacheNV"))
+    d.vkCreateCudaFunctionNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateCudaFunctionNV"))
+    d.vkDestroyCudaModuleNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyCudaModuleNV"))
+    d.vkDestroyCudaFunctionNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyCudaFunctionNV"))
+    d.vkCmdCudaLaunchKernelNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCudaLaunchKernelNV"))
+    d.vkCmdDispatchTileQCOM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDispatchTileQCOM"))
+    d.vkCmdBeginPerTileExecutionQCOM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginPerTileExecutionQCOM"))
+    d.vkCmdEndPerTileExecutionQCOM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndPerTileExecutionQCOM"))
+    d.vkSetLatencySleepModeLegacyNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetLatencySleepModeLegacyNV"))
+    d.vkLatencySleepLegacyNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkLatencySleepLegacyNV"))
+    d.vkSetLatencyMarkerLegacyNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetLatencyMarkerLegacyNV"))
+    d.vkGetLatencyTimingsLegacyNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetLatencyTimingsLegacyNV"))
+    d.vkQueueNotifyOutOfBandLegacyNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkQueueNotifyOutOfBandLegacyNV"))
+    d.vkGetSleepStatusLegacyNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetSleepStatusLegacyNV"))
+    d.vkShutdownLatencyDeviceLegacyNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkShutdownLatencyDeviceLegacyNV"))
     d.vkCmdSetEvent2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetEvent2KHR"))
     d.vkCmdResetEvent2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdResetEvent2KHR"))
     d.vkCmdWaitEvents2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdWaitEvents2KHR"))
     d.vkCmdPipelineBarrier2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdPipelineBarrier2KHR"))
     d.vkCmdWriteTimestamp2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdWriteTimestamp2KHR"))
     d.vkQueueSubmit2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkQueueSubmit2KHR"))
+    d.vkGetDescriptorSetLayoutSizeEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDescriptorSetLayoutSizeEXT"))
+    d.vkGetDescriptorSetLayoutBindingOffsetEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDescriptorSetLayoutBindingOffsetEXT"))
+    d.vkGetDescriptorEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDescriptorEXT"))
+    d.vkCmdBindDescriptorBuffersEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindDescriptorBuffersEXT"))
+    d.vkCmdSetDescriptorBufferOffsetsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDescriptorBufferOffsetsEXT"))
+    d.vkCmdBindDescriptorBufferEmbeddedSamplersEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindDescriptorBufferEmbeddedSamplersEXT"))
+    d.vkGetBufferOpaqueCaptureDescriptorDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetBufferOpaqueCaptureDescriptorDataEXT"))
+    d.vkGetImageOpaqueCaptureDescriptorDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageOpaqueCaptureDescriptorDataEXT"))
+    d.vkGetImageViewOpaqueCaptureDescriptorDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageViewOpaqueCaptureDescriptorDataEXT"))
+    d.vkGetSamplerOpaqueCaptureDescriptorDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetSamplerOpaqueCaptureDescriptorDataEXT"))
+    d.vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT"))
+    d.vkCmdBindIndexBuffer3KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindIndexBuffer3KHR"))
+    d.vkCmdBindVertexBuffers3KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindVertexBuffers3KHR"))
+    d.vkCmdDrawIndirect2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndirect2KHR"))
+    d.vkCmdDrawIndexedIndirect2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndexedIndirect2KHR"))
+    d.vkCmdDispatchIndirect2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDispatchIndirect2KHR"))
+    d.vkCmdCopyMemoryKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyMemoryKHR"))
+    d.vkCmdCopyMemoryToImageKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyMemoryToImageKHR"))
+    d.vkCmdCopyImageToMemoryKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyImageToMemoryKHR"))
+    d.vkCmdUpdateMemoryKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdUpdateMemoryKHR"))
+    d.vkCmdFillMemoryKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdFillMemoryKHR"))
+    d.vkCmdCopyQueryPoolResultsToMemoryKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyQueryPoolResultsToMemoryKHR"))
+    d.vkCmdDrawIndirectCount2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndirectCount2KHR"))
+    d.vkCmdDrawIndexedIndirectCount2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndexedIndirectCount2KHR"))
+    d.vkCmdBeginConditionalRendering2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginConditionalRendering2EXT"))
+    d.vkCmdBindTransformFeedbackBuffers2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindTransformFeedbackBuffers2EXT"))
+    d.vkCmdBeginTransformFeedback2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginTransformFeedback2EXT"))
+    d.vkCmdEndTransformFeedback2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndTransformFeedback2EXT"))
+    d.vkCmdDrawIndirectByteCount2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawIndirectByteCount2EXT"))
+    d.vkCmdDrawMeshTasksIndirect2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawMeshTasksIndirect2EXT"))
+    d.vkCmdDrawMeshTasksIndirectCount2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawMeshTasksIndirectCount2EXT"))
+    d.vkCmdWriteMarkerToMemoryAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdWriteMarkerToMemoryAMD"))
+    d.vkCreateAccelerationStructure2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateAccelerationStructure2KHR"))
+    d.vkCmdSetFragmentShadingRateEnumNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetFragmentShadingRateEnumNV"))
+    d.vkCmdDrawMeshTasksEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawMeshTasksEXT"))
+    d.vkCmdDrawMeshTasksIndirectEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawMeshTasksIndirectEXT"))
+    d.vkCmdDrawMeshTasksIndirectCountEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawMeshTasksIndirectCountEXT"))
     d.vkCmdCopyBuffer2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyBuffer2KHR"))
     d.vkCmdCopyImage2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyImage2KHR"))
     d.vkCmdCopyBufferToImage2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyBufferToImage2KHR"))
     d.vkCmdCopyImageToBuffer2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyImageToBuffer2KHR"))
     d.vkCmdBlitImage2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBlitImage2KHR"))
     d.vkCmdResolveImage2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdResolveImage2KHR"))
+    d.vkGetDeviceFaultInfoEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceFaultInfoEXT"))
+    d.vkCmdSetVertexInputEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetVertexInputEXT"))
+    d.vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI"))
+    d.vkCmdSubpassShadingHUAWEI = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSubpassShadingHUAWEI"))
+    d.vkCmdBindInvocationMaskHUAWEI = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindInvocationMaskHUAWEI"))
+    d.vkGetMemoryRemoteAddressNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetMemoryRemoteAddressNV"))
+    d.vkGetPipelinePropertiesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPipelinePropertiesEXT"))
+    d.vkCmdSetPatchControlPointsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetPatchControlPointsEXT"))
+    d.vkCmdSetRasterizerDiscardEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetRasterizerDiscardEnableEXT"))
+    d.vkCmdSetDepthBiasEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDepthBiasEnableEXT"))
+    d.vkCmdSetLogicOpEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetLogicOpEXT"))
+    d.vkCmdSetPrimitiveRestartEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetPrimitiveRestartEnableEXT"))
+    d.vkCmdSetColorWriteEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetColorWriteEnableEXT"))
+    d.vkCmdTraceRaysIndirect2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdTraceRaysIndirect2KHR"))
+    d.vkCmdDrawMultiEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawMultiEXT"))
+    d.vkCmdDrawMultiIndexedEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawMultiIndexedEXT"))
+    d.vkCreateMicromapEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateMicromapEXT"))
+    d.vkDestroyMicromapEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyMicromapEXT"))
+    d.vkCmdBuildMicromapsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBuildMicromapsEXT"))
+    d.vkBuildMicromapsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkBuildMicromapsEXT"))
+    d.vkCopyMicromapEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCopyMicromapEXT"))
+    d.vkCopyMicromapToMemoryEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCopyMicromapToMemoryEXT"))
+    d.vkCopyMemoryToMicromapEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCopyMemoryToMicromapEXT"))
+    d.vkWriteMicromapsPropertiesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkWriteMicromapsPropertiesEXT"))
+    d.vkCmdCopyMicromapEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyMicromapEXT"))
+    d.vkCmdCopyMicromapToMemoryEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyMicromapToMemoryEXT"))
+    d.vkCmdCopyMemoryToMicromapEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyMemoryToMicromapEXT"))
+    d.vkCmdWriteMicromapsPropertiesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdWriteMicromapsPropertiesEXT"))
+    d.vkGetDeviceMicromapCompatibilityEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceMicromapCompatibilityEXT"))
+    d.vkGetMicromapBuildSizesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetMicromapBuildSizesEXT"))
+    d.vkCmdDrawClusterHUAWEI = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawClusterHUAWEI"))
+    d.vkCmdDrawClusterIndirectHUAWEI = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDrawClusterIndirectHUAWEI"))
+    d.vkSetDeviceMemoryPriorityEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetDeviceMemoryPriorityEXT"))
     d.vkGetDeviceBufferMemoryRequirementsKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceBufferMemoryRequirementsKHR"))
     d.vkGetDeviceImageMemoryRequirementsKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceImageMemoryRequirementsKHR"))
     d.vkGetDeviceImageSparseMemoryRequirementsKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceImageSparseMemoryRequirementsKHR"))
+    d.vkCmdSetDispatchParametersARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDispatchParametersARM"))
+    d.vkGetDescriptorSetLayoutHostMappingInfoVALVE = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDescriptorSetLayoutHostMappingInfoVALVE"))
+    d.vkGetDescriptorSetHostMappingVALVE = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDescriptorSetHostMappingVALVE"))
+    d.vkCmdCopyMemoryIndirectNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyMemoryIndirectNV"))
+    d.vkCmdCopyMemoryToImageIndirectNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyMemoryToImageIndirectNV"))
+    d.vkCmdDecompressMemoryNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDecompressMemoryNV"))
+    d.vkCmdDecompressMemoryIndirectCountNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDecompressMemoryIndirectCountNV"))
+    d.vkGetPipelineIndirectMemoryRequirementsNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPipelineIndirectMemoryRequirementsNV"))
+    d.vkCmdUpdatePipelineIndirectBufferNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdUpdatePipelineIndirectBufferNV"))
+    d.vkGetPipelineIndirectDeviceAddressNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPipelineIndirectDeviceAddressNV"))
+    d.vkCmdSetDepthClampEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDepthClampEnableEXT"))
+    d.vkCmdSetPolygonModeEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetPolygonModeEXT"))
+    d.vkCmdSetRasterizationSamplesEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetRasterizationSamplesEXT"))
+    d.vkCmdSetSampleMaskEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetSampleMaskEXT"))
+    d.vkCmdSetAlphaToCoverageEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetAlphaToCoverageEnableEXT"))
+    d.vkCmdSetAlphaToOneEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetAlphaToOneEnableEXT"))
+    d.vkCmdSetLogicOpEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetLogicOpEnableEXT"))
+    d.vkCmdSetColorBlendEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetColorBlendEnableEXT"))
+    d.vkCmdSetColorBlendEquationEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetColorBlendEquationEXT"))
+    d.vkCmdSetColorWriteMaskEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetColorWriteMaskEXT"))
+    d.vkCmdSetTessellationDomainOriginEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetTessellationDomainOriginEXT"))
+    d.vkCmdSetRasterizationStreamEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetRasterizationStreamEXT"))
+    d.vkCmdSetConservativeRasterizationModeEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetConservativeRasterizationModeEXT"))
+    d.vkCmdSetExtraPrimitiveOverestimationSizeEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetExtraPrimitiveOverestimationSizeEXT"))
+    d.vkCmdSetDepthClipEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDepthClipEnableEXT"))
+    d.vkCmdSetSampleLocationsEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetSampleLocationsEnableEXT"))
+    d.vkCmdSetColorBlendAdvancedEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetColorBlendAdvancedEXT"))
+    d.vkCmdSetProvokingVertexModeEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetProvokingVertexModeEXT"))
+    d.vkCmdSetLineRasterizationModeEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetLineRasterizationModeEXT"))
+    d.vkCmdSetLineStippleEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetLineStippleEnableEXT"))
+    d.vkCmdSetDepthClipNegativeOneToOneEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDepthClipNegativeOneToOneEXT"))
+    d.vkCmdSetViewportWScalingEnableNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetViewportWScalingEnableNV"))
+    d.vkCmdSetViewportSwizzleNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetViewportSwizzleNV"))
+    d.vkCmdSetCoverageToColorEnableNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetCoverageToColorEnableNV"))
+    d.vkCmdSetCoverageToColorLocationNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetCoverageToColorLocationNV"))
+    d.vkCmdSetCoverageModulationModeNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetCoverageModulationModeNV"))
+    d.vkCmdSetCoverageModulationTableEnableNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetCoverageModulationTableEnableNV"))
+    d.vkCmdSetCoverageModulationTableNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetCoverageModulationTableNV"))
+    d.vkCmdSetShadingRateImageEnableNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetShadingRateImageEnableNV"))
+    d.vkCmdSetRepresentativeFragmentTestEnableNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetRepresentativeFragmentTestEnableNV"))
+    d.vkCmdSetCoverageReductionModeNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetCoverageReductionModeNV"))
+    d.vkCreateTensorARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateTensorARM"))
+    d.vkDestroyTensorARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyTensorARM"))
+    d.vkCreateTensorViewARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateTensorViewARM"))
+    d.vkDestroyTensorViewARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyTensorViewARM"))
+    d.vkGetTensorMemoryRequirementsARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetTensorMemoryRequirementsARM"))
+    d.vkBindTensorMemoryARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkBindTensorMemoryARM"))
+    d.vkGetDeviceTensorMemoryRequirementsARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceTensorMemoryRequirementsARM"))
+    d.vkCmdCopyTensorARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyTensorARM"))
+    d.vkGetTensorOpaqueCaptureDescriptorDataARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetTensorOpaqueCaptureDescriptorDataARM"))
+    d.vkGetTensorViewOpaqueCaptureDescriptorDataARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetTensorViewOpaqueCaptureDescriptorDataARM"))
+    d.vkGetShaderModuleIdentifierEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetShaderModuleIdentifierEXT"))
+    d.vkGetShaderModuleCreateInfoIdentifierEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetShaderModuleCreateInfoIdentifierEXT"))
+    d.vkCreateOpticalFlowSessionNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateOpticalFlowSessionNV"))
+    d.vkDestroyOpticalFlowSessionNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyOpticalFlowSessionNV"))
+    d.vkBindOpticalFlowSessionImageNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkBindOpticalFlowSessionImageNV"))
+    d.vkCmdOpticalFlowExecuteNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdOpticalFlowExecuteNV"))
+    d.vkCmdBindIndexBuffer2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindIndexBuffer2KHR"))
+    d.vkGetRenderingAreaGranularityKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetRenderingAreaGranularityKHR"))
+    d.vkGetDeviceImageSubresourceLayoutKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceImageSubresourceLayoutKHR"))
+    d.vkGetImageSubresourceLayout2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetImageSubresourceLayout2KHR"))
+    d.vkAntiLagUpdateAMD = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkAntiLagUpdateAMD"))
+    d.vkWaitForPresent2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkWaitForPresent2KHR"))
+    d.vkCreateShadersEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateShadersEXT"))
+    d.vkDestroyShaderEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyShaderEXT"))
+    d.vkGetShaderBinaryDataEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetShaderBinaryDataEXT"))
+    d.vkCmdBindShadersEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindShadersEXT"))
+    d.vkCmdSetDepthClampRangeEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDepthClampRangeEXT"))
+    d.vkCreatePipelineBinariesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreatePipelineBinariesKHR"))
+    d.vkDestroyPipelineBinaryKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyPipelineBinaryKHR"))
+    d.vkGetPipelineKeyKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPipelineKeyKHR"))
+    d.vkGetPipelineBinaryDataKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPipelineBinaryDataKHR"))
+    d.vkReleaseCapturedPipelineDataKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkReleaseCapturedPipelineDataKHR"))
+    d.vkGetFramebufferTilePropertiesQCOM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetFramebufferTilePropertiesQCOM"))
+    d.vkGetDynamicRenderingTilePropertiesQCOM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDynamicRenderingTilePropertiesQCOM"))
+    d.vkReleaseSwapchainImagesKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkReleaseSwapchainImagesKHR"))
+    d.vkConvertCooperativeVectorMatrixNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkConvertCooperativeVectorMatrixNV"))
+    d.vkCmdConvertCooperativeVectorMatrixNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdConvertCooperativeVectorMatrixNV"))
+    d.vkSetLatencySleepModeNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetLatencySleepModeNV"))
+    d.vkLatencySleepNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkLatencySleepNV"))
+    d.vkSetLatencyMarkerNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkSetLatencyMarkerNV"))
+    d.vkGetLatencyTimingsNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetLatencyTimingsNV"))
+    d.vkQueueNotifyOutOfBandNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkQueueNotifyOutOfBandNV"))
+    d.vkCreateDataGraphPipelinesARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateDataGraphPipelinesARM"))
+    d.vkCreateDataGraphPipelineSessionARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateDataGraphPipelineSessionARM"))
+    d.vkGetDataGraphPipelineSessionBindPointRequirementsARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDataGraphPipelineSessionBindPointRequirementsARM"))
+    d.vkGetDataGraphPipelineSessionMemoryRequirementsARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDataGraphPipelineSessionMemoryRequirementsARM"))
+    d.vkBindDataGraphPipelineSessionMemoryARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkBindDataGraphPipelineSessionMemoryARM"))
+    d.vkDestroyDataGraphPipelineSessionARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyDataGraphPipelineSessionARM"))
+    d.vkCmdDispatchDataGraphARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDispatchDataGraphARM"))
+    d.vkGetDataGraphPipelineAvailablePropertiesARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDataGraphPipelineAvailablePropertiesARM"))
+    d.vkGetDataGraphPipelinePropertiesARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDataGraphPipelinePropertiesARM"))
+    d.vkCmdSetAttachmentFeedbackLoopEnableEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetAttachmentFeedbackLoopEnableEXT"))
+    d.vkCmdSetLineStippleKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetLineStippleKHR"))
+    d.vkGetCalibratedTimestampsKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetCalibratedTimestampsKHR"))
+    d.vkCmdBindDescriptorSets2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindDescriptorSets2KHR"))
+    d.vkCmdPushConstants2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdPushConstants2KHR"))
+    d.vkCmdPushDescriptorSet2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSet2KHR"))
+    d.vkCmdPushDescriptorSetWithTemplate2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdPushDescriptorSetWithTemplate2KHR"))
+    d.vkCmdSetDescriptorBufferOffsets2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetDescriptorBufferOffsets2EXT"))
+    d.vkCmdBindDescriptorBufferEmbeddedSamplers2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindDescriptorBufferEmbeddedSamplers2EXT"))
+    d.vkCmdBindTileMemoryQCOM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBindTileMemoryQCOM"))
+    d.vkCmdCopyMemoryIndirectKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyMemoryIndirectKHR"))
+    d.vkCmdCopyMemoryToImageIndirectKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdCopyMemoryToImageIndirectKHR"))
+    d.vkCmdDecompressMemoryEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDecompressMemoryEXT"))
+    d.vkCmdDecompressMemoryIndirectCountEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdDecompressMemoryIndirectCountEXT"))
+    d.vkCreateExternalComputeQueueNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateExternalComputeQueueNV"))
+    d.vkDestroyExternalComputeQueueNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyExternalComputeQueueNV"))
+    d.vkGetExternalComputeQueueDataNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetExternalComputeQueueDataNV"))
+    d.vkGetClusterAccelerationStructureBuildSizesNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetClusterAccelerationStructureBuildSizesNV"))
+    d.vkCmdBuildClusterAccelerationStructureIndirectNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBuildClusterAccelerationStructureIndirectNV"))
+    d.vkGetPartitionedAccelerationStructuresBuildSizesNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetPartitionedAccelerationStructuresBuildSizesNV"))
+    d.vkCmdBuildPartitionedAccelerationStructuresNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBuildPartitionedAccelerationStructuresNV"))
+    d.vkGetGeneratedCommandsMemoryRequirementsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetGeneratedCommandsMemoryRequirementsEXT"))
+    d.vkCmdPreprocessGeneratedCommandsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdPreprocessGeneratedCommandsEXT"))
+    d.vkCmdExecuteGeneratedCommandsEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdExecuteGeneratedCommandsEXT"))
+    d.vkCreateIndirectCommandsLayoutEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateIndirectCommandsLayoutEXT"))
+    d.vkDestroyIndirectCommandsLayoutEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyIndirectCommandsLayoutEXT"))
+    d.vkCreateIndirectExecutionSetEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateIndirectExecutionSetEXT"))
+    d.vkDestroyIndirectExecutionSetEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyIndirectExecutionSetEXT"))
+    d.vkUpdateIndirectExecutionSetPipelineEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkUpdateIndirectExecutionSetPipelineEXT"))
+    d.vkUpdateIndirectExecutionSetShaderEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkUpdateIndirectExecutionSetShaderEXT"))
+    d.vkGetDeviceFaultReportsKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceFaultReportsKHR"))
+    d.vkGetDeviceFaultDebugInfoKHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetDeviceFaultDebugInfoKHR"))
+    d.vkCreateShaderInstrumentationARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCreateShaderInstrumentationARM"))
+    d.vkDestroyShaderInstrumentationARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkDestroyShaderInstrumentationARM"))
+    d.vkCmdBeginShaderInstrumentationARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginShaderInstrumentationARM"))
+    d.vkCmdEndShaderInstrumentationARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndShaderInstrumentationARM"))
+    d.vkGetShaderInstrumentationValuesARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkGetShaderInstrumentationValuesARM"))
+    d.vkClearShaderInstrumentationMetricsARM = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkClearShaderInstrumentationMetricsARM"))
+    d.vkCmdEndRendering2EXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndRendering2EXT"))
+    d.vkCmdBeginCustomResolveEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdBeginCustomResolveEXT"))
+    d.vkCmdEndRendering2KHR = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdEndRendering2KHR"))
+    d.vkCmdSetComputeOccupancyPriorityNV = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetComputeOccupancyPriorityNV"))
+    d.vkCmdSetPrimitiveRestartIndexEXT = VkIcdDispatch.get_proc_addr(gdpa, device, std.ffi.cstr_static("vkCmdSetPrimitiveRestartIndexEXT"))
+    d
+}
+
+pub fn with_device_terminators(loaded: VkDeviceDispatch) -> VkDeviceDispatch needs { SelfVkSyms } {
+    let d = loaded
+    if d.vkCreateSwapchainKHR != 0u64 { d.vkCreateSwapchainKHR = SelfVkSyms.sym_blood_term_vkCreateSwapchainKHR().raw() }
+    if d.vkCreateSharedSwapchainsKHR != 0u64 { d.vkCreateSharedSwapchainsKHR = SelfVkSyms.sym_blood_term_vkCreateSharedSwapchainsKHR().raw() }
+    if d.vkGetDeviceGroupSurfacePresentModesKHR != 0u64 { d.vkGetDeviceGroupSurfacePresentModesKHR = SelfVkSyms.sym_blood_term_vkGetDeviceGroupSurfacePresentModesKHR().raw() }
+    if d.vkSetDebugUtilsObjectNameEXT != 0u64 { d.vkSetDebugUtilsObjectNameEXT = SelfVkSyms.sym_blood_term_vkSetDebugUtilsObjectNameEXT().raw() }
+    if d.vkSetDebugUtilsObjectTagEXT != 0u64 { d.vkSetDebugUtilsObjectTagEXT = SelfVkSyms.sym_blood_term_vkSetDebugUtilsObjectTagEXT().raw() }
+    if d.vkDebugMarkerSetObjectNameEXT != 0u64 { d.vkDebugMarkerSetObjectNameEXT = SelfVkSyms.sym_blood_term_vkDebugMarkerSetObjectNameEXT().raw() }
+    if d.vkDebugMarkerSetObjectTagEXT != 0u64 { d.vkDebugMarkerSetObjectTagEXT = SelfVkSyms.sym_blood_term_vkDebugMarkerSetObjectTagEXT().raw() }
+    d
+}
+
+// Debug names and labels do nothing on a driver without VK_EXT_debug_utils.
+pub fn with_debug_utils_filled(loaded: VkDeviceDispatch) -> VkDeviceDispatch needs { SelfVkSyms } {
+    let d = loaded
+    if d.vkSetDebugUtilsObjectNameEXT == 0u64 { d.vkSetDebugUtilsObjectNameEXT = SelfVkSyms.missing_void().raw() }
+    if d.vkSetDebugUtilsObjectTagEXT == 0u64 { d.vkSetDebugUtilsObjectTagEXT = SelfVkSyms.missing_void().raw() }
+    if d.vkQueueBeginDebugUtilsLabelEXT == 0u64 { d.vkQueueBeginDebugUtilsLabelEXT = SelfVkSyms.missing_void().raw() }
+    if d.vkQueueEndDebugUtilsLabelEXT == 0u64 { d.vkQueueEndDebugUtilsLabelEXT = SelfVkSyms.missing_void().raw() }
+    if d.vkQueueInsertDebugUtilsLabelEXT == 0u64 { d.vkQueueInsertDebugUtilsLabelEXT = SelfVkSyms.missing_void().raw() }
+    if d.vkCmdBeginDebugUtilsLabelEXT == 0u64 { d.vkCmdBeginDebugUtilsLabelEXT = SelfVkSyms.missing_void().raw() }
+    if d.vkCmdEndDebugUtilsLabelEXT == 0u64 { d.vkCmdEndDebugUtilsLabelEXT = SelfVkSyms.missing_void().raw() }
+    if d.vkCmdInsertDebugUtilsLabelEXT == 0u64 { d.vkCmdInsertDebugUtilsLabelEXT = SelfVkSyms.missing_void().raw() }
     d
 }
 
@@ -1207,9 +2307,83 @@ pub extern service VkIcdDispatch {
     @indirect
     fn vkDebugReportMessageEXT(fp: u64, instance: u64, flags: u32, objectType: u32, r#object: u64, location: u64, messageCode: i32, pLayerPrefix: u64, pMessage: u64)
     @indirect
+    fn vkDebugMarkerSetObjectTagEXT(fp: u64, device: u64, pTagInfo: u64) -> i32
+    @indirect
+    fn vkDebugMarkerSetObjectNameEXT(fp: u64, device: u64, pNameInfo: u64) -> i32
+    @indirect
+    fn vkCmdDebugMarkerBeginEXT(fp: u64, commandBuffer: u64, pMarkerInfo: u64)
+    @indirect
+    fn vkCmdDebugMarkerEndEXT(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkCmdDebugMarkerInsertEXT(fp: u64, commandBuffer: u64, pMarkerInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceVideoCapabilitiesKHR(fp: u64, physicalDevice: u64, pVideoProfile: u64, pCapabilities: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceVideoFormatPropertiesKHR(fp: u64, physicalDevice: u64, pVideoFormatInfo: u64, pVideoFormatPropertyCount: u64, pVideoFormatProperties: u64) -> i32
+    @indirect
+    fn vkCreateVideoSessionKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pVideoSession: u64) -> i32
+    @indirect
+    fn vkDestroyVideoSessionKHR(fp: u64, device: u64, videoSession: u64, pAllocator: u64)
+    @indirect
+    fn vkGetVideoSessionMemoryRequirementsKHR(fp: u64, device: u64, videoSession: u64, pMemoryRequirementsCount: u64, pMemoryRequirements: u64) -> i32
+    @indirect
+    fn vkBindVideoSessionMemoryKHR(fp: u64, device: u64, videoSession: u64, bindSessionMemoryInfoCount: u32, pBindSessionMemoryInfos: u64) -> i32
+    @indirect
+    fn vkCreateVideoSessionParametersKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pVideoSessionParameters: u64) -> i32
+    @indirect
+    fn vkUpdateVideoSessionParametersKHR(fp: u64, device: u64, videoSessionParameters: u64, pUpdateInfo: u64) -> i32
+    @indirect
+    fn vkDestroyVideoSessionParametersKHR(fp: u64, device: u64, videoSessionParameters: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdBeginVideoCodingKHR(fp: u64, commandBuffer: u64, pBeginInfo: u64)
+    @indirect
+    fn vkCmdEndVideoCodingKHR(fp: u64, commandBuffer: u64, pEndCodingInfo: u64)
+    @indirect
+    fn vkCmdControlVideoCodingKHR(fp: u64, commandBuffer: u64, pCodingControlInfo: u64)
+    @indirect
+    fn vkCmdDecodeVideoKHR(fp: u64, commandBuffer: u64, pDecodeInfo: u64)
+    @indirect
+    fn vkCmdBindTransformFeedbackBuffersEXT(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBuffers: u64, pOffsets: u64, pSizes: u64)
+    @indirect
+    fn vkCmdBeginTransformFeedbackEXT(fp: u64, commandBuffer: u64, firstCounterBuffer: u32, counterBufferCount: u32, pCounterBuffers: u64, pCounterBufferOffsets: u64)
+    @indirect
+    fn vkCmdEndTransformFeedbackEXT(fp: u64, commandBuffer: u64, firstCounterBuffer: u32, counterBufferCount: u32, pCounterBuffers: u64, pCounterBufferOffsets: u64)
+    @indirect
+    fn vkCmdBeginQueryIndexedEXT(fp: u64, commandBuffer: u64, queryPool: u64, query: u32, flags: u32, index: u32)
+    @indirect
+    fn vkCmdEndQueryIndexedEXT(fp: u64, commandBuffer: u64, queryPool: u64, query: u32, index: u32)
+    @indirect
+    fn vkCmdDrawIndirectByteCountEXT(fp: u64, commandBuffer: u64, instanceCount: u32, firstInstance: u32, counterBuffer: u64, counterBufferOffset: u64, counterOffset: u32, vertexStride: u32)
+    @indirect
+    fn vkCreateCuModuleNVX(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pModule: u64) -> i32
+    @indirect
+    fn vkCreateCuFunctionNVX(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pFunction: u64) -> i32
+    @indirect
+    fn vkDestroyCuModuleNVX(fp: u64, device: u64, module: u64, pAllocator: u64)
+    @indirect
+    fn vkDestroyCuFunctionNVX(fp: u64, device: u64, function: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdCuLaunchKernelNVX(fp: u64, commandBuffer: u64, pLaunchInfo: u64)
+    @indirect
+    fn vkGetImageViewHandleNVX(fp: u64, device: u64, pInfo: u64) -> u32
+    @indirect
+    fn vkGetImageViewHandle64NVX(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkGetImageViewAddressNVX(fp: u64, device: u64, imageView: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDeviceCombinedImageSamplerIndexNVX(fp: u64, device: u64, imageViewIndex: u64, samplerIndex: u64) -> u64
+    @indirect
+    fn vkCmdDrawIndirectCountAMD(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawIndexedIndirectCountAMD(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkGetShaderInfoAMD(fp: u64, device: u64, pipeline: u64, shaderStage: u32, infoType: u32, pInfoSize: u64, pInfo: u64) -> i32
+    @indirect
     fn vkCmdBeginRenderingKHR(fp: u64, commandBuffer: u64, pRenderingInfo: u64)
     @indirect
     fn vkCmdEndRenderingKHR(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkGetPhysicalDeviceExternalImageFormatPropertiesNV(fp: u64, physicalDevice: u64, format: u32, r#type: u32, tiling: u32, usage: u32, flags: u32, externalHandleType: u32, pExternalImageFormatProperties: u64) -> i32
     @indirect
     fn vkGetPhysicalDeviceFeatures2KHR(fp: u64, physicalDevice: u64, pFeatures: u64)
     @indirect
@@ -1225,6 +2399,12 @@ pub extern service VkIcdDispatch {
     @indirect
     fn vkGetPhysicalDeviceSparseImageFormatProperties2KHR(fp: u64, physicalDevice: u64, pFormatInfo: u64, pPropertyCount: u64, pProperties: u64)
     @indirect
+    fn vkGetDeviceGroupPeerMemoryFeaturesKHR(fp: u64, device: u64, heapIndex: u32, localDeviceIndex: u32, remoteDeviceIndex: u32, pPeerMemoryFeatures: u64)
+    @indirect
+    fn vkCmdSetDeviceMaskKHR(fp: u64, commandBuffer: u64, deviceMask: u32)
+    @indirect
+    fn vkCmdDispatchBaseKHR(fp: u64, commandBuffer: u64, baseGroupX: u32, baseGroupY: u32, baseGroupZ: u32, groupCountX: u32, groupCountY: u32, groupCountZ: u32)
+    @indirect
     fn vkTrimCommandPoolKHR(fp: u64, device: u64, commandPool: u64, flags: u32)
     @indirect
     fn vkEnumeratePhysicalDeviceGroupsKHR(fp: u64, instance: u64, pPhysicalDeviceGroupCount: u64, pPhysicalDeviceGroupProperties: u64) -> i32
@@ -1237,11 +2417,53 @@ pub extern service VkIcdDispatch {
     @indirect
     fn vkGetPhysicalDeviceExternalSemaphorePropertiesKHR(fp: u64, physicalDevice: u64, pExternalSemaphoreInfo: u64, pExternalSemaphoreProperties: u64)
     @indirect
+    fn vkImportSemaphoreFdKHR(fp: u64, device: u64, pImportSemaphoreFdInfo: u64) -> i32
+    @indirect
+    fn vkGetSemaphoreFdKHR(fp: u64, device: u64, pGetFdInfo: u64, pFd: u64) -> i32
+    @indirect
     fn vkCmdPushDescriptorSetKHR(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, layout: u64, set: u32, descriptorWriteCount: u32, pDescriptorWrites: u64)
     @indirect
     fn vkCmdPushDescriptorSetWithTemplateKHR(fp: u64, commandBuffer: u64, descriptorUpdateTemplate: u64, layout: u64, set: u32, pData: u64)
     @indirect
+    fn vkCmdBeginConditionalRenderingEXT(fp: u64, commandBuffer: u64, pConditionalRenderingBegin: u64)
+    @indirect
+    fn vkCmdEndConditionalRenderingEXT(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkCreateDescriptorUpdateTemplateKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pDescriptorUpdateTemplate: u64) -> i32
+    @indirect
+    fn vkDestroyDescriptorUpdateTemplateKHR(fp: u64, device: u64, descriptorUpdateTemplate: u64, pAllocator: u64)
+    @indirect
+    fn vkUpdateDescriptorSetWithTemplateKHR(fp: u64, device: u64, descriptorSet: u64, descriptorUpdateTemplate: u64, pData: u64)
+    @indirect
+    fn vkCmdSetViewportWScalingNV(fp: u64, commandBuffer: u64, firstViewport: u32, viewportCount: u32, pViewportWScalings: u64)
+    @indirect
+    fn vkReleaseDisplayEXT(fp: u64, physicalDevice: u64, display: u64) -> i32
+    @indirect
+    fn vkAcquireXlibDisplayEXT(fp: u64, physicalDevice: u64, dpy: u64, display: u64) -> i32
+    @indirect
+    fn vkGetRandROutputDisplayEXT(fp: u64, physicalDevice: u64, dpy: u64, rrOutput: u64, pDisplay: u64) -> i32
+    @indirect
     fn vkGetPhysicalDeviceSurfaceCapabilities2EXT(fp: u64, physicalDevice: u64, surface: u64, pSurfaceCapabilities: u64) -> i32
+    @indirect
+    fn vkDisplayPowerControlEXT(fp: u64, device: u64, display: u64, pDisplayPowerInfo: u64) -> i32
+    @indirect
+    fn vkRegisterDeviceEventEXT(fp: u64, device: u64, pDeviceEventInfo: u64, pAllocator: u64, pFence: u64) -> i32
+    @indirect
+    fn vkRegisterDisplayEventEXT(fp: u64, device: u64, display: u64, pDisplayEventInfo: u64, pAllocator: u64, pFence: u64) -> i32
+    @indirect
+    fn vkGetSwapchainCounterEXT(fp: u64, device: u64, swapchain: u64, counter: u32, pCounterValue: u64) -> i32
+    @indirect
+    fn vkGetRefreshCycleDurationGOOGLE(fp: u64, device: u64, swapchain: u64, pDisplayTimingProperties: u64) -> i32
+    @indirect
+    fn vkGetPastPresentationTimingGOOGLE(fp: u64, device: u64, swapchain: u64, pPresentationTimingCount: u64, pPresentationTimings: u64) -> i32
+    @indirect
+    fn vkCmdSetDiscardRectangleEXT(fp: u64, commandBuffer: u64, firstDiscardRectangle: u32, discardRectangleCount: u32, pDiscardRectangles: u64)
+    @indirect
+    fn vkCmdSetDiscardRectangleEnableEXT(fp: u64, commandBuffer: u64, discardRectangleEnable: u32)
+    @indirect
+    fn vkCmdSetDiscardRectangleModeEXT(fp: u64, commandBuffer: u64, discardRectangleMode: u32)
+    @indirect
+    fn vkSetHdrMetadataEXT(fp: u64, device: u64, swapchainCount: u32, pSwapchains: u64, pMetadata: u64)
     @indirect
     fn vkCreateRenderPass2KHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pRenderPass: u64) -> i32
     @indirect
@@ -1251,7 +2473,21 @@ pub extern service VkIcdDispatch {
     @indirect
     fn vkCmdEndRenderPass2KHR(fp: u64, commandBuffer: u64, pSubpassEndInfo: u64)
     @indirect
+    fn vkGetSwapchainStatusKHR(fp: u64, device: u64, swapchain: u64) -> i32
+    @indirect
     fn vkGetPhysicalDeviceExternalFencePropertiesKHR(fp: u64, physicalDevice: u64, pExternalFenceInfo: u64, pExternalFenceProperties: u64)
+    @indirect
+    fn vkImportFenceFdKHR(fp: u64, device: u64, pImportFenceFdInfo: u64) -> i32
+    @indirect
+    fn vkGetFenceFdKHR(fp: u64, device: u64, pGetFdInfo: u64, pFd: u64) -> i32
+    @indirect
+    fn vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, pCounterCount: u64, pCounters: u64, pCounterDescriptions: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR(fp: u64, physicalDevice: u64, pPerformanceQueryCreateInfo: u64, pNumPasses: u64)
+    @indirect
+    fn vkAcquireProfilingLockKHR(fp: u64, device: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkReleaseProfilingLockKHR(fp: u64, device: u64)
     @indirect
     fn vkGetPhysicalDeviceSurfaceCapabilities2KHR(fp: u64, physicalDevice: u64, pSurfaceInfo: u64, pSurfaceCapabilities: u64) -> i32
     @indirect
@@ -1287,7 +2523,199 @@ pub extern service VkIcdDispatch {
     @indirect
     fn vkSubmitDebugUtilsMessageEXT(fp: u64, instance: u64, messageSeverity: u32, messageTypes: u32, pCallbackData: u64)
     @indirect
+    fn vkCreateGpaSessionAMD(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pGpaSession: u64) -> i32
+    @indirect
+    fn vkDestroyGpaSessionAMD(fp: u64, device: u64, gpaSession: u64, pAllocator: u64)
+    @indirect
+    fn vkSetGpaDeviceClockModeAMD(fp: u64, device: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkGetGpaDeviceClockInfoAMD(fp: u64, device: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCmdBeginGpaSessionAMD(fp: u64, commandBuffer: u64, gpaSession: u64) -> i32
+    @indirect
+    fn vkCmdEndGpaSessionAMD(fp: u64, commandBuffer: u64, gpaSession: u64) -> i32
+    @indirect
+    fn vkCmdBeginGpaSampleAMD(fp: u64, commandBuffer: u64, gpaSession: u64, pGpaSampleBeginInfo: u64, pSampleID: u64) -> i32
+    @indirect
+    fn vkCmdEndGpaSampleAMD(fp: u64, commandBuffer: u64, gpaSession: u64, sampleID: u32)
+    @indirect
+    fn vkGetGpaSessionStatusAMD(fp: u64, device: u64, gpaSession: u64) -> i32
+    @indirect
+    fn vkGetGpaSessionResultsAMD(fp: u64, device: u64, gpaSession: u64, sampleID: u32, pSizeInBytes: u64, pData: u64) -> i32
+    @indirect
+    fn vkResetGpaSessionAMD(fp: u64, device: u64, gpaSession: u64) -> i32
+    @indirect
+    fn vkCmdCopyGpaSessionResultsAMD(fp: u64, commandBuffer: u64, gpaSession: u64)
+    @indirect
+    fn vkCreateExecutionGraphPipelinesAMDX(fp: u64, device: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkGetExecutionGraphPipelineScratchSizeAMDX(fp: u64, device: u64, executionGraph: u64, pSizeInfo: u64) -> i32
+    @indirect
+    fn vkGetExecutionGraphPipelineNodeIndexAMDX(fp: u64, device: u64, executionGraph: u64, pNodeInfo: u64, pNodeIndex: u64) -> i32
+    @indirect
+    fn vkCmdInitializeGraphScratchMemoryAMDX(fp: u64, commandBuffer: u64, executionGraph: u64, scratch: u64, scratchSize: u64)
+    @indirect
+    fn vkCmdDispatchGraphAMDX(fp: u64, commandBuffer: u64, scratch: u64, scratchSize: u64, pCountInfo: u64)
+    @indirect
+    fn vkCmdDispatchGraphIndirectAMDX(fp: u64, commandBuffer: u64, scratch: u64, scratchSize: u64, pCountInfo: u64)
+    @indirect
+    fn vkCmdDispatchGraphIndirectCountAMDX(fp: u64, commandBuffer: u64, scratch: u64, scratchSize: u64, countInfo: u64)
+    @indirect
+    fn vkWriteSamplerDescriptorsEXT(fp: u64, device: u64, samplerCount: u32, pSamplers: u64, pDescriptors: u64) -> i32
+    @indirect
+    fn vkWriteResourceDescriptorsEXT(fp: u64, device: u64, resourceCount: u32, pResources: u64, pDescriptors: u64) -> i32
+    @indirect
+    fn vkCmdBindSamplerHeapEXT(fp: u64, commandBuffer: u64, pBindInfo: u64)
+    @indirect
+    fn vkCmdBindResourceHeapEXT(fp: u64, commandBuffer: u64, pBindInfo: u64)
+    @indirect
+    fn vkCmdPushDataEXT(fp: u64, commandBuffer: u64, pPushDataInfo: u64)
+    @indirect
+    fn vkGetImageOpaqueCaptureDataEXT(fp: u64, device: u64, imageCount: u32, pImages: u64, pDatas: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceDescriptorSizeEXT(fp: u64, physicalDevice: u64, descriptorType: u32) -> u64
+    @indirect
+    fn vkRegisterCustomBorderColorEXT(fp: u64, device: u64, pBorderColor: u64, requestIndex: u32, pIndex: u64) -> i32
+    @indirect
+    fn vkUnregisterCustomBorderColorEXT(fp: u64, device: u64, index: u32)
+    @indirect
+    fn vkGetTensorOpaqueCaptureDataARM(fp: u64, device: u64, tensorCount: u32, pTensors: u64, pDatas: u64) -> i32
+    @indirect
+    fn vkCmdSetSampleLocationsEXT(fp: u64, commandBuffer: u64, pSampleLocationsInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceMultisamplePropertiesEXT(fp: u64, physicalDevice: u64, samples: u32, pMultisampleProperties: u64)
+    @indirect
+    fn vkGetImageMemoryRequirements2KHR(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetBufferMemoryRequirements2KHR(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkGetImageSparseMemoryRequirements2KHR(fp: u64, device: u64, pInfo: u64, pSparseMemoryRequirementCount: u64, pSparseMemoryRequirements: u64)
+    @indirect
+    fn vkCreateAccelerationStructureKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pAccelerationStructure: u64) -> i32
+    @indirect
+    fn vkDestroyAccelerationStructureKHR(fp: u64, device: u64, accelerationStructure: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdBuildAccelerationStructuresKHR(fp: u64, commandBuffer: u64, infoCount: u32, pInfos: u64, ppBuildRangeInfos: u64)
+    @indirect
+    fn vkCmdBuildAccelerationStructuresIndirectKHR(fp: u64, commandBuffer: u64, infoCount: u32, pInfos: u64, pIndirectDeviceAddresses: u64, pIndirectStrides: u64, ppMaxPrimitiveCounts: u64)
+    @indirect
+    fn vkBuildAccelerationStructuresKHR(fp: u64, device: u64, deferredOperation: u64, infoCount: u32, pInfos: u64, ppBuildRangeInfos: u64) -> i32
+    @indirect
+    fn vkCopyAccelerationStructureKHR(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCopyAccelerationStructureToMemoryKHR(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCopyMemoryToAccelerationStructureKHR(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkWriteAccelerationStructuresPropertiesKHR(fp: u64, device: u64, accelerationStructureCount: u32, pAccelerationStructures: u64, queryType: u32, dataSize: u64, pData: u64, stride: u64) -> i32
+    @indirect
+    fn vkCmdCopyAccelerationStructureKHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdCopyAccelerationStructureToMemoryKHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryToAccelerationStructureKHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkGetAccelerationStructureDeviceAddressKHR(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkCmdWriteAccelerationStructuresPropertiesKHR(fp: u64, commandBuffer: u64, accelerationStructureCount: u32, pAccelerationStructures: u64, queryType: u32, queryPool: u64, firstQuery: u32)
+    @indirect
+    fn vkGetDeviceAccelerationStructureCompatibilityKHR(fp: u64, device: u64, pVersionInfo: u64, pCompatibility: u64)
+    @indirect
+    fn vkGetAccelerationStructureBuildSizesKHR(fp: u64, device: u64, buildType: u32, pBuildInfo: u64, pMaxPrimitiveCounts: u64, pSizeInfo: u64)
+    @indirect
+    fn vkCmdTraceRaysKHR(fp: u64, commandBuffer: u64, pRaygenShaderBindingTable: u64, pMissShaderBindingTable: u64, pHitShaderBindingTable: u64, pCallableShaderBindingTable: u64, width: u32, height: u32, depth: u32)
+    @indirect
+    fn vkCreateRayTracingPipelinesKHR(fp: u64, device: u64, deferredOperation: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkGetRayTracingShaderGroupHandlesKHR(fp: u64, device: u64, pipeline: u64, firstGroup: u32, groupCount: u32, dataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetRayTracingCaptureReplayShaderGroupHandlesKHR(fp: u64, device: u64, pipeline: u64, firstGroup: u32, groupCount: u32, dataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdTraceRaysIndirectKHR(fp: u64, commandBuffer: u64, pRaygenShaderBindingTable: u64, pMissShaderBindingTable: u64, pHitShaderBindingTable: u64, pCallableShaderBindingTable: u64, indirectDeviceAddress: u64)
+    @indirect
+    fn vkGetRayTracingShaderGroupStackSizeKHR(fp: u64, device: u64, pipeline: u64, group: u32, groupShader: u32) -> u64
+    @indirect
+    fn vkCmdSetRayTracingPipelineStackSizeKHR(fp: u64, commandBuffer: u64, pipelineStackSize: u32)
+    @indirect
+    fn vkCreateSamplerYcbcrConversionKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pYcbcrConversion: u64) -> i32
+    @indirect
+    fn vkDestroySamplerYcbcrConversionKHR(fp: u64, device: u64, ycbcrConversion: u64, pAllocator: u64)
+    @indirect
+    fn vkBindBufferMemory2KHR(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkBindImageMemory2KHR(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkGetImageDrmFormatModifierPropertiesEXT(fp: u64, device: u64, image: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkCreateValidationCacheEXT(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pValidationCache: u64) -> i32
+    @indirect
+    fn vkDestroyValidationCacheEXT(fp: u64, device: u64, validationCache: u64, pAllocator: u64)
+    @indirect
+    fn vkMergeValidationCachesEXT(fp: u64, device: u64, dstCache: u64, srcCacheCount: u32, pSrcCaches: u64) -> i32
+    @indirect
+    fn vkGetValidationCacheDataEXT(fp: u64, device: u64, validationCache: u64, pDataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdBindShadingRateImageNV(fp: u64, commandBuffer: u64, imageView: u64, imageLayout: u32)
+    @indirect
+    fn vkCmdSetViewportShadingRatePaletteNV(fp: u64, commandBuffer: u64, firstViewport: u32, viewportCount: u32, pShadingRatePalettes: u64)
+    @indirect
+    fn vkCmdSetCoarseSampleOrderNV(fp: u64, commandBuffer: u64, sampleOrderType: u32, customSampleOrderCount: u32, pCustomSampleOrders: u64)
+    @indirect
+    fn vkCreateAccelerationStructureNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pAccelerationStructure: u64) -> i32
+    @indirect
+    fn vkDestroyAccelerationStructureNV(fp: u64, device: u64, accelerationStructure: u64, pAllocator: u64)
+    @indirect
+    fn vkGetAccelerationStructureMemoryRequirementsNV(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkBindAccelerationStructureMemoryNV(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkCmdBuildAccelerationStructureNV(fp: u64, commandBuffer: u64, pInfo: u64, instanceData: u64, instanceOffset: u64, update: u32, dst: u64, src: u64, scratch: u64, scratchOffset: u64)
+    @indirect
+    fn vkCmdCopyAccelerationStructureNV(fp: u64, commandBuffer: u64, dst: u64, src: u64, mode: u32)
+    @indirect
+    fn vkCmdTraceRaysNV(fp: u64, commandBuffer: u64, raygenShaderBindingTableBuffer: u64, raygenShaderBindingOffset: u64, missShaderBindingTableBuffer: u64, missShaderBindingOffset: u64, missShaderBindingStride: u64, hitShaderBindingTableBuffer: u64, hitShaderBindingOffset: u64, hitShaderBindingStride: u64, callableShaderBindingTableBuffer: u64, callableShaderBindingOffset: u64, callableShaderBindingStride: u64, width: u32, height: u32, depth: u32)
+    @indirect
+    fn vkCreateRayTracingPipelinesNV(fp: u64, device: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkGetRayTracingShaderGroupHandlesNV(fp: u64, device: u64, pipeline: u64, firstGroup: u32, groupCount: u32, dataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetAccelerationStructureHandleNV(fp: u64, device: u64, accelerationStructure: u64, dataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdWriteAccelerationStructuresPropertiesNV(fp: u64, commandBuffer: u64, accelerationStructureCount: u32, pAccelerationStructures: u64, queryType: u32, queryPool: u64, firstQuery: u32)
+    @indirect
+    fn vkCompileDeferredNV(fp: u64, device: u64, pipeline: u64, shader: u32) -> i32
+    @indirect
     fn vkGetDescriptorSetLayoutSupportKHR(fp: u64, device: u64, pCreateInfo: u64, pSupport: u64)
+    @indirect
+    fn vkCmdDrawIndirectCountKHR(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawIndexedIndirectCountKHR(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkGetMemoryHostPointerPropertiesEXT(fp: u64, device: u64, handleType: u32, pHostPointer: u64, pMemoryHostPointerProperties: u64) -> i32
+    @indirect
+    fn vkCmdWriteBufferMarkerAMD(fp: u64, commandBuffer: u64, pipelineStage: u32, dstBuffer: u64, dstOffset: u64, marker: u32)
+    @indirect
+    fn vkCmdWriteBufferMarker2AMD(fp: u64, commandBuffer: u64, stage: u64, dstBuffer: u64, dstOffset: u64, marker: u32)
+    @indirect
+    fn vkGetPhysicalDeviceCalibrateableTimeDomainsEXT(fp: u64, physicalDevice: u64, pTimeDomainCount: u64, pTimeDomains: u64) -> i32
+    @indirect
+    fn vkGetCalibratedTimestampsEXT(fp: u64, device: u64, timestampCount: u32, pTimestampInfos: u64, pTimestamps: u64, pMaxDeviation: u64) -> i32
+    @indirect
+    fn vkCmdDrawMeshTasksNV(fp: u64, commandBuffer: u64, taskCount: u32, firstTask: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirectNV(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, drawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirectCountNV(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdSetExclusiveScissorEnableNV(fp: u64, commandBuffer: u64, firstExclusiveScissor: u32, exclusiveScissorCount: u32, pExclusiveScissorEnables: u64)
+    @indirect
+    fn vkCmdSetExclusiveScissorNV(fp: u64, commandBuffer: u64, firstExclusiveScissor: u32, exclusiveScissorCount: u32, pExclusiveScissors: u64)
+    @indirect
+    fn vkCmdSetCheckpointNV(fp: u64, commandBuffer: u64, pCheckpointMarker: u64)
+    @indirect
+    fn vkGetQueueCheckpointDataNV(fp: u64, queue: u64, pCheckpointDataCount: u64, pCheckpointData: u64)
+    @indirect
+    fn vkGetQueueCheckpointData2NV(fp: u64, queue: u64, pCheckpointDataCount: u64, pCheckpointData: u64)
     @indirect
     fn vkGetSemaphoreCounterValueKHR(fp: u64, device: u64, semaphore: u64, pValue: u64) -> i32
     @indirect
@@ -1295,7 +2723,51 @@ pub extern service VkIcdDispatch {
     @indirect
     fn vkSignalSemaphoreKHR(fp: u64, device: u64, pSignalInfo: u64) -> i32
     @indirect
+    fn vkSetSwapchainPresentTimingQueueSizeEXT(fp: u64, device: u64, swapchain: u64, size: u32) -> i32
+    @indirect
+    fn vkGetSwapchainTimingPropertiesEXT(fp: u64, device: u64, swapchain: u64, pSwapchainTimingProperties: u64, pSwapchainTimingPropertiesCounter: u64) -> i32
+    @indirect
+    fn vkGetSwapchainTimeDomainPropertiesEXT(fp: u64, device: u64, swapchain: u64, pSwapchainTimeDomainProperties: u64, pTimeDomainsCounter: u64) -> i32
+    @indirect
+    fn vkGetPastPresentationTimingEXT(fp: u64, device: u64, pPastPresentationTimingInfo: u64, pPastPresentationTimingProperties: u64) -> i32
+    @indirect
+    fn vkInitializePerformanceApiINTEL(fp: u64, device: u64, pInitializeInfo: u64) -> i32
+    @indirect
+    fn vkUninitializePerformanceApiINTEL(fp: u64, device: u64)
+    @indirect
+    fn vkCmdSetPerformanceMarkerINTEL(fp: u64, commandBuffer: u64, pMarkerInfo: u64) -> i32
+    @indirect
+    fn vkCmdSetPerformanceStreamMarkerINTEL(fp: u64, commandBuffer: u64, pMarkerInfo: u64) -> i32
+    @indirect
+    fn vkCmdSetPerformanceOverrideINTEL(fp: u64, commandBuffer: u64, pOverrideInfo: u64) -> i32
+    @indirect
+    fn vkAcquirePerformanceConfigurationINTEL(fp: u64, device: u64, pAcquireInfo: u64, pConfiguration: u64) -> i32
+    @indirect
+    fn vkReleasePerformanceConfigurationINTEL(fp: u64, device: u64, configuration: u64) -> i32
+    @indirect
+    fn vkQueueSetPerformanceConfigurationINTEL(fp: u64, queue: u64, configuration: u64) -> i32
+    @indirect
+    fn vkGetPerformanceParameterINTEL(fp: u64, device: u64, parameter: u32, pValue: u64) -> i32
+    @indirect
+    fn vkSetLocalDimmingAMD(fp: u64, device: u64, swapChain: u64, localDimmingEnable: u32)
+    @indirect
+    fn vkGetPhysicalDeviceFragmentShadingRatesKHR(fp: u64, physicalDevice: u64, pFragmentShadingRateCount: u64, pFragmentShadingRates: u64) -> i32
+    @indirect
+    fn vkCmdSetFragmentShadingRateKHR(fp: u64, commandBuffer: u64, pFragmentSize: u64, combinerOps: u64)
+    @indirect
+    fn vkCmdSetRenderingAttachmentLocationsKHR(fp: u64, commandBuffer: u64, pLocationInfo: u64)
+    @indirect
+    fn vkCmdSetRenderingInputAttachmentIndicesKHR(fp: u64, commandBuffer: u64, pInputAttachmentIndexInfo: u64)
+    @indirect
+    fn vkGetBufferDeviceAddressEXT(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
     fn vkGetPhysicalDeviceToolPropertiesEXT(fp: u64, physicalDevice: u64, pToolCount: u64, pToolProperties: u64) -> i32
+    @indirect
+    fn vkWaitForPresentKHR(fp: u64, device: u64, swapchain: u64, presentId: u64, timeout: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceCooperativeMatrixPropertiesNV(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV(fp: u64, physicalDevice: u64, pCombinationCount: u64, pCombinations: u64) -> i32
     @indirect
     fn vkCreateHeadlessSurfaceEXT(fp: u64, instance: u64, pCreateInfo: u64, pAllocator: u64, pSurface: u64) -> i32
     @indirect
@@ -1304,6 +2776,132 @@ pub extern service VkIcdDispatch {
     fn vkGetBufferOpaqueCaptureAddressKHR(fp: u64, device: u64, pInfo: u64) -> u64
     @indirect
     fn vkGetDeviceMemoryOpaqueCaptureAddressKHR(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkCmdSetLineStippleEXT(fp: u64, commandBuffer: u64, lineStippleFactor: u32, lineStipplePattern: u16)
+    @indirect
+    fn vkResetQueryPoolEXT(fp: u64, device: u64, queryPool: u64, firstQuery: u32, queryCount: u32)
+    @indirect
+    fn vkCmdSetCullModeEXT(fp: u64, commandBuffer: u64, cullMode: u32)
+    @indirect
+    fn vkCmdSetFrontFaceEXT(fp: u64, commandBuffer: u64, frontFace: u32)
+    @indirect
+    fn vkCmdSetPrimitiveTopologyEXT(fp: u64, commandBuffer: u64, primitiveTopology: u32)
+    @indirect
+    fn vkCmdSetViewportWithCountEXT(fp: u64, commandBuffer: u64, viewportCount: u32, pViewports: u64)
+    @indirect
+    fn vkCmdSetScissorWithCountEXT(fp: u64, commandBuffer: u64, scissorCount: u32, pScissors: u64)
+    @indirect
+    fn vkCmdBindVertexBuffers2EXT(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBuffers: u64, pOffsets: u64, pSizes: u64, pStrides: u64)
+    @indirect
+    fn vkCmdSetDepthTestEnableEXT(fp: u64, commandBuffer: u64, depthTestEnable: u32)
+    @indirect
+    fn vkCmdSetDepthWriteEnableEXT(fp: u64, commandBuffer: u64, depthWriteEnable: u32)
+    @indirect
+    fn vkCmdSetDepthCompareOpEXT(fp: u64, commandBuffer: u64, depthCompareOp: u32)
+    @indirect
+    fn vkCmdSetDepthBoundsTestEnableEXT(fp: u64, commandBuffer: u64, depthBoundsTestEnable: u32)
+    @indirect
+    fn vkCmdSetStencilTestEnableEXT(fp: u64, commandBuffer: u64, stencilTestEnable: u32)
+    @indirect
+    fn vkCmdSetStencilOpEXT(fp: u64, commandBuffer: u64, faceMask: u32, failOp: u32, passOp: u32, depthFailOp: u32, compareOp: u32)
+    @indirect
+    fn vkCreateDeferredOperationKHR(fp: u64, device: u64, pAllocator: u64, pDeferredOperation: u64) -> i32
+    @indirect
+    fn vkDestroyDeferredOperationKHR(fp: u64, device: u64, operation: u64, pAllocator: u64)
+    @indirect
+    fn vkGetDeferredOperationMaxConcurrencyKHR(fp: u64, device: u64, operation: u64) -> u32
+    @indirect
+    fn vkGetDeferredOperationResultKHR(fp: u64, device: u64, operation: u64) -> i32
+    @indirect
+    fn vkDeferredOperationJoinKHR(fp: u64, device: u64, operation: u64) -> i32
+    @indirect
+    fn vkGetPipelineExecutablePropertiesKHR(fp: u64, device: u64, pPipelineInfo: u64, pExecutableCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetPipelineExecutableStatisticsKHR(fp: u64, device: u64, pExecutableInfo: u64, pStatisticCount: u64, pStatistics: u64) -> i32
+    @indirect
+    fn vkGetPipelineExecutableInternalRepresentationsKHR(fp: u64, device: u64, pExecutableInfo: u64, pInternalRepresentationCount: u64, pInternalRepresentations: u64) -> i32
+    @indirect
+    fn vkCopyMemoryToImageEXT(fp: u64, device: u64, pCopyMemoryToImageInfo: u64) -> i32
+    @indirect
+    fn vkCopyImageToMemoryEXT(fp: u64, device: u64, pCopyImageToMemoryInfo: u64) -> i32
+    @indirect
+    fn vkCopyImageToImageEXT(fp: u64, device: u64, pCopyImageToImageInfo: u64) -> i32
+    @indirect
+    fn vkTransitionImageLayoutEXT(fp: u64, device: u64, transitionCount: u32, pTransitions: u64) -> i32
+    @indirect
+    fn vkGetImageSubresourceLayout2EXT(fp: u64, device: u64, image: u64, pSubresource: u64, pLayout: u64)
+    @indirect
+    fn vkMapMemory2KHR(fp: u64, device: u64, pMemoryMapInfo: u64, ppData: u64) -> i32
+    @indirect
+    fn vkUnmapMemory2KHR(fp: u64, device: u64, pMemoryUnmapInfo: u64) -> i32
+    @indirect
+    fn vkReleaseSwapchainImagesEXT(fp: u64, device: u64, pReleaseInfo: u64) -> i32
+    @indirect
+    fn vkGetGeneratedCommandsMemoryRequirementsNV(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkCmdPreprocessGeneratedCommandsNV(fp: u64, commandBuffer: u64, pGeneratedCommandsInfo: u64)
+    @indirect
+    fn vkCmdExecuteGeneratedCommandsNV(fp: u64, commandBuffer: u64, isPreprocessed: u32, pGeneratedCommandsInfo: u64)
+    @indirect
+    fn vkCmdBindPipelineShaderGroupNV(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, pipeline: u64, groupIndex: u32)
+    @indirect
+    fn vkCreateIndirectCommandsLayoutNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pIndirectCommandsLayout: u64) -> i32
+    @indirect
+    fn vkDestroyIndirectCommandsLayoutNV(fp: u64, device: u64, indirectCommandsLayout: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdSetDepthBias2EXT(fp: u64, commandBuffer: u64, pDepthBiasInfo: u64)
+    @indirect
+    fn vkAcquireDrmDisplayEXT(fp: u64, physicalDevice: u64, drmFd: i32, display: u64) -> i32
+    @indirect
+    fn vkGetDrmDisplayEXT(fp: u64, physicalDevice: u64, drmFd: i32, connectorId: u32, display: u64) -> i32
+    @indirect
+    fn vkCreatePrivateDataSlotEXT(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pPrivateDataSlot: u64) -> i32
+    @indirect
+    fn vkDestroyPrivateDataSlotEXT(fp: u64, device: u64, privateDataSlot: u64, pAllocator: u64)
+    @indirect
+    fn vkSetPrivateDataEXT(fp: u64, device: u64, objectType: u32, objectHandle: u64, privateDataSlot: u64, data: u64) -> i32
+    @indirect
+    fn vkGetPrivateDataEXT(fp: u64, device: u64, objectType: u32, objectHandle: u64, privateDataSlot: u64, pData: u64)
+    @indirect
+    fn vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR(fp: u64, physicalDevice: u64, pQualityLevelInfo: u64, pQualityLevelProperties: u64) -> i32
+    @indirect
+    fn vkGetEncodedVideoSessionParametersKHR(fp: u64, device: u64, pVideoSessionParametersInfo: u64, pFeedbackInfo: u64, pDataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdEncodeVideoKHR(fp: u64, commandBuffer: u64, pEncodeInfo: u64)
+    @indirect
+    fn vkQueueSetPerfHintQCOM(fp: u64, queue: u64, pPerfHintInfo: u64) -> i32
+    @indirect
+    fn vkCreateCudaModuleNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pModule: u64) -> i32
+    @indirect
+    fn vkGetCudaModuleCacheNV(fp: u64, device: u64, module: u64, pCacheSize: u64, pCacheData: u64) -> i32
+    @indirect
+    fn vkCreateCudaFunctionNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pFunction: u64) -> i32
+    @indirect
+    fn vkDestroyCudaModuleNV(fp: u64, device: u64, module: u64, pAllocator: u64)
+    @indirect
+    fn vkDestroyCudaFunctionNV(fp: u64, device: u64, function: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdCudaLaunchKernelNV(fp: u64, commandBuffer: u64, pLaunchInfo: u64)
+    @indirect
+    fn vkCmdDispatchTileQCOM(fp: u64, commandBuffer: u64, pDispatchTileInfo: u64)
+    @indirect
+    fn vkCmdBeginPerTileExecutionQCOM(fp: u64, commandBuffer: u64, pPerTileBeginInfo: u64)
+    @indirect
+    fn vkCmdEndPerTileExecutionQCOM(fp: u64, commandBuffer: u64, pPerTileEndInfo: u64)
+    @indirect
+    fn vkSetLatencySleepModeLegacyNV(fp: u64, device: u64, lowLatencyMode: u32, lowLatencyBoost: u32, minimumIntervalUs: u32)
+    @indirect
+    fn vkLatencySleepLegacyNV(fp: u64, device: u64, signalSemaphore: u64, value: u64)
+    @indirect
+    fn vkSetLatencyMarkerLegacyNV(fp: u64, device: u64, frameID: u64, marker: u32)
+    @indirect
+    fn vkGetLatencyTimingsLegacyNV(fp: u64, device: u64, pTimings: u64)
+    @indirect
+    fn vkQueueNotifyOutOfBandLegacyNV(fp: u64, queue: u64, queueType: u32)
+    @indirect
+    fn vkGetSleepStatusLegacyNV(fp: u64, device: u64, pLowLatencyMode: u64)
+    @indirect
+    fn vkShutdownLatencyDeviceLegacyNV(fp: u64, device: u64)
     @indirect
     fn vkCmdSetEvent2KHR(fp: u64, commandBuffer: u64, event: u64, pDependencyInfo: u64)
     @indirect
@@ -1317,6 +2915,80 @@ pub extern service VkIcdDispatch {
     @indirect
     fn vkQueueSubmit2KHR(fp: u64, queue: u64, submitCount: u32, pSubmits: u64, fence: u64) -> i32
     @indirect
+    fn vkGetDescriptorSetLayoutSizeEXT(fp: u64, device: u64, layout: u64, pLayoutSizeInBytes: u64)
+    @indirect
+    fn vkGetDescriptorSetLayoutBindingOffsetEXT(fp: u64, device: u64, layout: u64, binding: u32, pOffset: u64)
+    @indirect
+    fn vkGetDescriptorEXT(fp: u64, device: u64, pDescriptorInfo: u64, dataSize: u64, pDescriptor: u64)
+    @indirect
+    fn vkCmdBindDescriptorBuffersEXT(fp: u64, commandBuffer: u64, bufferCount: u32, pBindingInfos: u64)
+    @indirect
+    fn vkCmdSetDescriptorBufferOffsetsEXT(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, layout: u64, firstSet: u32, setCount: u32, pBufferIndices: u64, pOffsets: u64)
+    @indirect
+    fn vkCmdBindDescriptorBufferEmbeddedSamplersEXT(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, layout: u64, set: u32)
+    @indirect
+    fn vkGetBufferOpaqueCaptureDescriptorDataEXT(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetImageOpaqueCaptureDescriptorDataEXT(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetImageViewOpaqueCaptureDescriptorDataEXT(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetSamplerOpaqueCaptureDescriptorDataEXT(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdBindIndexBuffer3KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdBindVertexBuffers3KHR(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBindingInfos: u64)
+    @indirect
+    fn vkCmdDrawIndirect2KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdDrawIndexedIndirect2KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdDispatchIndirect2KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryKHR(fp: u64, commandBuffer: u64, pCopyMemoryInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryToImageKHR(fp: u64, commandBuffer: u64, pCopyMemoryInfo: u64)
+    @indirect
+    fn vkCmdCopyImageToMemoryKHR(fp: u64, commandBuffer: u64, pCopyMemoryInfo: u64)
+    @indirect
+    fn vkCmdUpdateMemoryKHR(fp: u64, commandBuffer: u64, pDstRange: u64, dstFlags: u32, dataSize: u64, pData: u64)
+    @indirect
+    fn vkCmdFillMemoryKHR(fp: u64, commandBuffer: u64, pDstRange: u64, dstFlags: u32, data: u32)
+    @indirect
+    fn vkCmdCopyQueryPoolResultsToMemoryKHR(fp: u64, commandBuffer: u64, queryPool: u64, firstQuery: u32, queryCount: u32, pDstRange: u64, dstFlags: u32, queryResultFlags: u32)
+    @indirect
+    fn vkCmdDrawIndirectCount2KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdDrawIndexedIndirectCount2KHR(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdBeginConditionalRendering2EXT(fp: u64, commandBuffer: u64, pConditionalRenderingBegin: u64)
+    @indirect
+    fn vkCmdBindTransformFeedbackBuffers2EXT(fp: u64, commandBuffer: u64, firstBinding: u32, bindingCount: u32, pBindingInfos: u64)
+    @indirect
+    fn vkCmdBeginTransformFeedback2EXT(fp: u64, commandBuffer: u64, firstCounterRange: u32, counterRangeCount: u32, pCounterInfos: u64)
+    @indirect
+    fn vkCmdEndTransformFeedback2EXT(fp: u64, commandBuffer: u64, firstCounterRange: u32, counterRangeCount: u32, pCounterInfos: u64)
+    @indirect
+    fn vkCmdDrawIndirectByteCount2EXT(fp: u64, commandBuffer: u64, instanceCount: u32, firstInstance: u32, pCounterInfo: u64, counterOffset: u32, vertexStride: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirect2EXT(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirectCount2EXT(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdWriteMarkerToMemoryAMD(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCreateAccelerationStructure2KHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pAccelerationStructure: u64) -> i32
+    @indirect
+    fn vkCmdSetFragmentShadingRateEnumNV(fp: u64, commandBuffer: u64, shadingRate: u32, combinerOps: u64)
+    @indirect
+    fn vkCmdDrawMeshTasksEXT(fp: u64, commandBuffer: u64, groupCountX: u32, groupCountY: u32, groupCountZ: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirectEXT(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, drawCount: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawMeshTasksIndirectCountEXT(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, countBuffer: u64, countBufferOffset: u64, maxDrawCount: u32, stride: u32)
+    @indirect
     fn vkCmdCopyBuffer2KHR(fp: u64, commandBuffer: u64, pCopyBufferInfo: u64)
     @indirect
     fn vkCmdCopyImage2KHR(fp: u64, commandBuffer: u64, pCopyImageInfo: u64)
@@ -1329,9 +3001,371 @@ pub extern service VkIcdDispatch {
     @indirect
     fn vkCmdResolveImage2KHR(fp: u64, commandBuffer: u64, pResolveImageInfo: u64)
     @indirect
+    fn vkGetDeviceFaultInfoEXT(fp: u64, device: u64, pFaultCounts: u64, pFaultInfo: u64) -> i32
+    @indirect
+    fn vkCmdSetVertexInputEXT(fp: u64, commandBuffer: u64, vertexBindingDescriptionCount: u32, pVertexBindingDescriptions: u64, vertexAttributeDescriptionCount: u32, pVertexAttributeDescriptions: u64)
+    @indirect
+    fn vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI(fp: u64, device: u64, renderpass: u64, pMaxWorkgroupSize: u64) -> i32
+    @indirect
+    fn vkCmdSubpassShadingHUAWEI(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkCmdBindInvocationMaskHUAWEI(fp: u64, commandBuffer: u64, imageView: u64, imageLayout: u32)
+    @indirect
+    fn vkGetMemoryRemoteAddressNV(fp: u64, device: u64, pMemoryGetRemoteAddressInfo: u64, pAddress: u64) -> i32
+    @indirect
+    fn vkGetPipelinePropertiesEXT(fp: u64, device: u64, pPipelineInfo: u64, pPipelineProperties: u64) -> i32
+    @indirect
+    fn vkCmdSetPatchControlPointsEXT(fp: u64, commandBuffer: u64, patchControlPoints: u32)
+    @indirect
+    fn vkCmdSetRasterizerDiscardEnableEXT(fp: u64, commandBuffer: u64, rasterizerDiscardEnable: u32)
+    @indirect
+    fn vkCmdSetDepthBiasEnableEXT(fp: u64, commandBuffer: u64, depthBiasEnable: u32)
+    @indirect
+    fn vkCmdSetLogicOpEXT(fp: u64, commandBuffer: u64, logicOp: u32)
+    @indirect
+    fn vkCmdSetPrimitiveRestartEnableEXT(fp: u64, commandBuffer: u64, primitiveRestartEnable: u32)
+    @indirect
+    fn vkCmdSetColorWriteEnableEXT(fp: u64, commandBuffer: u64, attachmentCount: u32, pColorWriteEnables: u64)
+    @indirect
+    fn vkCmdTraceRaysIndirect2KHR(fp: u64, commandBuffer: u64, indirectDeviceAddress: u64)
+    @indirect
+    fn vkCmdDrawMultiEXT(fp: u64, commandBuffer: u64, drawCount: u32, pVertexInfo: u64, instanceCount: u32, firstInstance: u32, stride: u32)
+    @indirect
+    fn vkCmdDrawMultiIndexedEXT(fp: u64, commandBuffer: u64, drawCount: u32, pIndexInfo: u64, instanceCount: u32, firstInstance: u32, stride: u32, pVertexOffset: u64)
+    @indirect
+    fn vkCreateMicromapEXT(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pMicromap: u64) -> i32
+    @indirect
+    fn vkDestroyMicromapEXT(fp: u64, device: u64, micromap: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdBuildMicromapsEXT(fp: u64, commandBuffer: u64, infoCount: u32, pInfos: u64)
+    @indirect
+    fn vkBuildMicromapsEXT(fp: u64, device: u64, deferredOperation: u64, infoCount: u32, pInfos: u64) -> i32
+    @indirect
+    fn vkCopyMicromapEXT(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCopyMicromapToMemoryEXT(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCopyMemoryToMicromapEXT(fp: u64, device: u64, deferredOperation: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkWriteMicromapsPropertiesEXT(fp: u64, device: u64, micromapCount: u32, pMicromaps: u64, queryType: u32, dataSize: u64, pData: u64, stride: u64) -> i32
+    @indirect
+    fn vkCmdCopyMicromapEXT(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdCopyMicromapToMemoryEXT(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryToMicromapEXT(fp: u64, commandBuffer: u64, pInfo: u64)
+    @indirect
+    fn vkCmdWriteMicromapsPropertiesEXT(fp: u64, commandBuffer: u64, micromapCount: u32, pMicromaps: u64, queryType: u32, queryPool: u64, firstQuery: u32)
+    @indirect
+    fn vkGetDeviceMicromapCompatibilityEXT(fp: u64, device: u64, pVersionInfo: u64, pCompatibility: u64)
+    @indirect
+    fn vkGetMicromapBuildSizesEXT(fp: u64, device: u64, buildType: u32, pBuildInfo: u64, pSizeInfo: u64)
+    @indirect
+    fn vkCmdDrawClusterHUAWEI(fp: u64, commandBuffer: u64, groupCountX: u32, groupCountY: u32, groupCountZ: u32)
+    @indirect
+    fn vkCmdDrawClusterIndirectHUAWEI(fp: u64, commandBuffer: u64, buffer: u64, offset: u64)
+    @indirect
+    fn vkSetDeviceMemoryPriorityEXT(fp: u64, device: u64, memory: u64, priority: f32)
+    @indirect
     fn vkGetDeviceBufferMemoryRequirementsKHR(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
     @indirect
     fn vkGetDeviceImageMemoryRequirementsKHR(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
     @indirect
     fn vkGetDeviceImageSparseMemoryRequirementsKHR(fp: u64, device: u64, pInfo: u64, pSparseMemoryRequirementCount: u64, pSparseMemoryRequirements: u64)
+    @indirect
+    fn vkCmdSetDispatchParametersARM(fp: u64, commandBuffer: u64, pDispatchParameters: u64)
+    @indirect
+    fn vkGetDescriptorSetLayoutHostMappingInfoVALVE(fp: u64, device: u64, pBindingReference: u64, pHostMapping: u64)
+    @indirect
+    fn vkGetDescriptorSetHostMappingVALVE(fp: u64, device: u64, descriptorSet: u64, ppData: u64)
+    @indirect
+    fn vkCmdCopyMemoryIndirectNV(fp: u64, commandBuffer: u64, copyBufferAddress: u64, copyCount: u32, stride: u32)
+    @indirect
+    fn vkCmdCopyMemoryToImageIndirectNV(fp: u64, commandBuffer: u64, copyBufferAddress: u64, copyCount: u32, stride: u32, dstImage: u64, dstImageLayout: u32, pImageSubresources: u64)
+    @indirect
+    fn vkCmdDecompressMemoryNV(fp: u64, commandBuffer: u64, decompressRegionCount: u32, pDecompressMemoryRegions: u64)
+    @indirect
+    fn vkCmdDecompressMemoryIndirectCountNV(fp: u64, commandBuffer: u64, indirectCommandsAddress: u64, indirectCommandsCountAddress: u64, stride: u32)
+    @indirect
+    fn vkGetPipelineIndirectMemoryRequirementsNV(fp: u64, device: u64, pCreateInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkCmdUpdatePipelineIndirectBufferNV(fp: u64, commandBuffer: u64, pipelineBindPoint: u32, pipeline: u64)
+    @indirect
+    fn vkGetPipelineIndirectDeviceAddressNV(fp: u64, device: u64, pInfo: u64) -> u64
+    @indirect
+    fn vkCmdSetDepthClampEnableEXT(fp: u64, commandBuffer: u64, depthClampEnable: u32)
+    @indirect
+    fn vkCmdSetPolygonModeEXT(fp: u64, commandBuffer: u64, polygonMode: u32)
+    @indirect
+    fn vkCmdSetRasterizationSamplesEXT(fp: u64, commandBuffer: u64, rasterizationSamples: u32)
+    @indirect
+    fn vkCmdSetSampleMaskEXT(fp: u64, commandBuffer: u64, samples: u32, pSampleMask: u64)
+    @indirect
+    fn vkCmdSetAlphaToCoverageEnableEXT(fp: u64, commandBuffer: u64, alphaToCoverageEnable: u32)
+    @indirect
+    fn vkCmdSetAlphaToOneEnableEXT(fp: u64, commandBuffer: u64, alphaToOneEnable: u32)
+    @indirect
+    fn vkCmdSetLogicOpEnableEXT(fp: u64, commandBuffer: u64, logicOpEnable: u32)
+    @indirect
+    fn vkCmdSetColorBlendEnableEXT(fp: u64, commandBuffer: u64, firstAttachment: u32, attachmentCount: u32, pColorBlendEnables: u64)
+    @indirect
+    fn vkCmdSetColorBlendEquationEXT(fp: u64, commandBuffer: u64, firstAttachment: u32, attachmentCount: u32, pColorBlendEquations: u64)
+    @indirect
+    fn vkCmdSetColorWriteMaskEXT(fp: u64, commandBuffer: u64, firstAttachment: u32, attachmentCount: u32, pColorWriteMasks: u64)
+    @indirect
+    fn vkCmdSetTessellationDomainOriginEXT(fp: u64, commandBuffer: u64, domainOrigin: u32)
+    @indirect
+    fn vkCmdSetRasterizationStreamEXT(fp: u64, commandBuffer: u64, rasterizationStream: u32)
+    @indirect
+    fn vkCmdSetConservativeRasterizationModeEXT(fp: u64, commandBuffer: u64, conservativeRasterizationMode: u32)
+    @indirect
+    fn vkCmdSetExtraPrimitiveOverestimationSizeEXT(fp: u64, commandBuffer: u64, extraPrimitiveOverestimationSize: f32)
+    @indirect
+    fn vkCmdSetDepthClipEnableEXT(fp: u64, commandBuffer: u64, depthClipEnable: u32)
+    @indirect
+    fn vkCmdSetSampleLocationsEnableEXT(fp: u64, commandBuffer: u64, sampleLocationsEnable: u32)
+    @indirect
+    fn vkCmdSetColorBlendAdvancedEXT(fp: u64, commandBuffer: u64, firstAttachment: u32, attachmentCount: u32, pColorBlendAdvanced: u64)
+    @indirect
+    fn vkCmdSetProvokingVertexModeEXT(fp: u64, commandBuffer: u64, provokingVertexMode: u32)
+    @indirect
+    fn vkCmdSetLineRasterizationModeEXT(fp: u64, commandBuffer: u64, lineRasterizationMode: u32)
+    @indirect
+    fn vkCmdSetLineStippleEnableEXT(fp: u64, commandBuffer: u64, stippledLineEnable: u32)
+    @indirect
+    fn vkCmdSetDepthClipNegativeOneToOneEXT(fp: u64, commandBuffer: u64, negativeOneToOne: u32)
+    @indirect
+    fn vkCmdSetViewportWScalingEnableNV(fp: u64, commandBuffer: u64, viewportWScalingEnable: u32)
+    @indirect
+    fn vkCmdSetViewportSwizzleNV(fp: u64, commandBuffer: u64, firstViewport: u32, viewportCount: u32, pViewportSwizzles: u64)
+    @indirect
+    fn vkCmdSetCoverageToColorEnableNV(fp: u64, commandBuffer: u64, coverageToColorEnable: u32)
+    @indirect
+    fn vkCmdSetCoverageToColorLocationNV(fp: u64, commandBuffer: u64, coverageToColorLocation: u32)
+    @indirect
+    fn vkCmdSetCoverageModulationModeNV(fp: u64, commandBuffer: u64, coverageModulationMode: u32)
+    @indirect
+    fn vkCmdSetCoverageModulationTableEnableNV(fp: u64, commandBuffer: u64, coverageModulationTableEnable: u32)
+    @indirect
+    fn vkCmdSetCoverageModulationTableNV(fp: u64, commandBuffer: u64, coverageModulationTableCount: u32, pCoverageModulationTable: u64)
+    @indirect
+    fn vkCmdSetShadingRateImageEnableNV(fp: u64, commandBuffer: u64, shadingRateImageEnable: u32)
+    @indirect
+    fn vkCmdSetRepresentativeFragmentTestEnableNV(fp: u64, commandBuffer: u64, representativeFragmentTestEnable: u32)
+    @indirect
+    fn vkCmdSetCoverageReductionModeNV(fp: u64, commandBuffer: u64, coverageReductionMode: u32)
+    @indirect
+    fn vkCreateTensorARM(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pTensor: u64) -> i32
+    @indirect
+    fn vkDestroyTensorARM(fp: u64, device: u64, tensor: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateTensorViewARM(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pView: u64) -> i32
+    @indirect
+    fn vkDestroyTensorViewARM(fp: u64, device: u64, tensorView: u64, pAllocator: u64)
+    @indirect
+    fn vkGetTensorMemoryRequirementsARM(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkBindTensorMemoryARM(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkGetDeviceTensorMemoryRequirementsARM(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkCmdCopyTensorARM(fp: u64, commandBuffer: u64, pCopyTensorInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceExternalTensorPropertiesARM(fp: u64, physicalDevice: u64, pExternalTensorInfo: u64, pExternalTensorProperties: u64)
+    @indirect
+    fn vkGetTensorOpaqueCaptureDescriptorDataARM(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetTensorViewOpaqueCaptureDescriptorDataARM(fp: u64, device: u64, pInfo: u64, pData: u64) -> i32
+    @indirect
+    fn vkGetShaderModuleIdentifierEXT(fp: u64, device: u64, shaderModule: u64, pIdentifier: u64)
+    @indirect
+    fn vkGetShaderModuleCreateInfoIdentifierEXT(fp: u64, device: u64, pCreateInfo: u64, pIdentifier: u64)
+    @indirect
+    fn vkGetPhysicalDeviceOpticalFlowImageFormatsNV(fp: u64, physicalDevice: u64, pOpticalFlowImageFormatInfo: u64, pFormatCount: u64, pImageFormatProperties: u64) -> i32
+    @indirect
+    fn vkCreateOpticalFlowSessionNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSession: u64) -> i32
+    @indirect
+    fn vkDestroyOpticalFlowSessionNV(fp: u64, device: u64, session: u64, pAllocator: u64)
+    @indirect
+    fn vkBindOpticalFlowSessionImageNV(fp: u64, device: u64, session: u64, bindingPoint: u32, r#view: u64, layout: u32) -> i32
+    @indirect
+    fn vkCmdOpticalFlowExecuteNV(fp: u64, commandBuffer: u64, session: u64, pExecuteInfo: u64)
+    @indirect
+    fn vkCmdBindIndexBuffer2KHR(fp: u64, commandBuffer: u64, buffer: u64, offset: u64, size: u64, indexType: u32)
+    @indirect
+    fn vkGetRenderingAreaGranularityKHR(fp: u64, device: u64, pRenderingAreaInfo: u64, pGranularity: u64)
+    @indirect
+    fn vkGetDeviceImageSubresourceLayoutKHR(fp: u64, device: u64, pInfo: u64, pLayout: u64)
+    @indirect
+    fn vkGetImageSubresourceLayout2KHR(fp: u64, device: u64, image: u64, pSubresource: u64, pLayout: u64)
+    @indirect
+    fn vkAntiLagUpdateAMD(fp: u64, device: u64, pData: u64)
+    @indirect
+    fn vkWaitForPresent2KHR(fp: u64, device: u64, swapchain: u64, pPresentWait2Info: u64) -> i32
+    @indirect
+    fn vkCreateShadersEXT(fp: u64, device: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pShaders: u64) -> i32
+    @indirect
+    fn vkDestroyShaderEXT(fp: u64, device: u64, shader: u64, pAllocator: u64)
+    @indirect
+    fn vkGetShaderBinaryDataEXT(fp: u64, device: u64, shader: u64, pDataSize: u64, pData: u64) -> i32
+    @indirect
+    fn vkCmdBindShadersEXT(fp: u64, commandBuffer: u64, stageCount: u32, pStages: u64, pShaders: u64)
+    @indirect
+    fn vkCmdSetDepthClampRangeEXT(fp: u64, commandBuffer: u64, depthClampMode: u32, pDepthClampRange: u64)
+    @indirect
+    fn vkCreatePipelineBinariesKHR(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pBinaries: u64) -> i32
+    @indirect
+    fn vkDestroyPipelineBinaryKHR(fp: u64, device: u64, pipelineBinary: u64, pAllocator: u64)
+    @indirect
+    fn vkGetPipelineKeyKHR(fp: u64, device: u64, pPipelineCreateInfo: u64, pPipelineKey: u64) -> i32
+    @indirect
+    fn vkGetPipelineBinaryDataKHR(fp: u64, device: u64, pInfo: u64, pPipelineBinaryKey: u64, pPipelineBinaryDataSize: u64, pPipelineBinaryData: u64) -> i32
+    @indirect
+    fn vkReleaseCapturedPipelineDataKHR(fp: u64, device: u64, pInfo: u64, pAllocator: u64) -> i32
+    @indirect
+    fn vkGetFramebufferTilePropertiesQCOM(fp: u64, device: u64, framebuffer: u64, pPropertiesCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDynamicRenderingTilePropertiesQCOM(fp: u64, device: u64, pRenderingInfo: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkReleaseSwapchainImagesKHR(fp: u64, device: u64, pReleaseInfo: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceCooperativeVectorPropertiesNV(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkConvertCooperativeVectorMatrixNV(fp: u64, device: u64, pInfo: u64) -> i32
+    @indirect
+    fn vkCmdConvertCooperativeVectorMatrixNV(fp: u64, commandBuffer: u64, infoCount: u32, pInfos: u64)
+    @indirect
+    fn vkSetLatencySleepModeNV(fp: u64, device: u64, swapchain: u64, pSleepModeInfo: u64) -> i32
+    @indirect
+    fn vkLatencySleepNV(fp: u64, device: u64, swapchain: u64, pSleepInfo: u64) -> i32
+    @indirect
+    fn vkSetLatencyMarkerNV(fp: u64, device: u64, swapchain: u64, pLatencyMarkerInfo: u64)
+    @indirect
+    fn vkGetLatencyTimingsNV(fp: u64, device: u64, swapchain: u64, pLatencyMarkerInfo: u64)
+    @indirect
+    fn vkQueueNotifyOutOfBandNV(fp: u64, queue: u64, pQueueTypeInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkCreateDataGraphPipelinesARM(fp: u64, device: u64, deferredOperation: u64, pipelineCache: u64, createInfoCount: u32, pCreateInfos: u64, pAllocator: u64, pPipelines: u64) -> i32
+    @indirect
+    fn vkCreateDataGraphPipelineSessionARM(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pSession: u64) -> i32
+    @indirect
+    fn vkGetDataGraphPipelineSessionBindPointRequirementsARM(fp: u64, device: u64, pInfo: u64, pBindPointRequirementCount: u64, pBindPointRequirements: u64) -> i32
+    @indirect
+    fn vkGetDataGraphPipelineSessionMemoryRequirementsARM(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkBindDataGraphPipelineSessionMemoryARM(fp: u64, device: u64, bindInfoCount: u32, pBindInfos: u64) -> i32
+    @indirect
+    fn vkDestroyDataGraphPipelineSessionARM(fp: u64, device: u64, session: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdDispatchDataGraphARM(fp: u64, commandBuffer: u64, session: u64, pInfo: u64)
+    @indirect
+    fn vkGetDataGraphPipelineAvailablePropertiesARM(fp: u64, device: u64, pPipelineInfo: u64, pPropertiesCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkGetDataGraphPipelinePropertiesARM(fp: u64, device: u64, pPipelineInfo: u64, propertiesCount: u32, pProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, pQueueFamilyDataGraphPropertyCount: u64, pQueueFamilyDataGraphProperties: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM(fp: u64, physicalDevice: u64, pQueueFamilyDataGraphProcessingEngineInfo: u64, pQueueFamilyDataGraphProcessingEngineProperties: u64)
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, pQueueFamilyDataGraphProperties: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkCmdSetAttachmentFeedbackLoopEnableEXT(fp: u64, commandBuffer: u64, aspectMask: u32)
+    @indirect
+    fn vkCmdSetLineStippleKHR(fp: u64, commandBuffer: u64, lineStippleFactor: u32, lineStipplePattern: u16)
+    @indirect
+    fn vkGetPhysicalDeviceCalibrateableTimeDomainsKHR(fp: u64, physicalDevice: u64, pTimeDomainCount: u64, pTimeDomains: u64) -> i32
+    @indirect
+    fn vkGetCalibratedTimestampsKHR(fp: u64, device: u64, timestampCount: u32, pTimestampInfos: u64, pTimestamps: u64, pMaxDeviation: u64) -> i32
+    @indirect
+    fn vkCmdBindDescriptorSets2KHR(fp: u64, commandBuffer: u64, pBindDescriptorSetsInfo: u64)
+    @indirect
+    fn vkCmdPushConstants2KHR(fp: u64, commandBuffer: u64, pPushConstantsInfo: u64)
+    @indirect
+    fn vkCmdPushDescriptorSet2KHR(fp: u64, commandBuffer: u64, pPushDescriptorSetInfo: u64)
+    @indirect
+    fn vkCmdPushDescriptorSetWithTemplate2KHR(fp: u64, commandBuffer: u64, pPushDescriptorSetWithTemplateInfo: u64)
+    @indirect
+    fn vkCmdSetDescriptorBufferOffsets2EXT(fp: u64, commandBuffer: u64, pSetDescriptorBufferOffsetsInfo: u64)
+    @indirect
+    fn vkCmdBindDescriptorBufferEmbeddedSamplers2EXT(fp: u64, commandBuffer: u64, pBindDescriptorBufferEmbeddedSamplersInfo: u64)
+    @indirect
+    fn vkCmdBindTileMemoryQCOM(fp: u64, commandBuffer: u64, pTileMemoryBindInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryIndirectKHR(fp: u64, commandBuffer: u64, pCopyMemoryIndirectInfo: u64)
+    @indirect
+    fn vkCmdCopyMemoryToImageIndirectKHR(fp: u64, commandBuffer: u64, pCopyMemoryToImageIndirectInfo: u64)
+    @indirect
+    fn vkCmdDecompressMemoryEXT(fp: u64, commandBuffer: u64, pDecompressMemoryInfoEXT: u64)
+    @indirect
+    fn vkCmdDecompressMemoryIndirectCountEXT(fp: u64, commandBuffer: u64, decompressionMethod: u64, indirectCommandsAddress: u64, indirectCommandsCountAddress: u64, maxDecompressionCount: u32, stride: u32)
+    @indirect
+    fn vkCreateExternalComputeQueueNV(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pExternalQueue: u64) -> i32
+    @indirect
+    fn vkDestroyExternalComputeQueueNV(fp: u64, device: u64, externalQueue: u64, pAllocator: u64)
+    @indirect
+    fn vkGetExternalComputeQueueDataNV(fp: u64, externalQueue: u64, params: u64, pData: u64)
+    @indirect
+    fn vkGetClusterAccelerationStructureBuildSizesNV(fp: u64, device: u64, pInfo: u64, pSizeInfo: u64)
+    @indirect
+    fn vkCmdBuildClusterAccelerationStructureIndirectNV(fp: u64, commandBuffer: u64, pCommandInfos: u64)
+    @indirect
+    fn vkGetPartitionedAccelerationStructuresBuildSizesNV(fp: u64, device: u64, pInfo: u64, pSizeInfo: u64)
+    @indirect
+    fn vkCmdBuildPartitionedAccelerationStructuresNV(fp: u64, commandBuffer: u64, pBuildInfo: u64)
+    @indirect
+    fn vkGetGeneratedCommandsMemoryRequirementsEXT(fp: u64, device: u64, pInfo: u64, pMemoryRequirements: u64)
+    @indirect
+    fn vkCmdPreprocessGeneratedCommandsEXT(fp: u64, commandBuffer: u64, pGeneratedCommandsInfo: u64, stateCommandBuffer: u64)
+    @indirect
+    fn vkCmdExecuteGeneratedCommandsEXT(fp: u64, commandBuffer: u64, isPreprocessed: u32, pGeneratedCommandsInfo: u64)
+    @indirect
+    fn vkCreateIndirectCommandsLayoutEXT(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pIndirectCommandsLayout: u64) -> i32
+    @indirect
+    fn vkDestroyIndirectCommandsLayoutEXT(fp: u64, device: u64, indirectCommandsLayout: u64, pAllocator: u64)
+    @indirect
+    fn vkCreateIndirectExecutionSetEXT(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pIndirectExecutionSet: u64) -> i32
+    @indirect
+    fn vkDestroyIndirectExecutionSetEXT(fp: u64, device: u64, indirectExecutionSet: u64, pAllocator: u64)
+    @indirect
+    fn vkUpdateIndirectExecutionSetPipelineEXT(fp: u64, device: u64, indirectExecutionSet: u64, executionSetWriteCount: u32, pExecutionSetWrites: u64)
+    @indirect
+    fn vkUpdateIndirectExecutionSetShaderEXT(fp: u64, device: u64, indirectExecutionSet: u64, executionSetWriteCount: u32, pExecutionSetWrites: u64)
+    @indirect
+    fn vkGetDeviceFaultReportsKHR(fp: u64, device: u64, timeout: u64, pFaultCounts: u64, pFaultInfo: u64) -> i32
+    @indirect
+    fn vkGetDeviceFaultDebugInfoKHR(fp: u64, device: u64, pDebugInfo: u64) -> i32
+    @indirect
+    fn vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV(fp: u64, physicalDevice: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, pCounterCount: u64, pCounters: u64, pCounterDescriptions: u64) -> i32
+    @indirect
+    fn vkEnumeratePhysicalDeviceShaderInstrumentationMetricsARM(fp: u64, physicalDevice: u64, pDescriptionCount: u64, pDescriptions: u64) -> i32
+    @indirect
+    fn vkCreateShaderInstrumentationARM(fp: u64, device: u64, pCreateInfo: u64, pAllocator: u64, pInstrumentation: u64) -> i32
+    @indirect
+    fn vkDestroyShaderInstrumentationARM(fp: u64, device: u64, instrumentation: u64, pAllocator: u64)
+    @indirect
+    fn vkCmdBeginShaderInstrumentationARM(fp: u64, commandBuffer: u64, instrumentation: u64)
+    @indirect
+    fn vkCmdEndShaderInstrumentationARM(fp: u64, commandBuffer: u64)
+    @indirect
+    fn vkGetShaderInstrumentationValuesARM(fp: u64, device: u64, instrumentation: u64, pMetricBlockCount: u64, pMetricValues: u64, flags: u32) -> i32
+    @indirect
+    fn vkClearShaderInstrumentationMetricsARM(fp: u64, device: u64, instrumentation: u64)
+    @indirect
+    fn vkCmdEndRendering2EXT(fp: u64, commandBuffer: u64, pRenderingEndInfo: u64)
+    @indirect
+    fn vkCmdBeginCustomResolveEXT(fp: u64, commandBuffer: u64, pBeginCustomResolveInfo: u64)
+    @indirect
+    fn vkCmdEndRendering2KHR(fp: u64, commandBuffer: u64, pRenderingEndInfo: u64)
+    @indirect
+    fn vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM(fp: u64, physicalDevice: u64, queueFamilyIndex: u32, pQueueFamilyDataGraphProperties: u64, pOpticalFlowImageFormatInfo: u64, pFormatCount: u64, pImageFormatProperties: u64) -> i32
+    @indirect
+    fn vkCmdSetComputeOccupancyPriorityNV(fp: u64, commandBuffer: u64, pParameters: u64)
+    @indirect
+    fn vkGetPhysicalDeviceCooperativeMatrixProperties2EXT(fp: u64, physicalDevice: u64, pCooperativeMatrixInfo: u64, pPropertyCount: u64, pProperties: u64) -> i32
+    @indirect
+    fn vkCmdSetPrimitiveRestartIndexEXT(fp: u64, commandBuffer: u64, primitiveRestartIndex: u32)
 }
