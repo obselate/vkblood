@@ -50,4 +50,4 @@ jobs:
         run: blood run tools/xtask.blood -- check
 
       - name: Verify generated files are committed and deterministic
-        run: git diff --exit-code src/ asm_trampolines/
+        run: git diff --exit-code src/ pkg/ asm_trampolines/

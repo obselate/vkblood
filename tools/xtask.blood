@@ -179,6 +179,7 @@ priv fn find_repo_root() -> str needs { std.sys.Fs } fails { XFail } {
 }
 
 priv fn task_gen(root: str, blood_bin: str, extra: [str]) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { XFail } {
+    fs_mkdir_all(std.path.join(root, "pkg/abi"))?
     fs_mkdir_all(std.path.join(root, "dist/include/vulkan"))?
     fs_mkdir_all(std.path.join(root, "dist/include/vk_video"))?
     let gen_dir = std.path.join(root, "tools/gen_vk")
@@ -554,6 +555,11 @@ priv fn task_check(root: str, blood_bin: str) needs { std.sys.Env, std.sys.Fs, s
 
     println("=== Gate 4: Blood unit tests ===")
     task_test(root, blood_bin, empty_extra)?
+    let abi_pkg_dir = std.path.join(root, "pkg/abi")
+    let abi_check_args: [str] = ["check"]
+    let abi_test_args: [str] = ["test"]
+    run_inherit(blood_bin, abi_check_args, abi_pkg_dir, .None)?
+    run_inherit(blood_bin, abi_test_args, abi_pkg_dir, .None)?
 
     let tmp_work = "${std.sys.temp_dir()}/blood_vulkan_xtask_${std.sys.Process.pid()}"
     fs_remove_tree(tmp_work)?

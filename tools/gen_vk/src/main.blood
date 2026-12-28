@@ -1060,9 +1060,8 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
         }
     }
 
-    // --- Emit 1: src/vk_abi.blood ---
+    // --- Emit 1: src/vk_abi.blood + pkg/abi/vk_abi.blood ---
     let abi = std.bytes.Bytes.with_capacity(262144u64)
-    abi.push_str("namespace blood_vulkan\n\n")
     abi.push_str("// Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk\n")
     abi.push_str("// Covers Vulkan 1.0, 1.1, 1.2, and 1.3 core constants, enums, and @repr(C) structs.\n\n")
 
@@ -1172,8 +1171,16 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
     abi.push_str("pub fn vk_clear_depth_stencil(depth: f32, stencil: u32) -> VkClearValue {\n")
     abi.push_str("    VkClearValue { words: [depth.to_bits(), stencil, 0u32, 0u32] }\n")
     abi.push_str("}\n")
-    let abi_lines = count_lines(abi)
-    std.sys.Fs.write("$out_dir/src/vk_abi.blood", std.bytes.Bytes.into_vec(move abi))?
+    let abi_root = std.bytes.Bytes.with_capacity(abi.len() + 32u64)
+    abi_root.push_str("namespace blood_vulkan\n\n")
+    abi_root.push_bytes(abi.view_of())
+    let abi_lines = count_lines(abi_root)
+    std.sys.Fs.write("$out_dir/src/vk_abi.blood", std.bytes.Bytes.into_vec(move abi_root))?
+    std.sys.Fs.make_dir_all("$out_dir/pkg/abi")?
+    let abi_pkg = std.bytes.Bytes.with_capacity(abi.len() + 32u64)
+    abi_pkg.push_str("namespace vkblood.abi\n\n")
+    abi_pkg.push_bytes(abi.view_of())
+    std.sys.Fs.write("$out_dir/pkg/abi/vk_abi.blood", std.bytes.Bytes.into_vec(move abi_pkg))?
 
     // 7. Parse commands
     let cmd_defs = Vec.new<CmdDef>()
@@ -2365,6 +2372,7 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
     let summary = std.bytes.Bytes.with_capacity(512u64)
     summary.push_str("Generated from $xml_path: ${usable_structs.len()} structs/unions (${skipped_structs.len()} skipped), ${emitted_consts.len()} constants, ${dispatch_names.len()} commands\n")
     summary.push_str("  src/vk_abi.blood: $abi_lines lines\n")
+    summary.push_str("  pkg/abi/vk_abi.blood: $abi_lines lines\n")
     summary.push_str("  src/vk_dispatch.blood: $dl_lines lines\n")
     summary.push_str("  src/cabi_slots.blood: $sl_lines lines\n")
     summary.push_str("  src/cabi_syms.blood: $cs_lines lines (${specs.len()} custom exports)\n")

@@ -1,0 +1,16 @@
+namespace vkblood.abi
+
+test "abi_constants_and_layouts" {
+    assert VK_WHOLE_SIZE == 18446744073709551615u64
+    assert VK_ATTACHMENT_UNUSED == 4294967295u32
+    assert VK_SUBPASS_EXTERNAL == 4294967295u32
+    assert VK_QUEUE_FAMILY_IGNORED == 4294967295u32
+    assert std.mem.size_of<VkBufferCreateInfo>() == 56u64
+    assert std.mem.size_of<VkCommandBufferAllocateInfo>() == 32u64
+    assert std.mem.size_of<VkSubmitInfo>() == 72u64
+    let ci = VkBufferCreateInfo { size: VK_WHOLE_SIZE, ..VkBufferCreateInfo.zero() }
+    assert ci.sType == VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO
+    assert ci.size == 18446744073709551615u64
+    let cc = vk_clear_color_f32(1.0f32, 0.0f32, 0.0f32, 1.0f32)
+    assert cc.words[0] == 0x3F800000u32
+}
