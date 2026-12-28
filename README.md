@@ -39,6 +39,16 @@ To run the verification suite:
 blood run tools/xtask.blood -- check
 ```
 
+## Draw validation layer
+
+`VK_LAYER_BLOOD_draws` is an optional layer that checks draws, dispatches, and queue submits in any Vulkan app. The build writes it to `dist/`.
+
+```bash
+VK_LAYER_PATH="$PWD/dist/share/vulkan/explicit_layer.d" VK_INSTANCE_LAYERS=VK_LAYER_BLOOD_draws <vulkan-app>
+```
+
+Messages go to the app's debug messenger, or to stderr if it has none. The layer covers fewer rules than `VK_LAYER_KHRONOS_validation`, so use the Khronos layer for full coverage.
+
 ## Why it is not 100% Blood yet
 
 Two current Blood `v0.0.26` compiler limits prevent building `libvulkan.so.1` with Blood alone:

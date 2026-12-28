@@ -8,7 +8,7 @@ This guide covers repository conventions, layout, common workflows, and pull req
 - **Toolchain**: Verified on Blood `v0.0.25` and `v0.0.26` (no hard `toolchain:` pin in `package.blood` so newer compiler releases remain usable).
 - **Regular files only**: Blood's package loader rejects symbolic links inside the package tree. Copy staged artifacts into `dist/` rather than symlinking them.
 - **Generated files**: Do not edit generated outputs by hand. Update `tools/gen_vk/src/` and run `blood run tools/xtask.blood -- gen`.
-  - Generated files: `src/vk_abi.blood`, `src/vk_dispatch.blood`, `src/cabi_slots.blood`, `src/cabi_syms.blood`, `src/vk_stateless_val.blood`, `src/vk_schema_rules.blood`, `asm_trampolines/vk_trampolines.S`, `dist/include/vulkan/*.h`, `dist/include/vk_video/*.h`.
+  - Generated files: `src/vk_abi.blood`, `src/vk_dispatch.blood`, `src/cabi_slots.blood`, `src/cabi_syms.blood`, `src/vk_stateless_val.blood`, `src/vk_schema_rules.blood`, `pkg/abi/vk_abi.blood`, `pkg/draws/vk_next.blood`, `asm_trampolines/vk_trampolines.S`, `dist/include/vulkan/*.h`, `dist/include/vk_video/*.h`.
 - **Registry source**: `blood run tools/xtask.blood -- gen` resolves `vk.xml` and `video.xml` from `VK_XML` / `VIDEO_XML` env vars, `./registry/`, or `/usr/share/vulkan/registry/`. CI pins `VULKAN_DOCS_TAG` in `.github/workflows/ci.yml` so generated output stays deterministic across distributions.
 - **Licensing and provenance**: Target dual `MIT OR Apache-2.0` to match Khronos `vk.xml` and `video.xml`. Generate bindings, headers, and schema validators solely from Khronos XML. Do not copy or translate source code from `KhronosGroup/Vulkan-ValidationLayers` or commit vendor driver binaries. Full spec coverage is checked by chaining `VK_LAYER_KHRONOS_validation` as an external runtime layer in CI.
 
@@ -27,6 +27,9 @@ This guide covers repository conventions, layout, common workflows, and pull req
 | `src/safe.blood` | Optional Blood-only linear handle wrappers (`LinearBuffer`, `LinearImage`, `LinearFence`) | Yes |
 | `src/wsi_wayland.blood` | Native Wayland client WSI bindings | Yes |
 | `src/c_mem.blood` | Bump-slab `CScratch` allocator for C interop | Yes |
+| `pkg/abi/` | Standalone Vulkan ABI package used by the draw layer | Yes, except `vk_abi.blood` |
+| `pkg/draws/` | `VK_LAYER_BLOOD_draws`, the draw, dispatch, and submit validation layer | Yes, except `vk_next.blood` |
+| `pkg/draws_proof/` | Fault cases for the draw layer, run by Gate 7 | Yes |
 | `src/layout_tests.blood` | Struct size, alignment, and dispatch layout tests | Yes |
 | `src/validate_tests.blood` | Validation, schema reflection, epoch-cache, and live ICD tests | Yes |
 
@@ -53,6 +56,12 @@ This guide covers repository conventions, layout, common workflows, and pull req
    - Mark hot-path draw checks `@inline(always)` and error-formatting helpers `@cold`.
    - Avoid locks or map lookups on the cached fast path of `check_draw_indexed_full`.
 3. Add a deterministic unit test in `src/validate_tests.blood` covering pass and fail cases and checking the returned rule name.
+
+### Changing the Draw Layer
+
+1. Edit `pkg/draws/`. To hook another command, add it to `DRAW_LAYER_HOOKS` in `tools/gen_vk/src/main.blood` and run `gen`.
+2. Keep the hash in `draws_find` (`pkg/draws/state.S`, both architectures) equal to `bucket()` in `pkg/draws/store.blood`.
+3. Add a fault case to `pkg/draws_proof/main.blood`. Gate 7 fails unless each case reports exactly its own rule.
 
 ### Modifying C/C++ Header Emission
 
