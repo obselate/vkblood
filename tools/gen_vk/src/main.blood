@@ -762,6 +762,75 @@ priv fn resolve_video_xml(args: [str], vk_xml_path: str) -> str needs { std.sys.
     "/usr/share/vulkan/registry/video.xml"
 }
 
+// Commands the draw-check layer in pkg/draws intercepts. Their aliases are intercepted too.
+const DRAW_LAYER_HOOKS: [str; 89] = [
+    "vkDestroyDevice",
+    "vkCreateBuffer", "vkDestroyBuffer", "vkBindBufferMemory", "vkBindBufferMemory2", "vkCreateBufferView", "vkDestroyBufferView",
+    "vkCreateImage", "vkDestroyImage", "vkCreateImageView", "vkDestroyImageView", "vkTransitionImageLayout",
+    "vkCreateSwapchainKHR", "vkDestroySwapchainKHR", "vkGetSwapchainImagesKHR",
+    "vkCreateSampler", "vkDestroySampler",
+    "vkCreateDescriptorSetLayout", "vkDestroyDescriptorSetLayout", "vkCreatePipelineLayout", "vkDestroyPipelineLayout",
+    "vkCreateDescriptorPool", "vkDestroyDescriptorPool", "vkResetDescriptorPool",
+    "vkAllocateDescriptorSets", "vkFreeDescriptorSets", "vkUpdateDescriptorSets",
+    "vkCreateDescriptorUpdateTemplate", "vkDestroyDescriptorUpdateTemplate", "vkUpdateDescriptorSetWithTemplate",
+    "vkCreateShaderModule", "vkDestroyShaderModule",
+    "vkCreateGraphicsPipelines", "vkCreateComputePipelines", "vkDestroyPipeline",
+    "vkCreateRenderPass", "vkCreateRenderPass2", "vkDestroyRenderPass", "vkCreateFramebuffer", "vkDestroyFramebuffer",
+    "vkCreateCommandPool", "vkDestroyCommandPool", "vkResetCommandPool", "vkAllocateCommandBuffers", "vkFreeCommandBuffers",
+    "vkBeginCommandBuffer", "vkEndCommandBuffer", "vkResetCommandBuffer",
+    "vkCmdPipelineBarrier", "vkCmdPipelineBarrier2", "vkCmdWaitEvents", "vkCmdWaitEvents2",
+    "vkCmdBeginRendering", "vkCmdEndRendering", "vkCmdEndRendering2KHR",
+    "vkCmdBeginRenderPass", "vkCmdBeginRenderPass2", "vkCmdEndRenderPass", "vkCmdEndRenderPass2", "vkCmdExecuteCommands",
+    "vkCmdSetViewport", "vkCmdSetScissor", "vkCmdSetViewportWithCount", "vkCmdSetScissorWithCount",
+    "vkCmdBindPipeline", "vkCmdBindShadersEXT", "vkCmdBindDescriptorSets", "vkCmdBindDescriptorSets2",
+    "vkCmdPushDescriptorSet", "vkCmdPushDescriptorSet2", "vkCmdPushDescriptorSetWithTemplate", "vkCmdPushDescriptorSetWithTemplate2",
+    "vkCmdPushConstants", "vkCmdPushConstants2",
+    "vkCmdBindVertexBuffers", "vkCmdBindVertexBuffers2", "vkCmdBindIndexBuffer", "vkCmdBindIndexBuffer2",
+    "vkCmdDraw", "vkCmdDrawIndexed", "vkCmdDrawIndirect", "vkCmdDrawIndexedIndirect", "vkCmdDrawIndirectCount", "vkCmdDrawIndexedIndirectCount",
+    "vkCmdDispatch", "vkCmdDispatchBase", "vkCmdDispatchIndirect",
+    "vkQueueSubmit", "vkQueueSubmit2",
+]
+
+priv fn emit_draw_layer(signatures: Map<str, str>, cmd_aliases: Map<str, str>) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity(262144u64)
+    out.push_str("namespace vkblood.draws\n\n")
+    out.push_str("// Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk\n\n")
+    out.push_str("pub extern service Vk {\n")
+    out.push_str("    @indirect\n    fn proc(fp: u64, handle: u64, name: u64) -> u64\n")
+    out.push_str("    @indirect\n    fn proc_named(fp: u64, handle: u64, name: std.ffi.CStr) -> u64\n")
+    for (name, sig) in signatures.entries() { out.push_str("    @indirect\n    fn $name$sig\n") }
+    out.push_str("}\n\npub extern service Hooks {\n")
+    for h in DRAW_LAYER_HOOKS { out.push_str("    @c_symbol(\"draws_$h\")\n    fn $h() -> std.ffi.Ptr<u8>\n") }
+    out.push_str("}\n\n")
+    for i in 0u64..DRAW_LAYER_HOOKS.len() { out.push_str("pub const N_${DRAW_LAYER_HOOKS[i]}: u64 = ${i}u64\n") }
+    out.push_str("pub const HOOK_COUNT: u64 = ${DRAW_LAYER_HOOKS.len()}u64\n\n")
+
+    let names = Vec.new<Vec<str>>()
+    for h in DRAW_LAYER_HOOKS {
+        let all = Vec.new<str>()
+        all.push(h.clone())
+        for (alias, _) in cmd_aliases.entries() { if resolve_alias(cmd_aliases, alias) == h { all.push(alias.clone()) } }
+        names.push(move all)
+    }
+    out.push_str("// The slot of an intercepted command, or HOOK_COUNT.\n")
+    out.push_str("pub fn hook_slot(name: u64) -> u64 needs { State } {\n")
+    for i in 0u64..names.len() { for n in names[i] { out.push_str("    if State.strcmp(name, std.ffi.cstr_static(\"$n\")) == 0i32 { return ${i}u64 }\n") } }
+    out.push_str("    HOOK_COUNT\n}\n\n")
+    out.push_str("pub fn hook_address(slot: u64) -> u64 needs { Hooks } {\n    match slot {\n")
+    for i in 0u64..DRAW_LAYER_HOOKS.len() { out.push_str("        ${i}u64 => Hooks.${DRAW_LAYER_HOOKS[i]}().raw(),\n") }
+    out.push_str("        _ => 0u64,\n    }\n}\n\n")
+    out.push_str("pub fn load_next(table: u64, gdpa: u64, device: u64) needs { Vk, std.Unsafe } {\n")
+    for i in 0u64..names.len() {
+        for n in names[i] {
+            let guard = if n == DRAW_LAYER_HOOKS[i] { "" } else { "if get(table, ${i}u64) == 0u64 { " }
+            let close = if guard == "" { "" } else { " }" }
+            out.push_str("    ${guard}set(table, ${i}u64, Vk.proc_named(gdpa, device, std.ffi.cstr_static(\"$n\")))$close\n")
+        }
+    }
+    out.push_str("}\n")
+    out
+}
+
 priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     let args = std.os.args()
     let xml_path = resolve_vk_xml(args.view_of())
@@ -1390,6 +1459,7 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
     pt.push_str("// Generated from /usr/share/vulkan/registry/vk.xml by tools/gen_vk\n")
     pt.push_str("// Bottom of the layer chain for physical device commands: calls the driver that owns the device.\n\n")
     let pd_term_cmds = Vec.new<str>()
+    let signatures = Map.new<str, str>()
     let own_terms = Set.new<str>()
     for e in custom_cabi_specs() { let _ = own_terms.insert(e.name.clone()) }
     for cname in dispatch_names {
@@ -1445,6 +1515,10 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
         }
         let ret_decl = if ret_bt != "" { " -> $ret_bt" } else { "" }
         dl.push_str(")$ret_decl\n")
+        if !cmd_aliases.contains(cname) {
+            let params_s = std.text.join(decl, ", ")
+            signatures.insert(cname.clone(), "(fp: u64, $params_s)$ret_decl")
+        }
         if cdef.params.len() > 0u64 && cdef.params[0].ctype == "VkPhysicalDevice" && !own_terms.contains(cname) {
             pd_term_cmds.push(cname.clone())
             let decl_s = std.text.join(decl, ", ")
@@ -1461,6 +1535,10 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
     std.sys.Fs.write("$out_dir/src/vk_dispatch.blood", std.bytes.Bytes.into_vec(move dl))?
     let pt_lines = count_lines(pt)
     std.sys.Fs.write("$out_dir/src/vk_pd_terms.blood", std.bytes.Bytes.into_vec(move pt))?
+
+    let draws = emit_draw_layer(signatures, cmd_aliases)
+    std.sys.Fs.make_dir_all("$out_dir/pkg/draws")?
+    std.sys.Fs.write("$out_dir/pkg/draws/vk_next.blood", std.bytes.Bytes.into_vec(move draws))?
 
     // --- Emit 3: src/cabi_slots.blood ---
     let sl = std.bytes.Bytes.with_capacity(2048u64)
