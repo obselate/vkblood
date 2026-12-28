@@ -1,0 +1,352 @@
+namespace blood_vulkan
+
+pub const SPIRV_MAGIC: u32 = 0x07230203u32
+
+priv const OP_ENTRY_POINT: u32 = 15u32
+priv const OP_EXECUTION_MODE: u32 = 16u32
+priv const OP_TYPE_INT: u32 = 21u32
+priv const OP_TYPE_FLOAT: u32 = 22u32
+priv const OP_TYPE_VECTOR: u32 = 23u32
+priv const OP_TYPE_MATRIX: u32 = 24u32
+priv const OP_TYPE_IMAGE: u32 = 25u32
+priv const OP_TYPE_SAMPLER: u32 = 26u32
+priv const OP_TYPE_SAMPLED_IMAGE: u32 = 27u32
+priv const OP_TYPE_ARRAY: u32 = 28u32
+priv const OP_TYPE_RUNTIME_ARRAY: u32 = 29u32
+priv const OP_TYPE_STRUCT: u32 = 30u32
+priv const OP_TYPE_POINTER: u32 = 32u32
+priv const OP_CONSTANT: u32 = 43u32
+priv const OP_VARIABLE: u32 = 59u32
+priv const OP_DECORATE: u32 = 71u32
+priv const OP_MEMBER_DECORATE: u32 = 72u32
+
+priv const EXEC_MODEL_VERTEX: u32 = 0u32
+priv const EXEC_MODEL_FRAGMENT: u32 = 4u32
+priv const EXEC_MODEL_GL_COMPUTE: u32 = 5u32
+priv const EXEC_MODE_LOCAL_SIZE: u32 = 17u32
+
+priv const SC_UNIFORM_CONSTANT: u32 = 0u32
+priv const SC_INPUT: u32 = 1u32
+priv const SC_UNIFORM: u32 = 2u32
+priv const SC_OUTPUT: u32 = 3u32
+priv const SC_PUSH_CONSTANT: u32 = 9u32
+priv const SC_STORAGE_BUFFER: u32 = 12u32
+
+priv const DEC_BLOCK: u32 = 2u32
+priv const DEC_BUFFER_BLOCK: u32 = 3u32
+priv const DEC_BUILTIN: u32 = 11u32
+priv const DEC_LOCATION: u32 = 30u32
+priv const DEC_BINDING: u32 = 33u32
+priv const DEC_DESCRIPTOR_SET: u32 = 34u32
+priv const DEC_OFFSET: u32 = 35u32
+
+@derive(Copy, Show)
+pub struct SpirvIoSlot {
+    pub location: u32
+    pub bytes: u32
+}
+
+@derive(Copy, Show)
+pub struct SpirvDescriptor {
+    pub set: u32
+    pub binding: u32
+    pub descriptor_type: u32
+}
+
+@derive(Show)
+pub struct SpirvModuleInfo {
+    pub stage: u32
+    pub entry_name: str
+    pub local_size: [u32; 3]
+    pub inputs: Vec<SpirvIoSlot>
+    pub outputs: Vec<SpirvIoSlot>
+    pub descriptors: Vec<SpirvDescriptor>
+    pub push_constant_size: u32
+}
+
+@derive(Copy)
+priv enum SpvType {
+    Unknown,
+    Scalar { bytes: u32 },
+    Vector { elem_type: u32, count: u32 },
+    Matrix { col_type: u32, cols: u32 },
+    Image { sampled: u32 },
+    Sampler,
+    SampledImage,
+    Array { elem_type: u32, len_const_id: u32 },
+    RuntimeArray { elem_type: u32 },
+    Struct { member_count: u32 },
+    Pointer { storage_class: u32, pointee: u32 },
+}
+
+@derive(Copy)
+priv struct SpvDeco {
+    pub has_location: bool = false
+    pub location: u32 = 0u32
+    pub has_binding: bool = false
+    pub binding: u32 = 0u32
+    pub has_set: bool = false
+    pub set: u32 = 0u32
+    pub is_builtin: bool = false
+    pub is_block: bool = false
+    pub is_buffer_block: bool = false
+}
+
+@derive(Copy)
+priv struct SpvVar {
+    pub id: u32
+    pub ptr_type: u32
+    pub storage_class: u32
+}
+
+priv fn read_spv_word(bytes: [u8], word_idx: u64) -> u32 {
+    let off = word_idx * 4u64
+    bytes[off].to_u32() | (bytes[off + 1u64].to_u32() << 8u32) | (bytes[off + 2u64].to_u32() << 16u32) | (bytes[off + 3u64].to_u32() << 24u32)
+}
+
+priv fn read_spv_str(bytes: [u8], start_word: u64, end_word: u64) -> str {
+    let out = std.bytes.Bytes.with_capacity(32u64)
+    let start_b = start_word * 4u64
+    let end_b = end_word * 4u64
+    loop (i: u64 = start_b) {
+        if i >= end_b || i >= bytes.len() { break }
+        let b = bytes[i]
+        if b == 0u8 { break }
+        out.push_byte(b)
+        continue(i + 1u64)
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => "" }
+}
+
+priv fn get_deco(decos: Map<u32, SpvDeco>, id: u32) -> SpvDeco {
+    match decos.get_view(id) {
+        .Some(d) => d.to_owned(),
+        .None => SpvDeco {},
+    }
+}
+
+priv fn member_key(struct_id: u32, member_idx: u32) -> u64 {
+    (struct_id.to_u64() << 32u64) | member_idx.to_u64()
+}
+
+priv fn spv_type_size(
+    type_id: u32,
+    types: Map<u32, SpvType>,
+    consts: Map<u32, u32>,
+    struct_members: Map<u32, Vec<u32>>,
+    member_offsets: Map<u64, u32>,
+    depth: u32,
+) -> u32 {
+    if depth > 16u32 { return 0u32 }
+    let t = match types.get_view(type_id) {
+        .Some(v) => v.to_owned(),
+        .None => return 0u32,
+    }
+    match t {
+        .Scalar { bytes } => bytes,
+        .Vector { elem_type, count } => spv_type_size(elem_type, types, consts, struct_members, member_offsets, depth + 1u32) * count,
+        .Matrix { col_type, cols } => spv_type_size(col_type, types, consts, struct_members, member_offsets, depth + 1u32) * cols,
+        .Array { elem_type, len_const_id } => {
+            let n = consts.get_view(len_const_id) ?? 0u32
+            spv_type_size(elem_type, types, consts, struct_members, member_offsets, depth + 1u32) * n
+        },
+        .Struct { member_count } => {
+            let mems = match struct_members.get_view(type_id) {
+                .Some(v) => v,
+                .None => return 0u32,
+            }
+            let max_end: u32 = 0u32
+            let running: u32 = 0u32
+            for mi in 0u32..member_count {
+                let m_sz = spv_type_size(mems[mi.to_u64()], types, consts, struct_members, member_offsets, depth + 1u32)
+                let off = match member_offsets.get_view(member_key(type_id, mi)) {
+                    .Some(o) => o.to_owned(),
+                    .None => running,
+                }
+                let end = off + m_sz
+                if end > max_end { max_end = end }
+                running = end
+            }
+            max_end
+        },
+        _ => 0u32,
+    }
+}
+
+priv fn struct_all_builtin(struct_id: u32, member_count: u32, member_builtins: Set<u64>) -> bool {
+    if member_count == 0u32 { return false }
+    for mi in 0u32..member_count {
+        if !member_builtins.contains(member_key(struct_id, mi)) {
+            return false
+        }
+    }
+    true
+}
+
+pub fn reflect_spirv(bytes: [u8]) -> SpirvModuleInfo fails { VkError } {
+    if bytes.len() < 20u64 || (bytes.len() % 4u64) != 0u64 {
+        fail VkError.ValidationFailed { rule: "spirv_header_size", detail: "SPIR-V byte length ${bytes.len()} invalid" }
+    }
+    let magic = read_spv_word(bytes, 0u64)
+    if magic != SPIRV_MAGIC {
+        fail VkError.ValidationFailed { rule: "spirv_magic", detail: "bad SPIR-V magic $magic" }
+    }
+    let bound = read_spv_word(bytes, 3u64)
+    if bound == 0u32 {
+        fail VkError.ValidationFailed { rule: "spirv_bound", detail: "SPIR-V id bound must be > 0" }
+    }
+
+    let word_len = bytes.len() / 4u64
+    let stage: u32 = 0u32
+    let entry_name = ""
+    let local_size = [1u32, 1u32, 1u32]
+    let decos = Map.new<u32, SpvDeco>()
+    let member_offsets = Map.new<u64, u32>()
+    let member_builtins = Set.new<u64>()
+    let types = Map.new<u32, SpvType>()
+    let struct_members = Map.new<u32, Vec<u32>>()
+    let consts = Map.new<u32, u32>()
+    let vars = Vec.new<SpvVar>()
+
+    loop (pos: u64 = 5u64) {
+        if pos >= word_len { break }
+        let hdr = read_spv_word(bytes, pos)
+        let wc = (hdr >> 16u32).to_u64()
+        let op = hdr & 0xFFFFu32
+        if wc == 0u64 || pos + wc > word_len {
+            fail VkError.ValidationFailed { rule: "spirv_truncated", detail: "invalid instruction length $wc at word $pos" }
+        }
+        if op == OP_ENTRY_POINT && wc >= 4u64 {
+            let model = read_spv_word(bytes, pos + 1u64)
+            stage = match model {
+                EXEC_MODEL_VERTEX => VK_SHADER_STAGE_VERTEX_BIT,
+                EXEC_MODEL_FRAGMENT => VK_SHADER_STAGE_FRAGMENT_BIT,
+                EXEC_MODEL_GL_COMPUTE => VK_SHADER_STAGE_COMPUTE_BIT,
+                _ => 0u32,
+            }
+            entry_name = read_spv_str(bytes, pos + 3u64, pos + wc)
+        } else if op == OP_EXECUTION_MODE && wc >= 6u64 {
+            let mode = read_spv_word(bytes, pos + 2u64)
+            if mode == EXEC_MODE_LOCAL_SIZE {
+                local_size = [
+                    read_spv_word(bytes, pos + 3u64),
+                    read_spv_word(bytes, pos + 4u64),
+                    read_spv_word(bytes, pos + 5u64),
+                ]
+            }
+        } else if op == OP_DECORATE && wc >= 3u64 {
+            let id = read_spv_word(bytes, pos + 1u64)
+            let dec = read_spv_word(bytes, pos + 2u64)
+            let d = get_deco(decos, id)
+            if dec == DEC_BLOCK {
+                d.is_block = true
+            } else if dec == DEC_BUFFER_BLOCK {
+                d.is_buffer_block = true
+            } else if dec == DEC_BUILTIN {
+                d.is_builtin = true
+            } else if dec == DEC_LOCATION && wc >= 4u64 {
+                d.has_location = true
+                d.location = read_spv_word(bytes, pos + 3u64)
+            } else if dec == DEC_BINDING && wc >= 4u64 {
+                d.has_binding = true
+                d.binding = read_spv_word(bytes, pos + 3u64)
+            } else if dec == DEC_DESCRIPTOR_SET && wc >= 4u64 {
+                d.has_set = true
+                d.set = read_spv_word(bytes, pos + 3u64)
+            }
+            decos.insert(id, d)
+        } else if op == OP_MEMBER_DECORATE && wc >= 4u64 {
+            let sid = read_spv_word(bytes, pos + 1u64)
+            let mi = read_spv_word(bytes, pos + 2u64)
+            let dec = read_spv_word(bytes, pos + 3u64)
+            if dec == DEC_OFFSET && wc >= 5u64 {
+                member_offsets.insert(member_key(sid, mi), read_spv_word(bytes, pos + 4u64))
+            } else if dec == DEC_BUILTIN {
+                let _ = member_builtins.insert(member_key(sid, mi))
+            }
+        } else if (op == OP_TYPE_INT || op == OP_TYPE_FLOAT) && wc >= 3u64 {
+            let id = read_spv_word(bytes, pos + 1u64)
+            let bits = read_spv_word(bytes, pos + 2u64)
+            types.insert(id, SpvType.Scalar { bytes: bits / 8u32 })
+        } else if op == OP_TYPE_VECTOR && wc >= 4u64 {
+            types.insert(read_spv_word(bytes, pos + 1u64), SpvType.Vector { elem_type: read_spv_word(bytes, pos + 2u64), count: read_spv_word(bytes, pos + 3u64) })
+        } else if op == OP_TYPE_MATRIX && wc >= 4u64 {
+            types.insert(read_spv_word(bytes, pos + 1u64), SpvType.Matrix { col_type: read_spv_word(bytes, pos + 2u64), cols: read_spv_word(bytes, pos + 3u64) })
+        } else if op == OP_TYPE_IMAGE && wc >= 8u64 {
+            types.insert(read_spv_word(bytes, pos + 1u64), SpvType.Image { sampled: read_spv_word(bytes, pos + 7u64) })
+        } else if op == OP_TYPE_SAMPLER && wc >= 2u64 {
+            types.insert(read_spv_word(bytes, pos + 1u64), SpvType.Sampler)
+        } else if op == OP_TYPE_SAMPLED_IMAGE && wc >= 3u64 {
+            types.insert(read_spv_word(bytes, pos + 1u64), SpvType.SampledImage)
+        } else if op == OP_TYPE_ARRAY && wc >= 4u64 {
+            types.insert(read_spv_word(bytes, pos + 1u64), SpvType.Array { elem_type: read_spv_word(bytes, pos + 2u64), len_const_id: read_spv_word(bytes, pos + 3u64) })
+        } else if op == OP_TYPE_RUNTIME_ARRAY && wc >= 3u64 {
+            types.insert(read_spv_word(bytes, pos + 1u64), SpvType.RuntimeArray { elem_type: read_spv_word(bytes, pos + 2u64) })
+        } else if op == OP_TYPE_STRUCT && wc >= 2u64 {
+            let sid = read_spv_word(bytes, pos + 1u64)
+            let mems = Vec.new<u32>()
+            for k in 2u64..wc {
+                mems.push(read_spv_word(bytes, pos + k))
+            }
+            let mc = mems.len().to_u32()
+            struct_members.insert(sid, move mems)
+            types.insert(sid, SpvType.Struct { member_count: mc })
+        } else if op == OP_TYPE_POINTER && wc >= 4u64 {
+            types.insert(read_spv_word(bytes, pos + 1u64), SpvType.Pointer { storage_class: read_spv_word(bytes, pos + 2u64), pointee: read_spv_word(bytes, pos + 3u64) })
+        } else if op == OP_CONSTANT && wc >= 4u64 {
+            consts.insert(read_spv_word(bytes, pos + 2u64), read_spv_word(bytes, pos + 3u64))
+        } else if op == OP_VARIABLE && wc >= 4u64 {
+            vars.push(SpvVar { id: read_spv_word(bytes, pos + 2u64), ptr_type: read_spv_word(bytes, pos + 1u64), storage_class: read_spv_word(bytes, pos + 3u64) })
+        }
+        continue(pos + wc)
+    }
+
+    let inputs = Vec.new<SpirvIoSlot>()
+    let outputs = Vec.new<SpirvIoSlot>()
+    let descriptors = Vec.new<SpirvDescriptor>()
+    let push_constant_size: u32 = 0u32
+
+    for v in vars {
+        let vd = get_deco(decos, v.id)
+        let pointee_id = match types.get_view(v.ptr_type) {
+            .Some(SpvType.Pointer { storage_class: _, pointee }) => pointee,
+            _ => 0u32,
+        }
+        let pointee_type = match types.get_view(pointee_id) {
+            .Some(t) => t.to_owned(),
+            .None => SpvType.Unknown,
+        }
+        let pointee_deco = get_deco(decos, pointee_id)
+        let skip_builtin = vd.is_builtin
+        if !skip_builtin && pointee_type is SpvType.Struct { member_count } {
+            if struct_all_builtin(pointee_id, member_count, member_builtins) {
+                skip_builtin = true
+            }
+        }
+        if v.storage_class == SC_INPUT && !skip_builtin && vd.has_location {
+            let sz = spv_type_size(pointee_id, types, consts, struct_members, member_offsets, 0u32)
+            inputs.push(SpirvIoSlot { location: vd.location, bytes: sz })
+        } else if v.storage_class == SC_OUTPUT && !skip_builtin && vd.has_location {
+            let sz = spv_type_size(pointee_id, types, consts, struct_members, member_offsets, 0u32)
+            outputs.push(SpirvIoSlot { location: vd.location, bytes: sz })
+        } else if v.storage_class == SC_PUSH_CONSTANT {
+            let sz = spv_type_size(pointee_id, types, consts, struct_members, member_offsets, 0u32)
+            if sz > push_constant_size { push_constant_size = sz }
+        } else if v.storage_class == SC_STORAGE_BUFFER && vd.has_binding {
+            descriptors.push(SpirvDescriptor { set: vd.set, binding: vd.binding, descriptor_type: VK_DESCRIPTOR_TYPE_STORAGE_BUFFER })
+        } else if v.storage_class == SC_UNIFORM && vd.has_binding {
+            let dtype = if pointee_deco.is_buffer_block { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER } else { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER }
+            descriptors.push(SpirvDescriptor { set: vd.set, binding: vd.binding, descriptor_type: dtype })
+        } else if v.storage_class == SC_UNIFORM_CONSTANT && vd.has_binding {
+            let dtype = match pointee_type {
+                SpvType.SampledImage => VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+                SpvType.Sampler => VK_DESCRIPTOR_TYPE_SAMPLER,
+                SpvType.Image { sampled } => if sampled == 2u32 { VK_DESCRIPTOR_TYPE_STORAGE_IMAGE } else { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE },
+                _ => VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+            }
+            descriptors.push(SpirvDescriptor { set: vd.set, binding: vd.binding, descriptor_type: dtype })
+        }
+    }
+
+    SpirvModuleInfo { stage, entry_name, local_size, inputs, outputs, descriptors, push_constant_size }
+}

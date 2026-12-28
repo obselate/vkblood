@@ -1,0 +1,1079 @@
+namespace gen_vk
+
+priv struct CEnumItem {
+    pub name: str
+    pub expr: str
+    pub is_alias: bool
+    pub alias_target: str
+}
+
+priv struct CEnumGroup {
+    pub name: str
+    pub is_bit64: bool
+    pub items: Vec<CEnumItem>
+    pub seen: Set<str>
+}
+
+priv struct CCmdInfo {
+    pub name: str
+    pub ret: str
+    pub params: str
+    pub alias: str
+}
+
+priv struct CExtDefine {
+    pub name: str
+    pub val: str
+}
+
+priv fn ch_api_has_vulkan(api_attr: str) -> bool {
+    if api_attr == "" { return true }
+    let parts = api_attr.split(",")
+    for p in parts {
+        if p == "vulkan" { return true }
+    }
+    false
+}
+
+priv fn ch_supported_vulkan(sup: str) -> bool {
+    if sup == "" { return false }
+    let parts = sup.split(",")
+    for p in parts {
+        if p == "vulkan" { return true }
+    }
+    false
+}
+
+priv fn to_upper_guard(name: str) -> str {
+    let b: [u8] = name
+    let out = std.bytes.Bytes.with_capacity(b.len() + 4u64)
+    for i in 0u64..b.len() {
+        let c = b[i]
+        if c >= 97u8 && c <= 122u8 {
+            out.push_byte(c - 32u8)
+        } else if (c >= 65u8 && c <= 90u8) || (c >= 48u8 && c <= 57u8) {
+            out.push_byte(c)
+        } else {
+            out.push_byte(95u8)
+        }
+    }
+    out.push_str("_H_")
+    try { out.to_str()? } catch { std.Malformed { .. } => "VULKAN_GEN_H_" }
+}
+
+priv fn is_upper(c: u8) -> bool { c >= 65u8 && c <= 90u8 }
+priv fn is_lower(c: u8) -> bool { c >= 97u8 && c <= 122u8 }
+priv fn is_digit(c: u8) -> bool { c >= 48u8 && c <= 57u8 }
+
+priv fn compute_max_enum_name(enum_name: str, tags: [str]) -> str {
+    let base = enum_name.clone()
+    let suffix = ""
+    // Longest matching vendor tag at end
+    let best_len: u64 = 0u64
+    for t in tags {
+        if t.len() > best_len && base.len() > t.len() && base.ends_with(t) {
+            best_len = t.len()
+            suffix = t.clone()
+        }
+    }
+    if best_len > 0u64 {
+        base = base[0u64..(base.len() - best_len)].clone()
+    }
+    let b: [u8] = base
+    let n = b.len()
+    let out = std.bytes.Bytes.with_capacity(n + 24u64)
+    for i in 0u64..n {
+        let c = b[i]
+        if i > 0u64 && is_upper(c) {
+            let prev = b[i - 1u64]
+            let next_lower = (i + 1u64 < n) && is_lower(b[i + 1u64])
+            if is_lower(prev) || (is_upper(prev) && next_lower) || (is_digit(prev) && (c != 68u8 || next_lower)) {
+                out.push_byte(95u8)
+            }
+        } else if i > 0u64 && is_digit(c) {
+            let prev = b[i - 1u64]
+            if is_lower(prev) || is_upper(prev) {
+                out.push_byte(95u8)
+            }
+        }
+        if is_lower(c) {
+            out.push_byte(c - 32u8)
+        } else {
+            out.push_byte(c)
+        }
+    }
+    out.push_str("_MAX_ENUM")
+    if suffix != "" {
+        out.push_byte(95u8)
+        out.push_str(suffix)
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => "${enum_name}_MAX_ENUM" }
+}
+
+priv fn extract_proto(doc: XmlDoc, proto_id: u32) -> (str, str) {
+    let name_str = match doc.first_child(proto_id, "name") {
+        .Some(nid) => doc.node_text(nid).trim(),
+        .None => "",
+    }
+    let full = doc.iter_text(proto_id, true).trim()
+    let ret = if name_str != "" && full.ends_with(name_str) {
+        full[0u64..(full.len() - name_str.len())].trim()
+    } else {
+        full
+    }
+    (ret, name_str)
+}
+
+priv fn extract_params(doc: XmlDoc, parent_id: u32) -> str {
+    let p_elems = doc.children_named(parent_id, "param")
+    let out = std.bytes.Bytes.with_capacity(128u64)
+    let count: u64 = 0u64
+    for pid in p_elems {
+        if !ch_api_has_vulkan(doc.attr_or(pid, "api", "")) { continue }
+        let ptxt = doc.iter_text(pid, true).trim()
+        if ptxt == "" { continue }
+        if count > 0u64 { out.push_str(", ") }
+        out.push_str(ptxt)
+        count = count + 1u64
+    }
+    if count == 0u64 { return "void" }
+    try { out.to_str()? } catch { std.Malformed { .. } => "void" }
+}
+
+priv fn c_member_is_ptr(doc: XmlDoc, mid: u32) -> bool {
+    let nd = doc.nodes[mid.to_u64()]
+    for cid in nd.children {
+        let ch = doc.nodes[cid.to_u64()]
+        if ch.tag == "" && ch.text.contains("*") {
+            return true
+        }
+    }
+    false
+}
+
+priv fn c_member_type(doc: XmlDoc, mid: u32) -> str {
+    match doc.first_child(mid, "type") {
+        .Some(tid) => doc.node_text(tid).trim(),
+        .None => "",
+    }
+}
+
+priv fn parse_dec_i64(s: str) -> i64 {
+    let t = s.trim()
+    let neg = false
+    let start: u64 = 0u64
+    if t.starts_with("-") { neg = true; start = 1u64 }
+    let acc: i64 = 0i64
+    for i in start..t.len() {
+        let c = t.byte(i)
+        if c >= 48u8 && c <= 57u8 {
+            acc = acc * 10i64 + (c - 48u8).to_i64()
+        }
+    }
+    if neg { -acc } else { acc }
+}
+
+priv fn enum_group_add(mut groups: Vec<CEnumGroup>, mut gidx: Map<str, u64>, gname: str, is_bit64: bool) -> u64 {
+    match gidx.lookup(gname) {
+        .Some(idx) => {
+            if is_bit64 { groups[idx].is_bit64 = true }
+            idx
+        },
+        .None => {
+            let idx = groups.len()
+            gidx.insert(gname.clone(), idx)
+            groups.push(CEnumGroup { name: gname.clone(), is_bit64, items: Vec.new<CEnumItem>(), seen: Set.new<str>() })
+            idx
+        },
+    }
+}
+
+priv fn enum_add_item(mut groups: Vec<CEnumGroup>, idx: u64, ename: str, expr: str, is_alias: bool, alias_target: str) {
+    if ename == "" { return }
+    if groups[idx].seen.contains(ename) { return }
+    let _ = groups[idx].seen.insert(ename.clone())
+    groups[idx].items.push(CEnumItem { name: ename.clone(), expr: expr.clone(), is_alias, alias_target: alias_target.clone() })
+}
+
+priv fn emit_enum_elem_into(doc: XmlDoc, eid: u32, mut groups: Vec<CEnumGroup>, mut gidx: Map<str, u64>, gname: str, ext_num: i64) {
+    if !ch_api_has_vulkan(doc.attr_or(eid, "api", "")) { return }
+    let ename = doc.attr_or(eid, "name", "")
+    if ename == "" { return }
+    let idx = enum_group_add(mut groups, mut gidx, gname, false)
+    let is_b64 = groups[idx].is_bit64
+    if doc.attr(eid, "alias") is .Some(al) {
+        enum_add_item(mut groups, idx, ename, al.clone(), true, al)
+        return
+    }
+    if doc.attr(eid, "value") is .Some(v) {
+        let expr = if is_b64 && !v.ends_with("ULL") && !v.ends_with("ull") { "${v}ULL" } else { v }
+        enum_add_item(mut groups, idx, ename, expr, false, "")
+        return
+    }
+    if doc.attr(eid, "bitpos") is .Some(bp) {
+        let shift = parse_dec_i64(bp)
+        let expr = if is_b64 { "(1ULL << $shift)" } else { "(1 << $shift)" }
+        enum_add_item(mut groups, idx, ename, expr, false, "")
+        return
+    }
+    if doc.attr(eid, "offset") is .Some(off_s) {
+        let en = match doc.attr(eid, "extnumber") {
+            .Some(es) => parse_dec_i64(es),
+            .None => ext_num,
+        }
+        let off = parse_dec_i64(off_s)
+        let v = 1000000000i64 + (en - 1i64) * 1000i64 + off
+        let signed_v = if doc.attr_or(eid, "dir", "") == "-" { -v } else { v }
+        enum_add_item(mut groups, idx, ename, "$signed_v", false, "")
+    }
+}
+
+priv fn emit_video_headers(video_xml_path: str, out_dir: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let src = std.sys.Fs.read_text(video_xml_path)?
+    let doc = parse_xml(src)
+    let root = doc.root
+
+    let type_elems = Map.new<str, u32>()
+    let enum_elems = Map.new<str, u32>()
+    for ts in doc.children_named(root, "types") {
+        for t in doc.children_named(ts, "type") {
+            let tn = doc.attr_or(t, "name", "")
+            if tn == "" {
+                if doc.first_child(t, "name") is .Some(nid) {
+                    tn = doc.node_text(nid).trim()
+                } else if doc.attr_or(t, "category", "") == "funcpointer" {
+                    if doc.first_child(t, "proto") is .Some(pid) {
+                        if doc.first_child(pid, "name") is .Some(nid) {
+                            tn = doc.node_text(nid).trim()
+                        }
+                    }
+                }
+            }
+            if tn != "" {
+                type_elems.insert(tn, t)
+            }
+        }
+    }
+    for es in doc.children_named(root, "enums") {
+        let en = doc.attr_or(es, "name", "")
+        if en != "" {
+            enum_elems.insert(en, es)
+        }
+    }
+
+    let count: u64 = 0u64
+    for exts in doc.children_named(root, "extensions") {
+        for ext in doc.children_named(exts, "extension") {
+            let ename = doc.attr_or(ext, "name", "")
+            if ename == "" { continue }
+            let guard = to_upper_guard(ename)
+            let b = std.bytes.Bytes.with_capacity(8192u64)
+            b.push_str("#ifndef $guard\n#define $guard 1\n\n")
+            b.push_str("/* Generated from video.xml by blood-vulkan tools/gen_vk */\n\n")
+            b.push_str("#ifdef __cplusplus\nextern \"C\" {\n#endif\n\n")
+            let seen_defs = Set.new<str>()
+            for req in doc.children_named(ext, "require") {
+                let req_nd = doc.nodes[req.to_u64()]
+                for cid in req_nd.children {
+                    let ch = doc.nodes[cid.to_u64()]
+                    if ch.tag == "type" {
+                        let tn = doc.attr_or(cid, "name", "")
+                        if tn == "" || seen_defs.contains("T:$tn") { continue }
+                        let _ = seen_defs.insert("T:$tn")
+                        if type_elems.lookup(tn) is .Some(tid) {
+                            let cat = doc.attr_or(tid, "category", "")
+                            if cat == "include" || cat == "define" {
+                                b.push_str(doc.iter_text(tid, true).trim())
+                                b.push_str("\n\n")
+                            } else if cat == "enum" {
+                                if enum_elems.lookup(tn) is .Some(eid) {
+                                    b.push_str("typedef enum $tn {\n")
+                                    let eseen = Set.new<str>()
+                                    for ev in doc.children_named(eid, "enum") {
+                                        let evn = doc.attr_or(ev, "name", "")
+                                        if evn == "" || eseen.contains(evn) { continue }
+                                        let _ = eseen.insert(evn.clone())
+                                        if doc.attr(ev, "value") is .Some(v) {
+                                            b.push_str("    $evn = $v,\n")
+                                        } else if doc.attr(ev, "alias") is .Some(al) {
+                                            b.push_str("    $evn = $al,\n")
+                                        }
+                                    }
+                                    b.push_str("} $tn;\n\n")
+                                }
+                            } else if cat == "struct" {
+                                b.push_str("typedef struct $tn {\n")
+                                for mid in doc.children_named(tid, "member") {
+                                    let mt = doc.iter_text(mid, true).trim()
+                                    if mt != "" {
+                                        b.push_str("    $mt;\n")
+                                    }
+                                }
+                                b.push_str("} $tn;\n\n")
+                            }
+                        }
+                    } else if ch.tag == "enum" {
+                        let dn = doc.attr_or(cid, "name", "")
+                        if dn == "" || seen_defs.contains("D:$dn") { continue }
+                        let _ = seen_defs.insert("D:$dn")
+                        if doc.attr(cid, "value") is .Some(v) {
+                            b.push_str("#define $dn $v\n")
+                        } else if doc.attr(cid, "alias") is .Some(al) {
+                            b.push_str("#define $dn $al\n")
+                        }
+                    }
+                }
+            }
+            b.push_str("\n#ifdef __cplusplus\n}\n#endif\n#endif\n")
+            std.sys.Fs.write("$out_dir/dist/include/vk_video/$ename.h", std.bytes.Bytes.into_vec(move b))?
+            count = count + 1u64
+        }
+    }
+    count
+}
+
+priv fn emit_vk_platform_h(out_dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let b = std.bytes.Bytes.with_capacity(2048u64)
+    b.push_str("#ifndef VK_PLATFORM_H_\n#define VK_PLATFORM_H_\n\n")
+    b.push_str("/* Generated by blood-vulkan tools/gen_vk */\n\n")
+    b.push_str("#ifdef __cplusplus\nextern \"C\" {\n#endif\n\n")
+    b.push_str("#if defined(_WIN32)\n")
+    b.push_str("    #define VKAPI_ATTR\n")
+    b.push_str("    #define VKAPI_CALL __stdcall\n")
+    b.push_str("    #define VKAPI_PTR  VKAPI_CALL\n")
+    b.push_str("#elif defined(__ANDROID__) && defined(__ARM_ARCH) && __ARM_ARCH < 7\n")
+    b.push_str("    #error \"Vulkan is not supported for the armeabi NDK ABI\"\n")
+    b.push_str("#elif defined(__ANDROID__) && defined(__ARM_ARCH) && __ARM_ARCH >= 7 && defined(__ARM_32BIT_STATE)\n")
+    b.push_str("    #define VKAPI_ATTR __attribute__((pcs(\"aapcs-vfp\")))\n")
+    b.push_str("    #define VKAPI_CALL\n")
+    b.push_str("    #define VKAPI_PTR  VKAPI_ATTR\n")
+    b.push_str("#else\n")
+    b.push_str("    #define VKAPI_ATTR\n")
+    b.push_str("    #define VKAPI_CALL\n")
+    b.push_str("    #define VKAPI_PTR\n")
+    b.push_str("#endif\n\n")
+    b.push_str("#if !defined(VK_NO_STDDEF_H)\n    #include <stddef.h>\n#endif\n\n")
+    b.push_str("#if !defined(VK_NO_STDINT_H)\n    #include <stdint.h>\n#endif\n\n")
+    b.push_str("#ifdef __cplusplus\n}\n#endif\n#endif\n")
+    std.sys.Fs.write("$out_dir/dist/include/vulkan/vk_platform.h", std.bytes.Bytes.into_vec(move b))?
+}
+
+priv fn emit_vulkan_h(out_dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let b = std.bytes.Bytes.with_capacity(1024u64)
+    b.push_str("#ifndef VULKAN_H_\n#define VULKAN_H_ 1\n\n")
+    b.push_str("/* Generated by blood-vulkan tools/gen_vk */\n\n")
+    b.push_str("#include \"vk_platform.h\"\n")
+    b.push_str("#include \"vulkan_core.h\"\n\n")
+    b.push_str("#ifdef VK_USE_PLATFORM_WAYLAND_KHR\n#include \"vulkan_wayland.h\"\n#endif\n\n")
+    b.push_str("#ifdef VK_USE_PLATFORM_XCB_KHR\n#include <xcb/xcb.h>\n#include \"vulkan_xcb.h\"\n#endif\n\n")
+    b.push_str("#ifdef VK_USE_PLATFORM_XLIB_KHR\n#include <X11/Xlib.h>\n#include \"vulkan_xlib.h\"\n#endif\n\n")
+    b.push_str("#ifdef VK_USE_PLATFORM_XLIB_XRANDR_EXT\n#include <X11/Xlib.h>\n#include <X11/extensions/Xrandr.h>\n#include \"vulkan_xlib_xrandr.h\"\n#endif\n\n")
+    b.push_str("#ifdef VK_ENABLE_BETA_EXTENSIONS\n#include \"vulkan_beta.h\"\n#endif\n\n")
+    b.push_str("#endif\n")
+    std.sys.Fs.write("$out_dir/dist/include/vulkan/vulkan.h", std.bytes.Bytes.into_vec(move b))?
+}
+
+priv fn emit_cmd_decl(mut out: std.bytes.Bytes, cname: str, cmds: Map<str, CCmdInfo>, exported_cmds: Set<str>) {
+    let info = match cmds.get_view(cname) {
+        .Some(ci) => ci.to_owned(),
+        .None => return,
+    }
+    let resolved = info.clone()
+    let hops: u32 = 0u32
+    loop {
+        if resolved.alias == "" || hops >= 8u32 { break }
+        match cmds.get_view(resolved.alias) {
+            .Some(next_ci) => { resolved = next_ci.to_owned(); hops = hops + 1u32 },
+            .None => break,
+        }
+    }
+    if resolved.ret == "" { return }
+    if info.alias != "" {
+        out.push_str("typedef PFN_${info.alias} PFN_$cname;\n")
+    } else {
+        out.push_str("typedef ${resolved.ret} (VKAPI_PTR *PFN_$cname)(${resolved.params});\n")
+    }
+    out.push_str("#ifndef VK_NO_PROTOTYPES\n")
+    if !exported_cmds.contains(cname) {
+        out.push_str("#ifndef VK_ONLY_EXPORTED_PROTOTYPES\n")
+    }
+    out.push_str("VKAPI_ATTR ${resolved.ret} VKAPI_CALL $cname(${resolved.params});\n")
+    if !exported_cmds.contains(cname) {
+        out.push_str("#endif\n")
+    }
+    out.push_str("#endif\n\n")
+}
+
+priv fn emit_platform_header(
+    doc: XmlDoc,
+    out_dir: str,
+    filename: str,
+    guard: str,
+    plat_exts: [str],
+    ext_defines: Map<str, Vec<CExtDefine>>,
+    plat_types: Set<str>,
+    type_order: [str],
+    plat_cmds: [str],
+    type_elems: Map<str, u32>,
+    enum_groups: [CEnumGroup],
+    enum_gidx: Map<str, u64>,
+    tags: [str],
+    cmds: Map<str, CCmdInfo>,
+    exported_cmds: Set<str>,
+) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let b = std.bytes.Bytes.with_capacity(8192u64)
+    b.push_str("#ifndef $guard\n#define $guard 1\n\n")
+    b.push_str("/* Generated from vk.xml by blood-vulkan tools/gen_vk */\n\n")
+    b.push_str("#ifdef __cplusplus\nextern \"C\" {\n#endif\n\n")
+    let seen_d = Set.new<str>()
+    for en in plat_exts {
+        if !seen_d.contains(en) {
+            let _ = seen_d.insert(en.clone())
+            b.push_str("#define $en 1\n")
+        }
+        if ext_defines.get_view(en) is .Some(defs) {
+            for i in 0u64..defs.len() {
+                let d = defs[i]
+                if !seen_d.contains(d.name) {
+                    let _ = seen_d.insert(d.name.clone())
+                    b.push_str("#define ${d.name} ${d.val}\n")
+                }
+            }
+        }
+    }
+    b.push_str("\n")
+    // Handles
+    for tn in type_order {
+        if !plat_types.contains(tn) { continue }
+        if type_elems.lookup(tn) is .Some(tid) {
+            if doc.attr_or(tid, "category", "") == "handle" {
+                let macro_name = match doc.first_child(tid, "type") {
+                    .Some(x) => doc.node_text(x).trim(),
+                    .None => "VK_DEFINE_NON_DISPATCHABLE_HANDLE",
+                }
+                b.push_str("$macro_name($tn)\n")
+            }
+        }
+    }
+    // Enums
+    for tn in type_order {
+        if !plat_types.contains(tn) { continue }
+        if type_elems.lookup(tn) is .Some(tid) {
+            if doc.attr_or(tid, "category", "") == "enum" {
+                if enum_gidx.lookup(tn) is .Some(gi) {
+                    let eg = enum_groups[gi]
+                    b.push_str("typedef enum ${eg.name} {\n")
+                    for it in eg.items {
+                        if !it.is_alias { b.push_str("    ${it.name} = ${it.expr},\n") }
+                    }
+                    for it in eg.items {
+                        if it.is_alias && eg.seen.contains(it.alias_target) { b.push_str("    ${it.name} = ${it.alias_target},\n") }
+                    }
+                    let max_e = compute_max_enum_name(eg.name, tags)
+                    b.push_str("    $max_e = 0x7FFFFFFF\n} ${eg.name};\n\n")
+                }
+            }
+        }
+    }
+    // Bitmasks
+    for tn in type_order {
+        if !plat_types.contains(tn) { continue }
+        if type_elems.lookup(tn) is .Some(tid) {
+            if doc.attr_or(tid, "category", "") == "bitmask" {
+                let bt = match doc.first_child(tid, "type") {
+                    .Some(x) => doc.node_text(x).trim(),
+                    .None => "VkFlags",
+                }
+                b.push_str("typedef $bt $tn;\n")
+            }
+        }
+    }
+    // Unions and structs
+    for tn in type_order {
+        if !plat_types.contains(tn) { continue }
+        if type_elems.lookup(tn) is .Some(tid) {
+            let cat = doc.attr_or(tid, "category", "")
+            if cat == "union" || cat == "struct" {
+                b.push_str("typedef $cat $tn {\n")
+                for mid in doc.children_named(tid, "member") {
+                    if !ch_api_has_vulkan(doc.attr_or(mid, "api", "")) { continue }
+                    let mt = doc.iter_text(mid, true).trim()
+                    if mt != "" { b.push_str("    $mt;\n") }
+                }
+                b.push_str("} $tn;\n\n")
+            }
+        }
+    }
+    // Commands
+    for cname in plat_cmds {
+        emit_cmd_decl(mut b, cname, cmds, exported_cmds)
+    }
+    b.push_str("#ifdef __cplusplus\n}\n#endif\n#endif\n")
+    std.sys.Fs.write("$out_dir/dist/include/vulkan/$filename", std.bytes.Bytes.into_vec(move b))?
+}
+
+pub fn emit_all_c_headers(doc: XmlDoc, video_xml_path: str, out_dir: str) -> (u64, u64, u64) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let vid_count = emit_video_headers(video_xml_path, out_dir)?
+    emit_vk_platform_h(out_dir)?
+    emit_vulkan_h(out_dir)?
+
+    let root = doc.root
+    // 1. Collect vendor tags for MAX_ENUM naming
+    let tags = Vec.new<str>()
+    for ts in doc.children_named(root, "tags") {
+        for tg in doc.children_named(ts, "tag") {
+            let tn = doc.attr_or(tg, "name", "")
+            if tn != "" { tags.push(tn) }
+        }
+    }
+
+    // 2. Index all <types/type> (preferring vulkan over vulkansc)
+    let type_elems = Map.new<str, u32>()
+    let type_order = Vec.new<str>()
+    let header_ver = "363"
+    for ts in doc.children_named(root, "types") {
+        for t in doc.children_named(ts, "type") {
+            let api_a = doc.attr_or(t, "api", "")
+            if !ch_api_has_vulkan(api_a) { continue }
+            let cat = doc.attr_or(t, "category", "")
+            let tn = doc.attr_or(t, "name", "")
+            if tn == "" {
+                if doc.first_child(t, "name") is .Some(nid) {
+                    tn = doc.node_text(nid).trim()
+                } else if doc.attr_or(t, "category", "") == "funcpointer" {
+                    if doc.first_child(t, "proto") is .Some(pid) {
+                        if doc.first_child(pid, "name") is .Some(nid) {
+                            tn = doc.node_text(nid).trim()
+                        }
+                    }
+                }
+            }
+            if cat == "define" && tn == "VK_HEADER_VERSION" {
+                let txt = doc.iter_text(t, true)
+                let lines = txt.split("\n")
+                for ln in lines {
+                    let tl = ln.trim()
+                    if tl.starts_with("#define VK_HEADER_VERSION ") {
+                        header_ver = tl[26u64..tl.len()].trim()
+                    }
+                }
+            }
+            if tn == "" { continue }
+            if !type_elems.contains(tn) {
+                type_order.push(tn.clone())
+                type_elems.insert(tn, t)
+            } else if api_a != "" {
+                type_elems.insert(tn, t)
+            }
+        }
+    }
+
+    // 3. Collect <enums>
+    let api_const_base = Vec.new<CExtDefine>()
+    let api_const_alias = Vec.new<CExtDefine>()
+    let enum_groups = Vec.new<CEnumGroup>()
+    let enum_gidx = Map.new<str, u64>()
+    for es in doc.children_named(root, "enums") {
+        let gname = doc.attr_or(es, "name", "")
+        let etype = doc.attr_or(es, "type", "")
+        if gname == "API Constants" {
+            for ev in doc.children_named(es, "enum") {
+                if !ch_api_has_vulkan(doc.attr_or(ev, "api", "")) { continue }
+                let en = doc.attr_or(ev, "name", "")
+                if en == "" { continue }
+                if doc.attr(ev, "value") is .Some(v) {
+                    api_const_base.push(CExtDefine { name: en, val: v })
+                } else if doc.attr(ev, "alias") is .Some(al) {
+                    api_const_alias.push(CExtDefine { name: en, val: al })
+                }
+            }
+            continue
+        }
+        if etype == "enum" || etype == "bitmask" {
+            let is_b64 = doc.attr_or(es, "bitwidth", "") == "64"
+            let idx = enum_group_add(mut enum_groups, mut enum_gidx, gname, is_b64)
+            for ev in doc.children_named(es, "enum") {
+                emit_enum_elem_into(doc, ev, mut enum_groups, mut enum_gidx, gname, 0i64)
+            }
+            let _ = idx
+        }
+    }
+
+    // 4. Index all <commands/command>
+    let cmds = Map.new<str, CCmdInfo>()
+    let exported_cmds = Set.new<str>()
+    for cs in doc.children_named(root, "commands") {
+        for c in doc.children_named(cs, "command") {
+            if !ch_api_has_vulkan(doc.attr_or(c, "api", "")) { continue }
+            let exp_a = doc.attr_or(c, "export", "")
+            if doc.attr(c, "alias") is .Some(al) {
+                let cn = doc.attr_or(c, "name", "")
+                if cn != "" && !cmds.contains(cn) {
+                    cmds.insert(cn.clone(), CCmdInfo { name: cn.clone(), ret: "", params: "", alias: al })
+                    if exp_a != "" && ch_supported_vulkan(exp_a) { let _ = exported_cmds.insert(cn) }
+                }
+                continue
+            }
+            if doc.first_child(c, "proto") is .Some(pid) {
+                let pair = extract_proto(doc, pid)
+                let cname = pair.1
+                if cname != "" && !cmds.contains(cname) {
+                    let params = extract_params(doc, c)
+                    cmds.insert(cname.clone(), CCmdInfo { name: cname.clone(), ret: pair.0, params, alias: "" })
+                    if exp_a != "" && ch_supported_vulkan(exp_a) { let _ = exported_cmds.insert(cname) }
+                }
+            }
+        }
+    }
+
+    // 5. Walk <feature> and <extensions>
+    let core_types = Set.new<str>()
+    let core_cmds_set = Set.new<str>()
+    let core_cmds_list = Vec.new<str>()
+    let core_ext_names = Vec.new<str>()
+    let ext_defines = Map.new<str, Vec<CExtDefine>>()
+
+    let wl_exts = Vec.new<str>(); let wl_types = Set.new<str>(); let wl_cmds = Vec.new<str>()
+    let xcb_exts = Vec.new<str>(); let xcb_types = Set.new<str>(); let xcb_cmds = Vec.new<str>()
+    let xlib_exts = Vec.new<str>(); let xlib_types = Set.new<str>(); let xlib_cmds = Vec.new<str>()
+    let xrandr_exts = Vec.new<str>(); let xrandr_types = Set.new<str>(); let xrandr_cmds = Vec.new<str>()
+    let beta_exts = Vec.new<str>(); let beta_types = Set.new<str>(); let beta_cmds = Vec.new<str>()
+
+    for feat in doc.children_named(root, "feature") {
+        if !ch_api_has_vulkan(doc.attr_or(feat, "api", "")) { continue }
+        for req in doc.children_named(feat, "require") {
+            if !ch_api_has_vulkan(doc.attr_or(req, "api", "")) { continue }
+            for cid in doc.nodes[req.to_u64()].children {
+                let ch = doc.nodes[cid.to_u64()]
+                if ch.tag == "type" {
+                    let tn = doc.attr_or(cid, "name", "")
+                    if tn != "" { let _ = core_types.insert(tn) }
+                } else if ch.tag == "command" {
+                    let cn = doc.attr_or(cid, "name", "")
+                    if cn != "" && !core_cmds_set.contains(cn) {
+                        let _ = core_cmds_set.insert(cn.clone())
+                        let _ = exported_cmds.insert(cn.clone())
+                        core_cmds_list.push(cn)
+                    }
+                } else if ch.tag == "enum" {
+                    if doc.attr(cid, "extends") is .Some(ext_g) {
+                        emit_enum_elem_into(doc, cid, mut enum_groups, mut enum_gidx, ext_g, 0i64)
+                    }
+                }
+            }
+        }
+    }
+
+    for exts in doc.children_named(root, "extensions") {
+        for ext in doc.children_named(exts, "extension") {
+            if !ch_supported_vulkan(doc.attr_or(ext, "supported", "")) { continue }
+            let is_beta = doc.attr_or(ext, "provisional", "") == "true" || doc.attr_or(ext, "platform", "") == "provisional"
+            let ename = doc.attr_or(ext, "name", "")
+            let plat = doc.attr_or(ext, "platform", "")
+            let ext_num = parse_dec_i64(doc.attr_or(ext, "number", "0"))
+            let defs = Vec.new<CExtDefine>()
+            let is_core_ext = plat == "" && !is_beta
+            let is_wl = plat == "wayland"
+            let is_xcb = plat == "xcb"
+            let is_xlib = plat == "xlib"
+            let is_xrandr = plat == "xlib_xrandr"
+            if is_core_ext { core_ext_names.push(ename.clone()) }
+            else if is_beta { beta_exts.push(ename.clone()) }
+            else if is_wl { wl_exts.push(ename.clone()) }
+            else if is_xcb { xcb_exts.push(ename.clone()) }
+            else if is_xlib { xlib_exts.push(ename.clone()) }
+            else if is_xrandr { xrandr_exts.push(ename.clone()) }
+
+            for req in doc.children_named(ext, "require") {
+                if !ch_api_has_vulkan(doc.attr_or(req, "api", "")) { continue }
+                for cid in doc.nodes[req.to_u64()].children {
+                    let ch = doc.nodes[cid.to_u64()]
+                    if ch.tag == "enum" {
+                        if doc.attr(cid, "extends") is .Some(ext_g) {
+                            emit_enum_elem_into(doc, cid, mut enum_groups, mut enum_gidx, ext_g, ext_num)
+                        } else if is_core_ext || is_beta || is_wl || is_xcb || is_xlib || is_xrandr {
+                            let dn = doc.attr_or(cid, "name", "")
+                            if dn != "" {
+                                if doc.attr(cid, "value") is .Some(v) {
+                                    defs.push(CExtDefine { name: dn, val: v })
+                                } else if doc.attr(cid, "alias") is .Some(al) {
+                                    defs.push(CExtDefine { name: dn, val: al })
+                                }
+                            }
+                        }
+                    } else if ch.tag == "type" {
+                        let tn = doc.attr_or(cid, "name", "")
+                        if tn == "" { continue }
+                        if is_core_ext { let _ = core_types.insert(tn) }
+                        else if is_beta { let _ = beta_types.insert(tn) }
+                        else if is_wl { let _ = wl_types.insert(tn) }
+                        else if is_xcb { let _ = xcb_types.insert(tn) }
+                        else if is_xlib { let _ = xlib_types.insert(tn) }
+                        else if is_xrandr { let _ = xrandr_types.insert(tn) }
+                    } else if ch.tag == "command" {
+                        let cn = doc.attr_or(cid, "name", "")
+                        if cn == "" { continue }
+                        if is_core_ext && !core_cmds_set.contains(cn) {
+                            let _ = core_cmds_set.insert(cn.clone())
+                            core_cmds_list.push(cn)
+                        } else if is_beta { beta_cmds.push(cn) }
+                        else if is_wl { wl_cmds.push(cn) }
+                        else if is_xcb { xcb_cmds.push(cn) }
+                        else if is_xlib { xlib_cmds.push(cn) }
+                        else if is_xrandr { xrandr_cmds.push(cn) }
+                    }
+                }
+            }
+            if is_core_ext || is_beta || is_wl || is_xcb || is_xlib || is_xrandr {
+                ext_defines.insert(ename, move defs)
+            }
+        }
+    }
+
+    // 6. Emit dist/include/vulkan/vulkan_core.h
+    let h = std.bytes.Bytes.with_capacity(1048576u64)
+    h.push_str("#ifndef VULKAN_CORE_H_\n#define VULKAN_CORE_H_ 1\n\n")
+    h.push_str("/* Generated from /usr/share/vulkan/registry/vk.xml by blood-vulkan tools/gen_vk */\n\n")
+    h.push_str("#ifdef __cplusplus\nextern \"C\" {\n#endif\n\n")
+    h.push_str("#include \"vk_platform.h\"\n\n")
+    h.push_str("#define VK_VERSION_1_0 1\n#define VK_VERSION_1_1 1\n#define VK_VERSION_1_2 1\n#define VK_VERSION_1_3 1\n#define VK_VERSION_1_4 1\n\n")
+    h.push_str("#define VK_DEFINE_HANDLE(object) typedef struct object##_T* object;\n\n")
+    h.push_str("#ifndef VK_USE_64_BIT_PTR_DEFINES\n")
+    h.push_str("    #if defined(__LP64__) || defined(_WIN64) || (defined(__x86_64__) && !defined(__ILP32__)) || defined(_M_X64) || defined(__ia64) || defined(_M_IA64) || defined(__aarch64__) || defined(__powerpc64__) || (defined(__riscv) && __riscv_xlen == 64)\n")
+    h.push_str("        #define VK_USE_64_BIT_PTR_DEFINES 1\n")
+    h.push_str("    #else\n        #define VK_USE_64_BIT_PTR_DEFINES 0\n    #endif\n#endif\n\n")
+    h.push_str("#ifndef VK_DEFINE_NON_DISPATCHABLE_HANDLE\n")
+    h.push_str("    #if (VK_USE_64_BIT_PTR_DEFINES==1)\n")
+    h.push_str("        #if (defined(__cplusplus) && (__cplusplus >= 201103L)) || (defined(_MSVC_LANG) && (_MSVC_LANG >= 201103L))\n")
+    h.push_str("            #define VK_NULL_HANDLE nullptr\n")
+    h.push_str("        #else\n            #define VK_NULL_HANDLE ((void*)0)\n        #endif\n")
+    h.push_str("        #define VK_DEFINE_NON_DISPATCHABLE_HANDLE(object) typedef struct object##_T *object;\n")
+    h.push_str("    #else\n        #define VK_NULL_HANDLE 0ULL\n")
+    h.push_str("        #define VK_DEFINE_NON_DISPATCHABLE_HANDLE(object) typedef uint64_t object;\n    #endif\n#endif\n")
+    h.push_str("#ifndef VK_NULL_HANDLE\n    #define VK_NULL_HANDLE 0\n#endif\n\n")
+    h.push_str("#define VK_MAKE_API_VERSION(variant, major, minor, patch) ((((uint32_t)(variant)) << 29U) | (((uint32_t)(major)) << 22U) | (((uint32_t)(minor)) << 12U) | ((uint32_t)(patch)))\n")
+    h.push_str("#define VK_HEADER_VERSION $header_ver\n")
+    h.push_str("#define VK_HEADER_VERSION_COMPLETE VK_MAKE_API_VERSION(0, 1, 4, VK_HEADER_VERSION)\n")
+    h.push_str("#define VK_MAKE_VERSION(major, minor, patch) ((((uint32_t)(major)) << 22U) | (((uint32_t)(minor)) << 12U) | ((uint32_t)(patch)))\n")
+    h.push_str("#define VK_VERSION_MAJOR(version) ((uint32_t)(version) >> 22U)\n")
+    h.push_str("#define VK_VERSION_MINOR(version) (((uint32_t)(version) >> 12U) & 0x3FFU)\n")
+    h.push_str("#define VK_VERSION_PATCH(version) ((uint32_t)(version) & 0xFFFU)\n")
+    h.push_str("#define VK_API_VERSION_VARIANT(version) ((uint32_t)(version) >> 29U)\n")
+    h.push_str("#define VK_API_VERSION_MAJOR(version) (((uint32_t)(version) >> 22U) & 0x7FU)\n")
+    h.push_str("#define VK_API_VERSION_MINOR(version) (((uint32_t)(version) >> 12U) & 0x3FFU)\n")
+    h.push_str("#define VK_API_VERSION_PATCH(version) ((uint32_t)(version) & 0xFFFU)\n")
+    h.push_str("#define VK_API_VERSION_1_0 VK_MAKE_API_VERSION(0, 1, 0, 0)\n")
+    h.push_str("#define VK_API_VERSION_1_1 VK_MAKE_API_VERSION(0, 1, 1, 0)\n")
+    h.push_str("#define VK_API_VERSION_1_2 VK_MAKE_API_VERSION(0, 1, 2, 0)\n")
+    h.push_str("#define VK_API_VERSION_1_3 VK_MAKE_API_VERSION(0, 1, 3, 0)\n")
+    h.push_str("#define VK_API_VERSION_1_4 VK_MAKE_API_VERSION(0, 1, 4, 0)\n\n")
+
+    // Video codec standard headers (generated from video.xml)
+    let vid_incs = [
+        "vk_video/vulkan_video_codec_h264std.h",
+        "vk_video/vulkan_video_codec_h264std_decode.h",
+        "vk_video/vulkan_video_codec_h264std_encode.h",
+        "vk_video/vulkan_video_codec_h265std.h",
+        "vk_video/vulkan_video_codec_h265std_decode.h",
+        "vk_video/vulkan_video_codec_h265std_encode.h",
+        "vk_video/vulkan_video_codec_vp9std.h",
+        "vk_video/vulkan_video_codec_vp9std_decode.h",
+        "vk_video/vulkan_video_codec_av1std.h",
+        "vk_video/vulkan_video_codec_av1std_decode.h",
+        "vk_video/vulkan_video_codec_av1std_encode.h",
+    ]
+    for vi in vid_incs {
+        h.push_str("#include \"$vi\"\n")
+    }
+    h.push_str("\n")
+
+    // Core basetypes
+    h.push_str("typedef uint32_t VkBool32;\n")
+    h.push_str("typedef uint64_t VkDeviceAddress;\n")
+    h.push_str("typedef uint64_t VkDeviceSize;\n")
+    h.push_str("typedef uint32_t VkFlags;\n")
+    h.push_str("typedef uint64_t VkFlags64;\n")
+    h.push_str("typedef uint32_t VkSampleMask;\n")
+    h.push_str("typedef void* VkRemoteAddressNV;\n\n")
+
+    // API Constants
+    let seen_macros = Set.new<str>()
+    for c in api_const_base {
+        if !seen_macros.contains(c.name) {
+            let _ = seen_macros.insert(c.name.clone())
+            h.push_str("#define ${c.name} ${c.val}\n")
+        }
+    }
+    for c in api_const_alias {
+        if !seen_macros.contains(c.name) {
+            let _ = seen_macros.insert(c.name.clone())
+            h.push_str("#define ${c.name} ${c.val}\n")
+        }
+    }
+    h.push_str("\n")
+
+    // Handles (base then aliases)
+    let emitted_types = Set.new<str>()
+    let handle_aliases = Vec.new<(str, str)>()
+    for tn in type_order {
+        if !core_types.contains(tn) { continue }
+        let tid = type_elems.lookup(tn) ?? 0u32
+        if doc.attr_or(tid, "category", "") != "handle" { continue }
+        if doc.attr(tid, "alias") is .Some(al) {
+            handle_aliases.push((tn.clone(), al))
+        } else {
+            let macro_name = match doc.first_child(tid, "type") {
+                .Some(x) => doc.node_text(x).trim(),
+                .None => "VK_DEFINE_NON_DISPATCHABLE_HANDLE",
+            }
+            h.push_str("$macro_name($tn)\n")
+            let _ = emitted_types.insert(tn.clone())
+        }
+    }
+    for ha in handle_aliases {
+        h.push_str("typedef ${ha.1} ${ha.0};\n")
+        let _ = emitted_types.insert(ha.0.clone())
+    }
+    h.push_str("\n")
+
+    // Enums & 64-bit bitmasks
+    for eg in enum_groups {
+        if !core_types.contains(eg.name) && eg.name != "VkResult" && eg.name != "VkStructureType" { continue }
+        if eg.is_bit64 {
+            h.push_str("typedef VkFlags64 ${eg.name};\n")
+            let _ = emitted_types.insert(eg.name.clone())
+            for it in eg.items {
+                if !it.is_alias {
+                    h.push_str("static const ${eg.name} ${it.name} = ${it.expr};\n")
+                }
+            }
+            for it in eg.items {
+                if it.is_alias && eg.seen.contains(it.alias_target) {
+                    h.push_str("static const ${eg.name} ${it.name} = ${it.alias_target};\n")
+                }
+            }
+            h.push_str("\n")
+        } else {
+            h.push_str("typedef enum ${eg.name} {\n")
+            for it in eg.items {
+                if !it.is_alias {
+                    h.push_str("    ${it.name} = ${it.expr},\n")
+                }
+            }
+            for it in eg.items {
+                if it.is_alias && eg.seen.contains(it.alias_target) {
+                    h.push_str("    ${it.name} = ${it.alias_target},\n")
+                }
+            }
+            let max_e = compute_max_enum_name(eg.name, tags.view_of())
+            h.push_str("    $max_e = 0x7FFFFFFF\n")
+            h.push_str("} ${eg.name};\n\n")
+            let _ = emitted_types.insert(eg.name.clone())
+        }
+    }
+    // Any remaining non-alias core enum types that had no <enums> block
+    let enum_bm_aliases = Vec.new<(str, str)>()
+    for tn in type_order {
+        if !core_types.contains(tn) { continue }
+        let tid = type_elems.lookup(tn) ?? 0u32
+        let cat = doc.attr_or(tid, "category", "")
+        if cat == "enum" {
+            if doc.attr(tid, "alias") is .Some(al) {
+                enum_bm_aliases.push((tn.clone(), al))
+            } else if !emitted_types.contains(tn) {
+                let max_e = compute_max_enum_name(tn, tags.view_of())
+                h.push_str("typedef enum $tn {\n    $max_e = 0x7FFFFFFF\n} $tn;\n\n")
+                let _ = emitted_types.insert(tn.clone())
+            }
+        } else if cat == "bitmask" {
+            if doc.attr(tid, "alias") is .Some(al) {
+                enum_bm_aliases.push((tn.clone(), al))
+            } else if !emitted_types.contains(tn) {
+                let bt = match doc.first_child(tid, "type") {
+                    .Some(x) => doc.node_text(x).trim(),
+                    .None => "VkFlags",
+                }
+                h.push_str("typedef $bt $tn;\n")
+                let _ = emitted_types.insert(tn.clone())
+            }
+        }
+    }
+    // Fixed-point emit bitmask and enum aliases
+    let bm_done = Vec.filled<bool>(enum_bm_aliases.len(), false)
+    loop (pass: u32 = 0u32) {
+        if pass >= 8u32 { break }
+        let prog = false
+        for i in 0u64..enum_bm_aliases.len() {
+            if bm_done[i] { continue }
+            let pair = enum_bm_aliases[i]
+            if emitted_types.contains(pair.1) {
+                h.push_str("typedef ${pair.1} ${pair.0};\n")
+                let _ = emitted_types.insert(pair.0.clone())
+                bm_done[i] = true
+                prog = true
+            }
+        }
+        if !prog { break }
+        continue(pass + 1u32)
+    }
+    h.push_str("\n")
+
+    // Collect core structs/unions & forward declare them before funcpointers
+    let su_base = Vec.new<str>()
+    let su_aliases = Vec.new<(str, str)>()
+    let su_all_set = Set.new<str>()
+    for tn in type_order {
+        let tid = type_elems.lookup(tn) ?? 0u32
+        let cat = doc.attr_or(tid, "category", "")
+        if cat != "struct" && cat != "union" { continue }
+        if doc.attr(tid, "alias") is .Some(al) {
+            if core_types.contains(tn) || core_types.contains(al) {
+                let _ = su_all_set.insert(tn.clone())
+                su_aliases.push((tn.clone(), al))
+            }
+        } else if core_types.contains(tn) {
+            let _ = su_all_set.insert(tn.clone())
+            su_base.push(tn.clone())
+            h.push_str("typedef $cat $tn $tn;\n")
+        }
+    }
+    // Forward-declare struct/union aliases too so pointer members to aliases always compile
+    let fwd_set = Set.new<str>()
+    for bn in su_base { let _ = fwd_set.insert(bn.clone()) }
+    let fwd_done = Vec.filled<bool>(su_aliases.len(), false)
+    loop (pass: u32 = 0u32) {
+        if pass >= 8u32 { break }
+        let prog = false
+        for i in 0u64..su_aliases.len() {
+            if fwd_done[i] { continue }
+            let pair = su_aliases[i]
+            if fwd_set.contains(pair.1) {
+                h.push_str("typedef ${pair.1} ${pair.0};\n")
+                let _ = fwd_set.insert(pair.0.clone())
+                fwd_done[i] = true
+                prog = true
+            }
+        }
+        if !prog { break }
+        continue(pass + 1u32)
+    }
+    h.push_str("\n")
+
+    // Funcpointers (emit PFN_vkVoidFunction first since PFN_vkGetInstanceProcAddrLUNARG returns it)
+    if type_elems.lookup("PFN_vkVoidFunction") is .Some(vtid) {
+        if doc.first_child(vtid, "proto") is .Some(pid) {
+            let pair = extract_proto(doc, pid)
+            let params = extract_params(doc, vtid)
+            h.push_str("typedef ${pair.0} (VKAPI_PTR *${pair.1})($params);\n")
+            let _ = emitted_types.insert("PFN_vkVoidFunction")
+        }
+    }
+    for tn in type_order {
+        if tn == "PFN_vkVoidFunction" { continue }
+        if !core_types.contains(tn) { continue }
+        let tid = type_elems.lookup(tn) ?? 0u32
+        if doc.attr_or(tid, "category", "") != "funcpointer" { continue }
+        if doc.first_child(tid, "proto") is .Some(pid) {
+            let pair = extract_proto(doc, pid)
+            let params = extract_params(doc, tid)
+            h.push_str("typedef ${pair.0} (VKAPI_PTR *${pair.1})($params);\n")
+            let _ = emitted_types.insert(tn.clone())
+        }
+    }
+    h.push_str("\n")
+
+    // Fixed-point topological emission of struct/union bodies + struct/union aliases
+    let su_done = Vec.filled<bool>(su_base.len(), false)
+    let sa_done = Vec.filled<bool>(su_aliases.len(), false)
+    let su_defined = Set.new<str>()
+    loop (pass: u32 = 0u32) {
+        if pass >= 32u32 { break }
+        let prog = false
+        for i in 0u64..su_base.len() {
+            if su_done[i] { continue }
+            let tn = su_base[i]
+            let tid = type_elems.lookup(tn) ?? 0u32
+            let ready = true
+            for mid in doc.children_named(tid, "member") {
+                if !ch_api_has_vulkan(doc.attr_or(mid, "api", "")) { continue }
+                if c_member_is_ptr(doc, mid) { continue }
+                let mt = c_member_type(doc, mid)
+                if su_all_set.contains(mt) && !su_defined.contains(mt) {
+                    ready = false
+                    break
+                }
+            }
+            if ready {
+                let cat = doc.attr_or(tid, "category", "")
+                h.push_str("$cat $tn {\n")
+                for mid in doc.children_named(tid, "member") {
+                    if !ch_api_has_vulkan(doc.attr_or(mid, "api", "")) { continue }
+                    let mt = doc.iter_text(mid, true).trim()
+                    if mt != "" { h.push_str("    $mt;\n") }
+                }
+                h.push_str("};\n\n")
+                let _ = su_defined.insert(tn.clone())
+                su_done[i] = true
+                prog = true
+            }
+        }
+        for i in 0u64..su_aliases.len() {
+            if sa_done[i] { continue }
+            let pair = su_aliases[i]
+            if su_defined.contains(pair.1) {
+                let _ = su_defined.insert(pair.0.clone())
+                sa_done[i] = true
+                prog = true
+            }
+        }
+        if !prog { break }
+        continue(pass + 1u32)
+    }
+    h.push_str("\n")
+
+    // Extension guards & non-extends #defines
+    for en in core_ext_names {
+        if !seen_macros.contains(en) {
+            let _ = seen_macros.insert(en.clone())
+            h.push_str("#define $en 1\n")
+        }
+        if ext_defines.get_view(en) is .Some(defs) {
+            for i in 0u64..defs.len() {
+                let d = defs[i]
+                if !seen_macros.contains(d.name) {
+                    let _ = seen_macros.insert(d.name.clone())
+                    h.push_str("#define ${d.name} ${d.val}\n")
+                }
+            }
+        }
+    }
+    h.push_str("\n")
+
+    // Core + non-platform commands (non-aliases first, then aliases)
+    for cname in core_cmds_list {
+        if cmds.get_view(cname) is .Some(ci) {
+            if ci.alias == "" {
+                emit_cmd_decl(mut h, cname, cmds, exported_cmds)
+            }
+        }
+    }
+    for cname in core_cmds_list {
+        if cmds.get_view(cname) is .Some(ci) {
+            if ci.alias != "" {
+                emit_cmd_decl(mut h, cname, cmds, exported_cmds)
+            }
+        }
+    }
+
+    h.push_str("#ifdef __cplusplus\n}\n#endif\n#endif\n")
+    std.sys.Fs.write("$out_dir/dist/include/vulkan/vulkan_core.h", std.bytes.Bytes.into_vec(move h))?
+
+    // 7. Emit Linux platform headers + beta
+    emit_platform_header(doc, out_dir, "vulkan_wayland.h", "VULKAN_WAYLAND_H_", wl_exts.view_of(), ext_defines, wl_types, type_order.view_of(), wl_cmds.view_of(), type_elems, enum_groups.view_of(), enum_gidx, tags.view_of(), cmds, exported_cmds)?
+    emit_platform_header(doc, out_dir, "vulkan_xcb.h", "VULKAN_XCB_H_", xcb_exts.view_of(), ext_defines, xcb_types, type_order.view_of(), xcb_cmds.view_of(), type_elems, enum_groups.view_of(), enum_gidx, tags.view_of(), cmds, exported_cmds)?
+    emit_platform_header(doc, out_dir, "vulkan_xlib.h", "VULKAN_XLIB_H_", xlib_exts.view_of(), ext_defines, xlib_types, type_order.view_of(), xlib_cmds.view_of(), type_elems, enum_groups.view_of(), enum_gidx, tags.view_of(), cmds, exported_cmds)?
+    emit_platform_header(doc, out_dir, "vulkan_xlib_xrandr.h", "VULKAN_XLIB_XRANDR_H_", xrandr_exts.view_of(), ext_defines, xrandr_types, type_order.view_of(), xrandr_cmds.view_of(), type_elems, enum_groups.view_of(), enum_gidx, tags.view_of(), cmds, exported_cmds)?
+    emit_platform_header(doc, out_dir, "vulkan_beta.h", "VULKAN_BETA_H_", beta_exts.view_of(), ext_defines, beta_types, type_order.view_of(), beta_cmds.view_of(), type_elems, enum_groups.view_of(), enum_gidx, tags.view_of(), cmds, exported_cmds)?
+
+    (vid_count, su_defined.len(), core_cmds_list.len())
+}

@@ -1,0 +1,273 @@
+namespace blood_vulkan
+
+pub const LAYER_NEGOTIATE_INTERFACE_STRUCT: u32 = 1u32
+pub const VK_LAYER_LINK_INFO: u32 = 0u32
+pub const VK_LOADER_DATA_CALLBACK: u32 = 1u32
+pub const CURRENT_LOADER_LAYER_INTERFACE_VERSION: u32 = 2u32
+pub const DIRENT_D_NAME_OFF: u64 = 19u64
+
+@repr(C) @derive(Copy)
+pub struct VkNegotiateLayerInterface {
+    pub sType: u32 = 1u32
+    pub _pad0: u32 = 0u32
+    pub pNext: u64 = 0u64
+    pub loaderLayerInterfaceVersion: u32 = 2u32
+    pub _pad1: u32 = 0u32
+    pub pfnGetInstanceProcAddr: u64 = 0u64
+    pub pfnGetDeviceProcAddr: u64 = 0u64
+    pub pfnGetPhysicalDeviceProcAddr: u64 = 0u64
+}
+
+@repr(C) @derive(Copy)
+pub struct VkLayerInstanceLink {
+    pub pNext: u64 = 0u64
+    pub pfnNextGetInstanceProcAddr: u64 = 0u64
+    pub pfnNextGetPhysicalDeviceProcAddr: u64 = 0u64
+}
+
+@repr(C) @derive(Copy)
+pub struct VkLayerInstanceCreateInfo {
+    pub sType: u32 = 47u32
+    pub _pad0: u32 = 0u32
+    pub pNext: u64 = 0u64
+    pub function: u32 = 0u32
+    pub _pad1: u32 = 0u32
+    pub u0: u64 = 0u64
+    pub u1: u64 = 0u64
+}
+
+@repr(C) @derive(Copy)
+pub struct VkLayerDeviceLink {
+    pub pNext: u64 = 0u64
+    pub pfnNextGetInstanceProcAddr: u64 = 0u64
+    pub pfnNextGetDeviceProcAddr: u64 = 0u64
+}
+
+@repr(C) @derive(Copy)
+pub struct VkLayerDeviceCreateInfo {
+    pub sType: u32 = 48u32
+    pub _pad0: u32 = 0u32
+    pub pNext: u64 = 0u64
+    pub function: u32 = 0u32
+    pub _pad1: u32 = 0u32
+    pub u0: u64 = 0u64
+}
+
+@derive(std.Json)
+pub struct LayerExtension {
+    pub name: str = ""
+    pub spec_version: str = "1"
+}
+
+@derive(std.Json)
+pub struct LayerManifestInner {
+    pub name: str = ""
+    pub library_path: str = ""
+    pub api_version: str = "1.0.0"
+    pub implementation_version: str = "1"
+    pub description: str = ""
+    pub instance_extensions: Option<Vec<LayerExtension>> = .None
+    pub device_extensions: Option<Vec<LayerExtension>> = .None
+}
+
+@derive(std.Json)
+pub struct LayerManifest {
+    pub file_format_version: str = ""
+    pub layer: LayerManifestInner
+}
+
+pub fn read_file_libc(path: str) -> Option<str> needs { CLibMem, std.mem.Arena } {
+    let cp = try { std.ffi.CStr.from_str(path)? } catch { std.Malformed { .. } => return .None }
+    let mode = std.ffi.cstr_static("rb")
+    let f = CLibMem.fopen(cp, mode)
+    if f == 0u64 { return .None }
+    defer { let _ = CLibMem.fclose(f) }
+    let out = std.bytes.Bytes.with_capacity(4096u64)
+    let tmp = Vec.filled<u8>(4096u64, 0u8)
+    loop {
+        let n = CLibMem.fread(mut tmp.items.slice_mut(0u64, 4096u64), 1u64, 4096u64, f)
+        if n == 0u64 { break }
+        out.push_bytes(tmp.view_of()[0u64..n])
+        if n < 4096u64 { break }
+        continue
+    }
+    if out.len() == 0u64 { return .None }
+    try { Option.Some(out.to_str()?) } catch { std.Malformed { .. } => .None }
+}
+
+pub fn scan_json_dir_libc(dir: str) -> Vec<str> needs { CLibMem, std.mem.Arena, std.Unsafe } {
+    let out = Vec.new<str>()
+    let cdir = try { std.ffi.CStr.from_str(dir)? } catch { std.Malformed { .. } => return out }
+    let dp = CLibMem.opendir(cdir)
+    if dp == 0u64 { return out }
+    defer { let _ = CLibMem.closedir(dp) }
+    loop {
+        let ent = CLibMem.readdir(dp)
+        if ent == 0u64 { break }
+        let name_p = std.ffi.Ptr.from_raw<u8>(ent + DIRENT_D_NAME_OFF)
+        let bytes = std.bytes.Bytes.with_capacity(64u64)
+        loop (i: u64 = 0u64) {
+            if i >= 255u64 { break }
+            let b = name_p.read_at(i)
+            if b == 0u8 { break }
+            bytes.push_byte(b)
+            continue(i + 1u64)
+        }
+        let name = try { bytes.to_str()? } catch { std.Malformed { .. } => "" }
+        if name.ends_with(".json") {
+            out.push(std.path.join(dir, name))
+        }
+        continue
+    }
+    out.sort()
+    out
+}
+
+priv fn standard_vulkan_subdirs_libc(sub: str) -> Vec<str> needs { CLibMem, std.mem.Arena, std.Unsafe } {
+    let dirs = Vec.new<str>()
+    if CLibMem.getenv(std.ffi.cstr_static("XDG_CONFIG_HOME")) is .Some(cs) {
+        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
+        if s.len() > 0u64 { dirs.push("$s/vulkan/$sub") }
+    }
+    if CLibMem.getenv(std.ffi.cstr_static("XDG_DATA_HOME")) is .Some(cs) {
+        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
+        if s.len() > 0u64 { dirs.push("$s/vulkan/$sub") }
+    }
+    dirs.push("/etc/vulkan/$sub")
+    dirs.push("/usr/local/share/vulkan/$sub")
+    dirs.push("/usr/share/vulkan/$sub")
+    dirs
+}
+
+priv fn icd_env_paths(mut out: Vec<str>, cs_key: std.ffi.CStr) needs { CLibMem, std.mem.Arena, std.Unsafe } {
+    if CLibMem.getenv(cs_key) is .Some(cs) {
+        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
+        for part in s.split(":") {
+            let p = part.trim()
+            if p.len() == 0u64 { continue }
+            if p.ends_with(".json") {
+                if read_file_libc(p) is .Some(text) {
+                    if (try std.json.decode<IcdManifest>(text)) is .Ok(m) {
+                        if !out.contains(m.ICD.library_path) { out.push(m.ICD.library_path) }
+                    }
+                }
+            } else if !out.contains(p) {
+                out.push(p.clone())
+            }
+        }
+    }
+}
+
+priv fn is_software_icd(manifest_path: str, lib_path: str) -> bool {
+    manifest_path.contains("lvp") || manifest_path.contains("swiftshader") ||
+    lib_path.contains("lvp") || lib_path.contains("swiftshader")
+}
+
+pub fn discover_icd_paths_libc() -> Vec<str> needs { CLibMem, std.mem.Arena, std.Unsafe } {
+    let out = Vec.new<str>()
+    icd_env_paths(mut out, std.ffi.cstr_static("VK_DRIVER_FILES"))
+    if out.len() > 0u64 { return out }
+    icd_env_paths(mut out, std.ffi.cstr_static("VK_ICD_FILENAMES"))
+    if out.len() > 0u64 { return out }
+    // Discover all ICD manifests across standard dirs; place hardware ICDs before software fallbacks.
+    let dirs = standard_vulkan_subdirs_libc("icd.d")
+    let seen_libs = Set.new<str>()
+    let first = Vec.new<str>()
+    let rest = Vec.new<str>()
+    for dir in dirs {
+        for f in scan_json_dir_libc(dir) {
+            if read_file_libc(f) is .Some(text) {
+                if (try std.json.decode<IcdManifest>(text)) is .Ok(m) {
+                    let lib = m.ICD.library_path
+                    if lib.len() == 0u64 || seen_libs.contains(lib) { continue }
+                    let _ = seen_libs.insert(lib.clone())
+                    if is_software_icd(f, lib) {
+                        rest.push(lib)
+                    } else {
+                        first.push(lib)
+                    }
+                }
+            }
+        }
+    }
+    for p in move first { out.push(move p) }
+    for p in move rest { out.push(move p) }
+    out
+}
+
+pub fn discover_layer_manifests_libc() -> Vec<LayerManifestInner> needs { CLibMem, std.mem.Arena, std.Unsafe } {
+    let out = Vec.new<LayerManifestInner>()
+    let dirs = Vec.new<str>()
+    let override_dirs = Vec.new<str>()
+    if CLibMem.getenv(std.ffi.cstr_static("VK_LAYER_PATH")) is .Some(cs) {
+        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
+        for part in s.split(":") {
+            let p = part.trim()
+            if p.len() > 0u64 { override_dirs.push(p) }
+        }
+    }
+    if CLibMem.getenv(std.ffi.cstr_static("VK_ADD_LAYER_PATH")) is .Some(cs) {
+        let s = try { cs.to_str()? } catch { std.Malformed { .. } => "" }
+        for part in s.split(":") {
+            let p = part.trim()
+            if p.len() > 0u64 { dirs.push(p) }
+        }
+    }
+    if override_dirs.len() > 0u64 {
+        for d in override_dirs { dirs.push(d.clone()) }
+    } else {
+        for d in standard_vulkan_subdirs_libc("explicit_layer.d") {
+            dirs.push(d.clone())
+        }
+    }
+    let seen_names = Set.new<str>()
+    for dir in dirs {
+        for f in scan_json_dir_libc(dir) {
+            if read_file_libc(f) is .Some(text) {
+                if (try std.json.decode<LayerManifest>(text)) is .Ok(m) {
+                    if m.layer.name.len() > 0u64 && m.layer.library_path.len() > 0u64 && !seen_names.contains(m.layer.name) {
+                        let _ = seen_names.insert(m.layer.name.clone())
+                        out.push(m.layer)
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+pub fn parse_api_version_str(s: str) -> u32 {
+    let parts = s.split(".")
+    let maj = if parts.len() > 0u64 { (try { std.num.parse_u64(parts[0])? } catch { _ => 1u64 }).to_u32() } else { 1u32 }
+    let min = if parts.len() > 1u64 { (try { std.num.parse_u64(parts[1])? } catch { _ => 0u64 }).to_u32() } else { 0u32 }
+    let pat = if parts.len() > 2u64 { (try { std.num.parse_u64(parts[2])? } catch { _ => 0u64 }).to_u32() } else { 0u32 }
+    vk_make_api_version(0u32, maj, min, pat)
+}
+
+pub fn parse_u32_str(s: str) -> u32 {
+    (try { std.num.parse_u64(s)? } catch { _ => 1u64 }).to_u32()
+}
+
+pub fn write_fixed_cstr(dst_addr: u64, text: str, max_len: u64) needs { std.Unsafe } {
+    let b = std.bytes.of_str(text)
+    let n = if b.len() < max_len - 1u64 { b.len() } else { max_len - 1u64 }
+    let mp = std.ffi.MutPtr.from_raw<u8>(dst_addr)
+    for i in 0u64..n {
+        mp.write_at(i, b[i])
+    }
+    mp.write_at(n, 0u8)
+}
+
+pub fn read_raw_cstr(ptr: u64) -> str needs { std.Unsafe } {
+    if ptr == 0u64 { return "" }
+    let mp = std.ffi.Ptr.from_raw<u8>(ptr)
+    let out = std.bytes.Bytes.with_capacity(64u64)
+    loop (i: u64 = 0u64) {
+        if i >= 512u64 { break }
+        let b = mp.read_at(i)
+        if b == 0u8 { break }
+        out.push_byte(b)
+        continue(i + 1u64)
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => "" }
+}

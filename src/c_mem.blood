@@ -1,0 +1,112 @@
+namespace blood_vulkan
+
+pub struct CScratch {
+    slab: u64
+    slab_off: u64
+    slab_cap: u64
+    overflow: Vec<u64>
+}
+
+pub fn CScratch.new() -> CScratch {
+    CScratch { slab: 0u64, slab_off: 0u64, slab_cap: 0u64, overflow: Vec.new<u64>() }
+}
+
+pub fn CScratch.alloc(mut s: CScratch, bytes: u64) -> u64 needs { CLibMem } {
+    let n = if bytes == 0u64 { 1u64 } else { bytes }
+    let aligned = (n + 15u64) & 0xFFFFFFFFFFFFFFF0u64
+    if aligned <= 4096u64 {
+        if s.slab == 0u64 {
+            s.slab = CLibMem.calloc(1u64, 4096u64)
+            s.slab_cap = if s.slab != 0u64 { 4096u64 } else { 0u64 }
+            s.slab_off = 0u64
+        }
+        if s.slab != 0u64 && s.slab_off + aligned <= s.slab_cap {
+            let p = s.slab + s.slab_off
+            s.slab_off = s.slab_off + aligned
+            return p
+        }
+    }
+    let p = CLibMem.calloc(1u64, n)
+    s.overflow.push(p)
+    p
+}
+
+pub fn CScratch.put<T: std.Copy>(mut s: CScratch, move val: T) -> u64 needs { CLibMem, std.Unsafe } {
+    let sz = std.mem.size_of<T>()
+    let p = s.alloc(sz)
+    let mp = std.ffi.MutPtr.from_raw<T>(p)
+    mp.write(val)
+    p
+}
+
+pub fn CScratch.put_slice<T: std.Copy>(mut s: CScratch, items: [T]) -> u64 needs { CLibMem, std.Unsafe } {
+    if items.len() == 0u64 { return 0u64 }
+    let sz = std.mem.size_of<T>()
+    let p = s.alloc(sz * items.len())
+    let mp = std.ffi.MutPtr.from_raw<T>(p)
+    for i in 0u64..items.len() {
+        mp.write_at(i, items[i].clone())
+    }
+    p
+}
+
+pub fn CScratch.put_bytes(mut s: CScratch, data: [u8]) -> u64 needs { CLibMem } {
+    if data.len() == 0u64 { return 0u64 }
+    let p = s.alloc(data.len())
+    let _ = CLibMem.memcpy_from_bytes(p, data, data.len())
+    p
+}
+
+pub fn CScratch.put_cstr(mut s: CScratch, text: str) -> u64 needs { CLibMem, std.Unsafe } {
+    let b = std.bytes.of_str(text)
+    let p = s.alloc(b.len() + 1u64)
+    if b.len() > 0u64 {
+        let _ = CLibMem.memcpy_from_bytes(p, b.view_of(), b.len())
+    }
+    let end = std.ffi.MutPtr.from_raw<u8>(p + b.len())
+    end.write(0u8)
+    p
+}
+
+pub fn CScratch.free_all(mut s: CScratch) needs { CLibMem } {
+    if s.slab != 0u64 {
+        CLibMem.free(s.slab)
+        s.slab = 0u64
+        s.slab_off = 0u64
+        s.slab_cap = 0u64
+    }
+    for p in s.overflow {
+        if p != 0u64 {
+            CLibMem.free(p)
+        }
+    }
+    s.overflow.clear()
+}
+
+pub fn read_u32_le(buf: [u8], off: u64) -> u32 {
+    buf[off].to_u32() | (buf[off + 1u64].to_u32() << 8u32) | (buf[off + 2u64].to_u32() << 16u32) | (buf[off + 3u64].to_u32() << 24u32)
+}
+
+pub fn read_cstr_from_bytes(buf: [u8], off: u64, max_len: u64) -> str {
+    let out = std.bytes.Bytes.with_capacity(64u64)
+    loop (i: u64 = 0u64) {
+        if i >= max_len || off + i >= buf.len() { break }
+        let b = buf[off + i]
+        if b == 0u8 { break }
+        out.push_byte(b)
+        continue(i + 1u64)
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => "" }
+}
+
+pub fn read_cstr_from_raw(raw: [u8; 256]) -> str {
+    let out = std.bytes.Bytes.with_capacity(64u64)
+    loop (i: u64 = 0u64) {
+        if i >= 256u64 { break }
+        let b = raw[i]
+        if b == 0u8 { break }
+        out.push_byte(b)
+        continue(i + 1u64)
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => "" }
+}

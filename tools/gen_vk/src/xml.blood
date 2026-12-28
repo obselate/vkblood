@@ -1,0 +1,288 @@
+namespace gen_vk
+
+pub struct XmlAttr {
+    pub name: str
+    pub val: str
+}
+
+pub struct XmlNode {
+    pub tag: str
+    pub text: str
+    pub attrs: Vec<XmlAttr>
+    pub children: Vec<u32>
+}
+
+pub struct XmlDoc {
+    pub nodes: Vec<XmlNode>
+    pub root: u32
+}
+
+priv fn is_ws(c: u8) -> bool {
+    c == 32u8 || c == 9u8 || c == 10u8 || c == 13u8
+}
+
+priv fn decode_entities(s: str) -> str {
+    if !s.contains("&") {
+        return s.clone()
+    }
+    let b: [u8] = s
+    let n = b.len()
+    let out = std.bytes.Bytes.with_capacity(n)
+    loop (i: u64 = 0u64) {
+        if i >= n { break }
+        if b[i] == 38u8 {
+            if i + 3u64 < n && b[i + 1u64] == 108u8 && b[i + 2u64] == 116u8 && b[i + 3u64] == 59u8 {
+                out.push_byte(60u8)
+                continue(i + 4u64)
+            }
+            if i + 3u64 < n && b[i + 1u64] == 103u8 && b[i + 2u64] == 116u8 && b[i + 3u64] == 59u8 {
+                out.push_byte(62u8)
+                continue(i + 4u64)
+            }
+            if i + 4u64 < n && b[i + 1u64] == 97u8 && b[i + 2u64] == 109u8 && b[i + 3u64] == 112u8 && b[i + 4u64] == 59u8 {
+                out.push_byte(38u8)
+                continue(i + 5u64)
+            }
+            if i + 5u64 < n && b[i + 1u64] == 113u8 && b[i + 2u64] == 117u8 && b[i + 3u64] == 111u8 && b[i + 4u64] == 116u8 && b[i + 5u64] == 59u8 {
+                out.push_byte(34u8)
+                continue(i + 6u64)
+            }
+            if i + 5u64 < n && b[i + 1u64] == 97u8 && b[i + 2u64] == 112u8 && b[i + 3u64] == 111u8 && b[i + 4u64] == 115u8 && b[i + 5u64] == 59u8 {
+                out.push_byte(39u8)
+                continue(i + 6u64)
+            }
+        }
+        out.push_byte(b[i])
+        continue(i + 1u64)
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => s.clone() }
+}
+
+pub fn parse_xml(src: str) -> XmlDoc {
+    let b: [u8] = src
+    let n = b.len()
+    let nodes = Vec.with_capacity<XmlNode>(131072u64)
+    nodes.push(XmlNode {
+        tag: "#doc",
+        text: "",
+        attrs: Vec.new<XmlAttr>(),
+        children: Vec.new<u32>(),
+    })
+    let stack = Vec.with_capacity<u32>(32u64)
+    stack.push(0u32)
+    let root: u32 = 0u32
+
+    loop (pos: u64 = 0u64) {
+        if pos >= n { break }
+        if b[pos] == 60u8 {
+            // Processing instruction <? ... ?>
+            if pos + 1u64 < n && b[pos + 1u64] == 63u8 {
+                let p = pos + 2u64
+                loop (k: u64 = p) {
+                    if k + 1u64 >= n { p = n; break }
+                    if b[k] == 63u8 && b[k + 1u64] == 62u8 { p = k + 2u64; break }
+                    continue(k + 1u64)
+                }
+                continue(p)
+            }
+            // Comment <!-- ... -->
+            if pos + 3u64 < n && b[pos + 1u64] == 33u8 && b[pos + 2u64] == 45u8 && b[pos + 3u64] == 45u8 {
+                let p = pos + 4u64
+                loop (k: u64 = p) {
+                    if k + 2u64 >= n { p = n; break }
+                    if b[k] == 45u8 && b[k + 1u64] == 45u8 && b[k + 2u64] == 62u8 { p = k + 3u64; break }
+                    continue(k + 1u64)
+                }
+                continue(p)
+            }
+            // Closing tag </...>
+            if pos + 1u64 < n && b[pos + 1u64] == 47u8 {
+                let p = pos + 2u64
+                loop (k: u64 = p) {
+                    if k >= n { p = n; break }
+                    if b[k] == 62u8 { p = k + 1u64; break }
+                    continue(k + 1u64)
+                }
+                if stack.len() > 1u64 {
+                    let _ = try stack.pop()
+                }
+                continue(p)
+            }
+            // Opening or self-closing tag <tag ...>
+            let tstart = pos + 1u64
+            let p = tstart
+            loop (k: u64 = p) {
+                if k >= n { p = n; break }
+                let c = b[k]
+                if is_ws(c) || c == 47u8 || c == 62u8 { p = k; break }
+                continue(k + 1u64)
+            }
+            let tag = src[tstart..p].clone()
+            let attrs = Vec.new<XmlAttr>()
+            let self_close = false
+            loop (cur: u64 = p) {
+                let c0 = cur
+                loop (w: u64 = c0) {
+                    if w >= n || !is_ws(b[w]) { c0 = w; break }
+                    continue(w + 1u64)
+                }
+                if c0 >= n { p = n; break }
+                if b[c0] == 62u8 { p = c0 + 1u64; break }
+                if b[c0] == 47u8 {
+                    self_close = true
+                    if c0 + 1u64 < n && b[c0 + 1u64] == 62u8 {
+                        p = c0 + 2u64
+                    } else {
+                        p = c0 + 1u64
+                    }
+                    break
+                }
+                let astart = c0
+                let aend = c0
+                loop (k: u64 = c0) {
+                    if k >= n { aend = n; break }
+                    let ch = b[k]
+                    if ch == 61u8 || is_ws(ch) || ch == 62u8 || ch == 47u8 { aend = k; break }
+                    continue(k + 1u64)
+                }
+                let aname = src[astart..aend].clone()
+                let q = aend
+                loop (w: u64 = q) {
+                    if w >= n || !is_ws(b[w]) { q = w; break }
+                    continue(w + 1u64)
+                }
+                if q < n && b[q] == 61u8 {
+                    q = q + 1u64
+                    loop (w: u64 = q) {
+                        if w >= n || !is_ws(b[w]) { q = w; break }
+                        continue(w + 1u64)
+                    }
+                    if q < n && (b[q] == 34u8 || b[q] == 39u8) {
+                        let quote = b[q]
+                        let vstart = q + 1u64
+                        let vend = vstart
+                        loop (k: u64 = vstart) {
+                            if k >= n { vend = n; break }
+                            if b[k] == quote { vend = k; break }
+                            continue(k + 1u64)
+                        }
+                        let aval = decode_entities(src[vstart..vend].clone())
+                        attrs.push(XmlAttr { name: move aname, val: move aval })
+                        let next_p = if vend < n { vend + 1u64 } else { n }
+                        continue(next_p)
+                    }
+                }
+                continue(q)
+            }
+            let parent = stack[stack.len() - 1u64]
+            let nid = nodes.len().to_u32()
+            nodes.push(XmlNode {
+                tag: move tag,
+                text: "",
+                attrs: move attrs,
+                children: Vec.new<u32>(),
+            })
+            nodes[parent.to_u64()].children.push(nid)
+            if parent == 0u32 && root == 0u32 {
+                root = nid
+            }
+            if !self_close {
+                stack.push(nid)
+            }
+            continue(p)
+        } else {
+            let tstart = pos
+            let tend = pos
+            loop (k: u64 = pos) {
+                if k >= n || b[k] == 60u8 { tend = k; break }
+                continue(k + 1u64)
+            }
+            let parent = stack[stack.len() - 1u64]
+            if parent != 0u32 && tend > tstart {
+                let txt = decode_entities(src[tstart..tend].clone())
+                let nid = nodes.len().to_u32()
+                nodes.push(XmlNode {
+                    tag: "",
+                    text: move txt,
+                    attrs: Vec.new<XmlAttr>(),
+                    children: Vec.new<u32>(),
+                })
+                nodes[parent.to_u64()].children.push(nid)
+            }
+            continue(tend)
+        }
+    }
+
+    XmlDoc { nodes, root }
+}
+
+pub fn XmlDoc.attr(doc: XmlDoc, id: u32, key: str) -> Option<str> {
+    let nd = doc.nodes[id.to_u64()]
+    for a in nd.attrs {
+        if a.name == key {
+            return .Some(a.val.clone())
+        }
+    }
+    .None
+}
+
+pub fn XmlDoc.attr_or(doc: XmlDoc, id: u32, key: str, fb: str) -> str {
+    match doc.attr(id, key) {
+        .Some(v) => v,
+        .None => fb.clone(),
+    }
+}
+
+pub fn XmlDoc.has_attr(doc: XmlDoc, id: u32, key: str) -> bool {
+    doc.attr(id, key).is_some()
+}
+
+pub fn XmlDoc.children_named(doc: XmlDoc, id: u32, tag: str) -> Vec<u32> {
+    let out = Vec.new<u32>()
+    for cid in doc.nodes[id.to_u64()].children {
+        if doc.nodes[cid.to_u64()].tag == tag {
+            out.push(cid)
+        }
+    }
+    out
+}
+
+pub fn XmlDoc.first_child(doc: XmlDoc, id: u32, tag: str) -> Option<u32> {
+    for cid in doc.nodes[id.to_u64()].children {
+        if doc.nodes[cid.to_u64()].tag == tag {
+            return .Some(cid)
+        }
+    }
+    .None
+}
+
+pub fn XmlDoc.node_text(doc: XmlDoc, id: u32) -> str {
+    let out = std.bytes.Bytes.new()
+    for cid in doc.nodes[id.to_u64()].children {
+        let ch = doc.nodes[cid.to_u64()]
+        if ch.tag == "" {
+            out.push_str(ch.text)
+        }
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => "" }
+}
+
+priv fn collect_iter_text(doc: XmlDoc, id: u32, skip_comment: bool, mut out: std.bytes.Bytes) {
+    let nd = doc.nodes[id.to_u64()]
+    if nd.tag == "" {
+        out.push_str(nd.text)
+        return
+    }
+    if skip_comment && nd.tag == "comment" {
+        return
+    }
+    for cid in nd.children {
+        collect_iter_text(doc, cid, skip_comment, mut out)
+    }
+}
+
+pub fn XmlDoc.iter_text(doc: XmlDoc, id: u32, skip_comment: bool) -> str {
+    let out = std.bytes.Bytes.new()
+    collect_iter_text(doc, id, skip_comment, mut out)
+    try { out.to_str()? } catch { std.Malformed { .. } => "" }
+}

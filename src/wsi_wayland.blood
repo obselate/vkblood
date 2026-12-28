@@ -1,0 +1,252 @@
+namespace blood_vulkan
+
+priv const WL_DISPLAY_GET_REGISTRY: u32 = 1u32
+priv const WL_REGISTRY_BIND: u32 = 0u32
+priv const WL_COMPOSITOR_CREATE_SURFACE: u32 = 0u32
+priv const WL_SURFACE_COMMIT: u32 = 6u32
+
+@repr(C) @derive(Copy)
+pub struct WlBindState {
+    pub registry: u64
+    pub marshal_fp: u64
+    pub compositor_iface: u64
+    pub compositor: u64
+    pub compositor_ver: u32
+    pub _pad: u32
+}
+
+pub extern service WlCalls {
+    @indirect
+    fn display_connect(fp: u64, name: u64) -> u64
+    @indirect
+    fn display_disconnect(fp: u64, display: u64)
+    @indirect
+    fn display_roundtrip(fp: u64, display: u64) -> i32
+    @indirect
+    fn proxy_destroy(fp: u64, proxy: u64)
+    @indirect
+    fn proxy_add_listener(fp: u64, proxy: u64, impl_ptr: u64, data: u64) -> i32
+    @indirect
+    fn proxy_marshal_array_flags(fp: u64, proxy: u64, opcode: u32, iface: u64, version: u32, flags: u32, args: u64) -> u64
+}
+
+pub extern service WlSelfSyms {
+    @c_symbol("blood_wl_reg_global")
+    fn sym_global() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_wl_reg_remove")
+    fn sym_remove() -> std.ffi.Ptr<u8>
+}
+
+@c_fn("blood_wl_reg_global")
+pub fn blood_wl_reg_global(data: u64, registry: u64, name: u32, iface_cs: Option<std.ffi.CStr>, version: u32) {
+    provide { std.Unsafe } {
+        provide { CLibMem } {
+            provide { WlCalls } {
+                if data == 0u64 { return }
+                let cs = match iface_cs {
+                    .Some(c) => c,
+                    .None => return,
+                }
+                let iface = try { cs.to_str()? } catch { std.Malformed { .. } => return }
+                if iface == "wl_compositor" {
+                    let st = std.ffi.Ptr.from_raw<WlBindState>(data).read()
+                    if st.compositor != 0u64 { return }
+                    let bind_ver = if version < 4u32 { version } else { 4u32 }
+                    let comp_str = std.ffi.cstr_static("wl_compositor")
+                    let args_p = CLibMem.calloc(4u64, 8u64)
+                    if args_p == 0u64 { return }
+                    let mp = std.ffi.MutPtr.from_raw<u64>(args_p)
+                    mp.write_at(0u64, name.to_u64())
+                    mp.write_at(1u64, comp_str.as_ptr())
+                    mp.write_at(2u64, bind_ver.to_u64())
+                    mp.write_at(3u64, 0u64)
+                    let comp = WlCalls.proxy_marshal_array_flags(st.marshal_fp, registry, WL_REGISTRY_BIND, st.compositor_iface, bind_ver, 0u32, args_p)
+                    CLibMem.free(args_p)
+                    let next = WlBindState { compositor: comp, compositor_ver: bind_ver, ..st }
+                    std.ffi.MutPtr.from_raw<WlBindState>(data).write(next)
+                }
+            }
+        }
+    }
+}
+
+@c_fn("blood_wl_reg_remove")
+pub fn blood_wl_reg_remove(_data: u64, _registry: u64, _name: u32) {}
+
+pub struct WaylandSurfaceHandle {
+    pub dl_handle: u64
+    pub display: u64
+    pub registry: u64
+    pub compositor: u64
+    pub surface: u64
+    pub disconnect_fp: u64
+    pub proxy_destroy_fp: u64
+}
+
+pub fn WaylandSurfaceHandle.create() -> WaylandSurfaceHandle needs { DlSys, CLibMem, WlCalls, WlSelfSyms, std.mem.Arena, std.Unsafe } fails { VkError } {
+    let dl = dl_open("libwayland-client.so.0")?
+    errdefer dl_close(dl)
+    let connect_fp = dl_sym(dl, "wl_display_connect")
+    let disconnect_fp = dl_sym(dl, "wl_display_disconnect")
+    let roundtrip_fp = dl_sym(dl, "wl_display_roundtrip")
+    let proxy_destroy_fp = dl_sym(dl, "wl_proxy_destroy")
+    let add_listener_fp = dl_sym(dl, "wl_proxy_add_listener")
+    let marshal_fp = dl_sym(dl, "wl_proxy_marshal_array_flags")
+    let reg_iface = dl_sym(dl, "wl_registry_interface")
+    let comp_iface = dl_sym(dl, "wl_compositor_interface")
+    let surf_iface = dl_sym(dl, "wl_surface_interface")
+    if connect_fp == 0u64 || marshal_fp == 0u64 || reg_iface == 0u64 || comp_iface == 0u64 || surf_iface == 0u64 {
+        fail VkError.LoaderError { msg: "missing libwayland-client symbols" }
+    }
+    let display = WlCalls.display_connect(connect_fp, 0u64)
+    if display == 0u64 {
+        fail VkError.LoaderError { msg: "wl_display_connect failed (is WAYLAND_DISPLAY running?)" }
+    }
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let reg_args = sc.alloc(8u64)
+    let registry = WlCalls.proxy_marshal_array_flags(marshal_fp, display, WL_DISPLAY_GET_REGISTRY, reg_iface, 1u32, 0u32, reg_args)
+    if registry == 0u64 {
+        WlCalls.display_disconnect(disconnect_fp, display)
+        fail VkError.LoaderError { msg: "wl_display_get_registry failed" }
+    }
+    let state_p = sc.put(WlBindState {
+        registry,
+        marshal_fp,
+        compositor_iface: comp_iface,
+        compositor: 0u64,
+        compositor_ver: 0u32,
+        _pad: 0u32,
+    })
+    let listener_p = sc.alloc(16u64)
+    let lmp = std.ffi.MutPtr.from_raw<u64>(listener_p)
+    lmp.write_at(0u64, WlSelfSyms.sym_global().raw())
+    lmp.write_at(1u64, WlSelfSyms.sym_remove().raw())
+    let _ = WlCalls.proxy_add_listener(add_listener_fp, registry, listener_p, state_p)
+    let _ = WlCalls.display_roundtrip(roundtrip_fp, display)
+    let st = std.ffi.Ptr.from_raw<WlBindState>(state_p).read()
+    if st.compositor == 0u64 {
+        WlCalls.proxy_destroy(proxy_destroy_fp, registry)
+        WlCalls.display_disconnect(disconnect_fp, display)
+        fail VkError.LoaderError { msg: "wl_compositor global not advertised" }
+    }
+    let surf_args = sc.alloc(8u64)
+    let surface = WlCalls.proxy_marshal_array_flags(marshal_fp, st.compositor, WL_COMPOSITOR_CREATE_SURFACE, surf_iface, st.compositor_ver, 0u32, surf_args)
+    if surface == 0u64 {
+        WlCalls.proxy_destroy(proxy_destroy_fp, st.compositor)
+        WlCalls.proxy_destroy(proxy_destroy_fp, registry)
+        WlCalls.display_disconnect(disconnect_fp, display)
+        fail VkError.LoaderError { msg: "wl_compositor_create_surface failed" }
+    }
+    let _ = WlCalls.proxy_marshal_array_flags(marshal_fp, surface, WL_SURFACE_COMMIT, 0u64, 1u32, 0u32, 0u64)
+    let _ = WlCalls.display_roundtrip(roundtrip_fp, display)
+    WaylandSurfaceHandle { dl_handle: dl, display, registry, compositor: st.compositor, surface, disconnect_fp, proxy_destroy_fp }
+}
+
+pub fn WaylandSurfaceHandle.destroy(w: WaylandSurfaceHandle) needs { DlSys, WlCalls } {
+    if w.surface != 0u64 { WlCalls.proxy_destroy(w.proxy_destroy_fp, w.surface) }
+    if w.compositor != 0u64 { WlCalls.proxy_destroy(w.proxy_destroy_fp, w.compositor) }
+    if w.registry != 0u64 { WlCalls.proxy_destroy(w.proxy_destroy_fp, w.registry) }
+    if w.display != 0u64 { WlCalls.display_disconnect(w.disconnect_fp, w.display) }
+    dl_close(w.dl_handle)
+}
+
+pub fn run_wayland_demo() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, DlSys, CLibMem, WlCalls, WlSelfSyms, VkIcdDispatch, std.mem.Arena, std.Unsafe } fails { VkError } {
+    let wl = WaylandSurfaceHandle.create()?
+    defer wl.destroy()
+
+    let inst_exts = Vec.new<str>()
+    inst_exts.push("VK_KHR_surface")
+    inst_exts.push("VK_KHR_wayland_surface")
+    let loader = VkLoader.init_with_extensions(vk_make_api_version(0u32, 1u32, 3u32, 0u32), "blood_wayland_demo", inst_exts.view_of())?
+    defer loader.destroy()
+    let gpu_idx = loader.pick_gpu(true, "")?
+    let gpu = loader.gpus[gpu_idx].clone()
+    let qf = find_queue_family(gpu, VK_QUEUE_GRAPHICS_BIT)?
+
+    let wl_ok = loader.wayland_presentation_support(gpu_idx, qf, wl.display)
+    let surf = loader.create_wayland_surface(gpu.icd_index, wl.display, wl.surface)?
+    defer loader.destroy_surface(surf)
+    let surf_ok = loader.surface_support(gpu_idx, qf, surf)?
+    if !surf_ok {
+        fail VkError.LoaderError { msg: "GPU queue family does not support Wayland surface" }
+    }
+    let caps = loader.surface_capabilities(gpu_idx, surf)?
+    let fmts = loader.surface_formats(gpu_idx, surf)?
+    let pmodes = loader.surface_present_modes(gpu_idx, surf)?
+
+    let chosen_fmt = fmts[0].format
+    let chosen_cs = fmts[0].colorSpace
+    let chosen_pm = VK_PRESENT_MODE_FIFO_KHR
+    for pm in pmodes {
+        if pm == VK_PRESENT_MODE_IMMEDIATE_KHR {
+            chosen_pm = VK_PRESENT_MODE_IMMEDIATE_KHR
+            break
+        }
+        if pm == VK_PRESENT_MODE_MAILBOX_KHR {
+            chosen_pm = VK_PRESENT_MODE_MAILBOX_KHR
+        }
+    }
+
+    let w: u32 = if caps.currentExtent.width != 0xFFFFFFFFu32 && caps.currentExtent.width > 0u32 { caps.currentExtent.width } else { 640u32 }
+    let h: u32 = if caps.currentExtent.height != 0xFFFFFFFFu32 && caps.currentExtent.height > 0u32 { caps.currentExtent.height } else { 480u32 }
+    let min_imgs: u32 = if caps.minImageCount < 2u32 { 2u32 } else { caps.minImageCount }
+
+    let dev_exts = Vec.new<str>()
+    dev_exts.push("VK_KHR_swapchain")
+    let dev = Device.create_with_extensions(loader, gpu_idx, qf, ValidationMode.Compact, dev_exts.view_of())?
+    defer dev.destroy()
+    let queue = dev.get_queue(qf, 0u32)
+
+    let sw = dev.create_swapchain(surf, min_imgs, chosen_fmt, chosen_cs, w, h, chosen_pm, caps.currentTransform)?
+    defer dev.destroy_swapchain(sw)
+    let imgs = dev.swapchain_images(sw)?
+
+    let cpool = dev.create_command_pool(qf)?
+    let cmd = dev.alloc_command_buffer(cpool)?
+    let img_avail = dev.create_binary_semaphore()?
+    let render_dones = Vec.new<Semaphore>()
+    for _ in 0u64..imgs.len() {
+        render_dones.push(dev.create_binary_semaphore()?)
+    }
+    let fence = dev.create_fence(true)?
+
+    // Track swapchain images for layout validation
+    for img in imgs {
+        dev.val.track_image(img.handle, w, h, 1u32, chosen_fmt, img.usage, VK_IMAGE_LAYOUT_UNDEFINED)
+    }
+
+    let frames: u32 = 10u32
+    let t0 = std.perf.now_ns()
+    for f in 0u32..frames {
+        dev.wait_fence(fence, 2000000000u64)?
+        dev.reset_fence(fence)?
+        let idx = dev.acquire_next_image(sw, 2000000000u64, img_avail, Fence { handle: 0u64 })?
+        let img = imgs[idx.to_u64()]
+        let render_done = render_dones[idx.to_u64()]
+        let rec = cmd.begin(mut dev, VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT)?
+        rec.image_barrier(img, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0u32, VK_ACCESS_TRANSFER_WRITE_BIT)?
+        let sc = CScratch.new()
+        let col = sc.put(vk_clear_color_f32(f.to_f32() / 10.0f32, 0.25f32, 0.65f32, 1.0f32))
+        let range = sc.put(VkImageSubresourceRange { aspectMask: VK_IMAGE_ASPECT_COLOR_BIT, baseMipLevel: 0u32, levelCount: 1u32, baseArrayLayer: 0u32, layerCount: 1u32 })
+        VkIcdDispatch.vkCmdClearColorImage(rec.disp.vkCmdClearColorImage, rec.cmd, img.handle, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, col, 1u32, range)
+        sc.free_all()
+        rec.image_barrier(img, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, VK_ACCESS_TRANSFER_WRITE_BIT, 0u32)?
+        let _ = rec.end(mut dev)?
+        queue.submit_with_sems(dev, cmd, img_avail, VK_PIPELINE_STAGE_TRANSFER_BIT, render_done, fence)?
+        let _ = queue.present(dev, sw, idx, render_done)?
+    }
+    let dt_ms = (std.perf.now_ns() - t0).to_f64() / 1000000.0
+    dev.wait_idle()?
+    dev.destroy_fence(fence)
+    for sem in render_dones {
+        dev.destroy_semaphore(sem)
+    }
+    dev.destroy_semaphore(img_avail)
+    VkIcdDispatch.vkDestroyCommandPool(dev.disp.vkDestroyCommandPool, dev.handle, cpool.handle, 0u64)
+
+    let _ = try {
+        std.sys.Stdio.write_out("WAYLAND_BLOOD: GPU=${gpu.name} wl_support=$wl_ok surf_ok=$surf_ok swapchain=${w}x${h} images=${imgs.len()} fmt=$chosen_fmt present_mode=$chosen_pm frames=$frames total_ms=${dt_ms.to_u64()}\n")?
+    } catch { std.sys.IoError { .. } => () }
+    0u8
+}

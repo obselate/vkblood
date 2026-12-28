@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  VULKAN_DOCS_TAG: v1.4.363
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+    name: verify (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools, Khronos VVL, Mesa llvmpipe, and WSI headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            curl clang gcc g++ binutils \
+            vulkan-validationlayers vulkan-tools mesa-vulkan-drivers \
+            libwayland-dev libxcb1-dev libx11-dev libxrandr-dev
+
+      - name: Fetch pinned Khronos Vulkan-Docs registry XML
+        run: |
+          mkdir -p registry
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/${VULKAN_DOCS_TAG}/xml/vk.xml" -o registry/vk.xml
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/${VULKAN_DOCS_TAG}/xml/video.xml" -o registry/video.xml
+
+      - name: Install Blood toolchain
+        run: |
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors https://blood-lang.org/install.sh | sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Run verification suite with chained Khronos VVL
+        env:
+          CI_HEADLESS: "1"
+          VK_XML: registry/vk.xml
+          VIDEO_XML: registry/video.xml
+        run: blood run tools/xtask.blood -- check
+
+      - name: Verify generated files are committed and deterministic
+        run: git diff --exit-code src/ asm_trampolines/

@@ -1,0 +1,1341 @@
+namespace blood_vulkan
+
+@derive(Copy) pub struct Buffer { pub handle: u64, pub size: u64, pub usage: u32 }
+@derive(Copy) pub struct DeviceMemory { pub handle: u64, pub size: u64 }
+@derive(Copy) pub struct Image { pub handle: u64, pub width: u32, pub height: u32, pub format: u32, pub usage: u32 }
+@derive(Copy) pub struct ImageView { pub handle: u64 }
+@derive(Copy) pub struct RenderPass { pub handle: u64 }
+@derive(Copy) pub struct Framebuffer { pub handle: u64 }
+@derive(Copy) pub struct ShaderModule { pub handle: u64 }
+@derive(Copy) pub struct PipelineLayout { pub handle: u64 }
+@derive(Copy) pub struct Pipeline { pub handle: u64 }
+@derive(Copy) pub struct DescriptorSetLayout { pub handle: u64 }
+@derive(Copy) pub struct DescriptorPool { pub handle: u64 }
+@derive(Copy) pub struct DescriptorSet { pub handle: u64 }
+@derive(Copy) pub struct CommandPool { pub handle: u64 }
+@derive(Copy) pub struct CommandBuffer { pub handle: u64 }
+@derive(Copy) pub struct Fence { pub handle: u64 }
+@derive(Copy) pub struct Semaphore { pub handle: u64 }
+@derive(Copy) pub struct Surface { pub handle: u64, pub icd_index: u64 }
+@derive(Copy) pub struct Swapchain { pub handle: u64, pub format: u32, pub width: u32, pub height: u32 }
+@derive(Copy) pub struct Queue { pub handle: u64, pub family: u32 }
+
+@repr(C) @derive(Copy)
+pub struct VkIcdSurfaceWayland {
+    pub platform: u32 = 1u32
+    pub _pad: u32 = 0u32
+    pub display: u64 = 0u64
+    pub surface: u64 = 0u64
+}
+
+pub struct Device {
+    pub handle: u64
+    pub gpu: GpuInfo
+    pub disp: VkDeviceDispatch
+    pub val: ValidationState
+}
+
+pub struct CommandRecorder {
+    pub cmd: u64
+    pub disp: VkDeviceDispatch
+    pub val: ValidationState
+    pub used_resources: Vec<u64>
+}
+
+pub struct RenderPassRecorder {
+    pub cmd: u64
+    pub disp: VkDeviceDispatch
+    pub dynamic: bool
+}
+
+priv fn check_vk(rc: i32, op: str) fails { VkError } {
+    if rc != VK_SUCCESS {
+        fail VkError.VkFailure { code: rc, op: op.clone() }
+    }
+}
+
+pub fn Device.create(loader: VkLoader, gpu_idx: u64, queue_family: u32, mode: ValidationMode) -> Device needs { CLibMem, VkIcdDispatch, std.mem.Arena, std.Unsafe } fails { VkError } {
+    let empty = Vec.new<str>()
+    Device.create_with_extensions(loader, gpu_idx, queue_family, mode, empty.view_of())?
+}
+
+pub fn Device.create_with_extensions(loader: VkLoader, gpu_idx: u64, queue_family: u32, mode: ValidationMode, extensions: [str]) -> Device needs { CLibMem, VkIcdDispatch, std.mem.Arena, std.Unsafe } fails { VkError } {
+    let gpu = loader.gpus[gpu_idx].clone()
+    let icd = loader.icds[gpu.icd_index]
+    let val = ValidationState.new(mode, gpu.props.limits, gpu.mem_props.memoryTypeCount, gpu.queue_families.len().to_u32())
+    val.check_queue_family(queue_family)?
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let prio = sc.put<f32>(1.0f32)
+    let qci = VkDeviceQueueCreateInfo {
+        sType: VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        queueFamilyIndex: queue_family,
+        queueCount: 1u32,
+        pQueuePriorities: prio,
+    }
+    let ext_ptrs = Vec.new<u64>()
+    for ext in extensions {
+        ext_ptrs.push(sc.put_cstr(ext))
+    }
+    let ext_arr_p = sc.put_slice(ext_ptrs.view_of())
+    let qci_p = sc.put(qci)
+    let dci = VkDeviceCreateInfo {
+        sType: VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        queueCreateInfoCount: 1u32,
+        pQueueCreateInfos: qci_p,
+        enabledLayerCount: 0u32,
+        ppEnabledLayerNames: 0u64,
+        enabledExtensionCount: ext_ptrs.len().to_u32(),
+        ppEnabledExtensionNames: ext_arr_p,
+        pEnabledFeatures: 0u64,
+    }
+    let dci_p = sc.put(dci)
+    let dev_out = sc.alloc(8u64)
+    let rc = VkIcdDispatch.vkCreateDevice(icd.inst_disp.vkCreateDevice, gpu.handle, dci_p, 0u64, dev_out)
+    check_vk(rc, "vkCreateDevice")?
+    let dev_h = std.ffi.Ptr.from_raw<u64>(dev_out).read()
+    let gdpa = icd.inst_disp.vkGetDeviceProcAddr
+    let disp = VkDeviceDispatch.load(if gdpa != 0u64 { gdpa } else { icd.gipa_fp }, dev_h)
+    Device { handle: dev_h, gpu, disp, val }
+}
+
+pub fn Device.get_queue(d: Device, family: u32, index: u32) -> Queue needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let out_p = sc.alloc(8u64)
+    VkIcdDispatch.vkGetDeviceQueue(d.disp.vkGetDeviceQueue, d.handle, family, index, out_p)
+    Queue { handle: std.ffi.Ptr.from_raw<u64>(out_p).read(), family }
+}
+
+pub fn Device.wait_idle(mut d: Device) needs { VkIcdDispatch } fails { VkError } {
+    check_vk(VkIcdDispatch.vkDeviceWaitIdle(d.disp.vkDeviceWaitIdle, d.handle), "vkDeviceWaitIdle")?
+    d.val.mark_all_idle()
+}
+
+pub fn Device.destroy(mut d: Device) needs { VkIcdDispatch } {
+    if d.handle != 0u64 {
+        let _ = VkIcdDispatch.vkDeviceWaitIdle(d.disp.vkDeviceWaitIdle, d.handle)
+        VkIcdDispatch.vkDestroyDevice(d.disp.vkDestroyDevice, d.handle, 0u64)
+        d.handle = 0u64
+        d.val.mark_all_idle()
+    }
+}
+
+pub fn Device.create_buffer(mut d: Device, size: u64, usage: u32) -> Buffer needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    d.val.check_buffer_create(size, usage)?
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ci = VkBufferCreateInfo {
+        sType: VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        size,
+        usage,
+        sharingMode: VK_SHARING_MODE_EXCLUSIVE,
+        queueFamilyIndexCount: 0u32,
+        pQueueFamilyIndices: 0u64,
+    }
+    if d.val.is_full() { d.val.check_stateless(validate_VkBufferCreateInfo(ci))? }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateBuffer(d.disp.vkCreateBuffer, d.handle, sc.put(ci), 0u64, out_p), "vkCreateBuffer")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_buffer(h, size, usage)
+    Buffer { handle: h, size, usage }
+}
+
+pub fn Device.buffer_mem_reqs(d: Device, buf: Buffer) -> VkMemoryRequirements needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let p = sc.alloc(std.mem.size_of<VkMemoryRequirements>())
+    VkIcdDispatch.vkGetBufferMemoryRequirements(d.disp.vkGetBufferMemoryRequirements, d.handle, buf.handle, p)
+    std.ffi.Ptr.from_raw<VkMemoryRequirements>(p).read()
+}
+
+pub fn Device.alloc_memory(mut d: Device, size: u64, mem_type_index: u32) -> DeviceMemory needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    d.val.check_memory_alloc(mem_type_index, size)?
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ai = VkMemoryAllocateInfo {
+        sType: VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
+        pNext: 0u64,
+        allocationSize: size,
+        memoryTypeIndex: mem_type_index,
+    }
+    if d.val.is_full() { d.val.check_stateless(validate_VkMemoryAllocateInfo(ai))? }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkAllocateMemory(d.disp.vkAllocateMemory, d.handle, sc.put(ai), 0u64, out_p), "vkAllocateMemory")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_memory(h, size)
+    DeviceMemory { handle: h, size }
+}
+
+pub fn Device.bind_buffer_memory(mut d: Device, buf: Buffer, mem: DeviceMemory, offset: u64) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let req = d.buffer_mem_reqs(buf)
+    d.val.check_bind_alignment(offset, req.alignment)?
+    d.val.check_and_track_bind(mem.handle, buf.handle, offset, req.size)?
+    check_vk(VkIcdDispatch.vkBindBufferMemory(d.disp.vkBindBufferMemory, d.handle, buf.handle, mem.handle, offset), "vkBindBufferMemory")?
+}
+
+pub fn Device.map_memory(d: Device, mem: DeviceMemory, offset: u64, size: u64) -> u64 needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkMapMemory(d.disp.vkMapMemory, d.handle, mem.handle, offset, size, 0u32, out_p), "vkMapMemory")?
+    std.ffi.Ptr.from_raw<u64>(out_p).read()
+}
+
+pub fn Device.unmap_memory(d: Device, mem: DeviceMemory) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkUnmapMemory(d.disp.vkUnmapMemory, d.handle, mem.handle)
+}
+
+pub fn Device.destroy_buffer(mut d: Device, buf: Buffer) needs { VkIcdDispatch } fails { VkError } {
+    d.val.untrack_buffer(buf.handle)?
+    VkIcdDispatch.vkDestroyBuffer(d.disp.vkDestroyBuffer, d.handle, buf.handle, 0u64)
+}
+
+pub fn Device.free_memory(d: Device, mem: DeviceMemory) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkFreeMemory(d.disp.vkFreeMemory, d.handle, mem.handle, 0u64)
+}
+
+pub fn Device.create_image_2d(mut d: Device, width: u32, height: u32, format: u32, tiling: u32, usage: u32) -> Image needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    d.val.check_image_create(width, height, 1u32, usage)?
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ci = VkImageCreateInfo {
+        sType: VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        imageType: VK_IMAGE_TYPE_2D,
+        format,
+        extent: VkExtent3D { width, height, depth: 1u32 },
+        mipLevels: 1u32,
+        arrayLayers: 1u32,
+        samples: VK_SAMPLE_COUNT_1_BIT,
+        tiling,
+        usage,
+        sharingMode: VK_SHARING_MODE_EXCLUSIVE,
+        queueFamilyIndexCount: 0u32,
+        pQueueFamilyIndices: 0u64,
+        initialLayout: VK_IMAGE_LAYOUT_UNDEFINED,
+    }
+    if d.val.is_full() { d.val.check_stateless(validate_VkImageCreateInfo(ci))? }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateImage(d.disp.vkCreateImage, d.handle, sc.put(ci), 0u64, out_p), "vkCreateImage")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_image(h, width, height, 1u32, format, usage, VK_IMAGE_LAYOUT_UNDEFINED)
+    Image { handle: h, width, height, format, usage }
+}
+
+pub fn Device.image_mem_reqs(d: Device, img: Image) -> VkMemoryRequirements needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let p = sc.alloc(std.mem.size_of<VkMemoryRequirements>())
+    VkIcdDispatch.vkGetImageMemoryRequirements(d.disp.vkGetImageMemoryRequirements, d.handle, img.handle, p)
+    std.ffi.Ptr.from_raw<VkMemoryRequirements>(p).read()
+}
+
+pub fn Device.bind_image_memory(mut d: Device, img: Image, mem: DeviceMemory, offset: u64) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let req = d.image_mem_reqs(img)
+    d.val.check_and_track_bind(mem.handle, img.handle, offset, req.size)?
+    check_vk(VkIcdDispatch.vkBindImageMemory(d.disp.vkBindImageMemory, d.handle, img.handle, mem.handle, offset), "vkBindImageMemory")?
+}
+
+pub fn Device.destroy_image(mut d: Device, img: Image) needs { VkIcdDispatch } fails { VkError } {
+    d.val.untrack_image(img.handle)?
+    VkIcdDispatch.vkDestroyImage(d.disp.vkDestroyImage, d.handle, img.handle, 0u64)
+}
+
+pub fn Device.create_image_view_2d(mut d: Device, img: Image, aspect: u32) -> ImageView needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ci = VkImageViewCreateInfo {
+        sType: VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        image: img.handle,
+        viewType: VK_IMAGE_VIEW_TYPE_2D,
+        format: img.format,
+        components: VkComponentMapping { r: 0u32, g: 0u32, b: 0u32, a: 0u32 },
+        subresourceRange: VkImageSubresourceRange {
+            aspectMask: aspect,
+            baseMipLevel: 0u32,
+            levelCount: 1u32,
+            baseArrayLayer: 0u32,
+            layerCount: 1u32,
+        },
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateImageView(d.disp.vkCreateImageView, d.handle, sc.put(ci), 0u64, out_p), "vkCreateImageView")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_image_view(h, img.handle, img.format, aspect, img.width, img.height)
+    ImageView { handle: h }
+}
+
+pub fn Device.destroy_image_view(d: Device, view: ImageView) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkDestroyImageView(d.disp.vkDestroyImageView, d.handle, view.handle, 0u64)
+}
+
+pub fn Device.create_shader_module(mut d: Device, spv_bytes: [u8]) -> ShaderModule needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    if spv_bytes.len() == 0u64 || (spv_bytes.len() % 4u64) != 0u64 {
+        fail VkError.InvalidArg { msg: "SPIR-V byte length must be nonzero multiple of 4" }
+    }
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let code_p = sc.put_bytes(spv_bytes)
+    let ci = VkShaderModuleCreateInfo {
+        sType: VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        codeSize: spv_bytes.len(),
+        pCode: code_p,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateShaderModule(d.disp.vkCreateShaderModule, d.handle, sc.put(ci), 0u64, out_p), "vkCreateShaderModule")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_shader(h, spv_bytes)?
+    ShaderModule { handle: h }
+}
+
+pub fn Device.destroy_shader_module(d: Device, sm: ShaderModule) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkDestroyShaderModule(d.disp.vkDestroyShaderModule, d.handle, sm.handle, 0u64)
+}
+
+pub fn Device.create_descriptor_set_layout(mut d: Device, bindings: [VkDescriptorSetLayoutBinding]) -> DescriptorSetLayout needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let bp = sc.put_slice(bindings)
+    let ci = VkDescriptorSetLayoutCreateInfo {
+        sType: VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        bindingCount: bindings.len().to_u32(),
+        pBindings: bp,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateDescriptorSetLayout(d.disp.vkCreateDescriptorSetLayout, d.handle, sc.put(ci), 0u64, out_p), "vkCreateDescriptorSetLayout")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_descriptor_set_layout(h, bindings)
+    DescriptorSetLayout { handle: h }
+}
+
+pub fn Device.create_descriptor_pool(mut d: Device, max_sets: u32, pool_sizes: [VkDescriptorPoolSize]) -> DescriptorPool needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let pp = sc.put_slice(pool_sizes)
+    let ci = VkDescriptorPoolCreateInfo {
+        sType: VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        maxSets: max_sets,
+        poolSizeCount: pool_sizes.len().to_u32(),
+        pPoolSizes: pp,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateDescriptorPool(d.disp.vkCreateDescriptorPool, d.handle, sc.put(ci), 0u64, out_p), "vkCreateDescriptorPool")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_descriptor_pool(h)
+    DescriptorPool { handle: h }
+}
+
+pub fn Device.destroy_descriptor_pool(mut d: Device, pool: DescriptorPool) needs { VkIcdDispatch } {
+    d.val.untrack_descriptor_pool(pool.handle)
+    VkIcdDispatch.vkDestroyDescriptorPool(d.disp.vkDestroyDescriptorPool, d.handle, pool.handle, 0u64)
+}
+
+pub fn Device.alloc_descriptor_set(mut d: Device, pool: DescriptorPool, layout: DescriptorSetLayout) -> DescriptorSet needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let lp = sc.put<u64>(layout.handle)
+    let ai = VkDescriptorSetAllocateInfo {
+        sType: VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
+        pNext: 0u64,
+        descriptorPool: pool.handle,
+        descriptorSetCount: 1u32,
+        pSetLayouts: lp,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkAllocateDescriptorSets(d.disp.vkAllocateDescriptorSets, d.handle, sc.put(ai), out_p), "vkAllocateDescriptorSets")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_descriptor_set(h, pool.handle)
+    DescriptorSet { handle: h }
+}
+
+pub fn Device.write_storage_buffer_descriptor(mut d: Device, set: DescriptorSet, binding: u32, buf: Buffer, offset: u64, range: u64) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    d.val.check_descriptor_set_valid(set.handle)?
+    d.val.check_buffer_usage(buf.handle, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "write_storage_buffer_descriptor")?
+    d.val.check_descriptor_buffer_offset(offset, true)?
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let bi = VkDescriptorBufferInfo { buffer: buf.handle, offset, range }
+    let w = VkWriteDescriptorSet {
+        sType: VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+        pNext: 0u64,
+        dstSet: set.handle,
+        dstBinding: binding,
+        dstArrayElement: 0u32,
+        descriptorCount: 1u32,
+        descriptorType: VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+        pImageInfo: 0u64,
+        pBufferInfo: sc.put(bi),
+        pTexelBufferView: 0u64,
+    }
+    VkIcdDispatch.vkUpdateDescriptorSets(d.disp.vkUpdateDescriptorSets, d.handle, 1u32, sc.put(w), 0u32, 0u64)
+}
+
+pub fn Device.create_pipeline_layout(mut d: Device, set_layouts: [u64], push_ranges: [VkPushConstantRange]) -> PipelineLayout needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let slp = sc.put_slice(set_layouts)
+    let prp = sc.put_slice(push_ranges)
+    let ci = VkPipelineLayoutCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        setLayoutCount: set_layouts.len().to_u32(),
+        pSetLayouts: slp,
+        pushConstantRangeCount: push_ranges.len().to_u32(),
+        pPushConstantRanges: prp,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreatePipelineLayout(d.disp.vkCreatePipelineLayout, d.handle, sc.put(ci), 0u64, out_p), "vkCreatePipelineLayout")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_pipeline_layout(h, set_layouts, push_ranges)
+    PipelineLayout { handle: h }
+}
+
+pub fn Device.create_compute_pipeline(mut d: Device, layout: PipelineLayout, shader: ShaderModule, entry: str) -> Pipeline needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    d.val.check_compute_pipeline(layout.handle, shader.handle, entry)?
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ep = sc.put_cstr(entry)
+    let stage = VkPipelineShaderStageCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        stage: VK_SHADER_STAGE_COMPUTE_BIT,
+        module: shader.handle,
+        pName: ep,
+        pSpecializationInfo: 0u64,
+    }
+    let ci = VkComputePipelineCreateInfo {
+        sType: VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        stage,
+        layout: layout.handle,
+        basePipelineHandle: 0u64,
+        basePipelineIndex: -1i32,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateComputePipelines(d.disp.vkCreateComputePipelines, d.handle, 0u64, 1u32, sc.put(ci), 0u64, out_p), "vkCreateComputePipelines")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_pipeline(h, layout.handle)
+    Pipeline { handle: h }
+}
+
+pub fn Device.create_render_pass_color_depth(mut d: Device, color_fmt: u32, depth_fmt: u32, final_color_layout: u32) -> RenderPass needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let atts = Vec.new<VkAttachmentDescription>()
+    atts.push(VkAttachmentDescription {
+        flags: 0u32,
+        format: color_fmt,
+        samples: VK_SAMPLE_COUNT_1_BIT,
+        loadOp: VK_ATTACHMENT_LOAD_OP_CLEAR,
+        storeOp: VK_ATTACHMENT_STORE_OP_STORE,
+        stencilLoadOp: VK_ATTACHMENT_LOAD_OP_DONT_CARE,
+        stencilStoreOp: VK_ATTACHMENT_STORE_OP_DONT_CARE,
+        initialLayout: VK_IMAGE_LAYOUT_UNDEFINED,
+        finalLayout: final_color_layout,
+    })
+    atts.push(VkAttachmentDescription {
+        flags: 0u32,
+        format: depth_fmt,
+        samples: VK_SAMPLE_COUNT_1_BIT,
+        loadOp: VK_ATTACHMENT_LOAD_OP_CLEAR,
+        storeOp: VK_ATTACHMENT_STORE_OP_DONT_CARE,
+        stencilLoadOp: VK_ATTACHMENT_LOAD_OP_DONT_CARE,
+        stencilStoreOp: VK_ATTACHMENT_STORE_OP_DONT_CARE,
+        initialLayout: VK_IMAGE_LAYOUT_UNDEFINED,
+        finalLayout: VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
+    })
+    let color_ref = VkAttachmentReference { attachment: 0u32, layout: VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL }
+    let depth_ref = VkAttachmentReference { attachment: 1u32, layout: VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL }
+    let subpass = VkSubpassDescription {
+        flags: 0u32,
+        pipelineBindPoint: VK_PIPELINE_BIND_POINT_GRAPHICS,
+        inputAttachmentCount: 0u32,
+        pInputAttachments: 0u64,
+        colorAttachmentCount: 1u32,
+        pColorAttachments: sc.put(color_ref),
+        pResolveAttachments: 0u64,
+        pDepthStencilAttachment: sc.put(depth_ref),
+        preserveAttachmentCount: 0u32,
+        pPreserveAttachments: 0u64,
+    }
+    let dep = VkSubpassDependency {
+        srcSubpass: 0u32,
+        dstSubpass: VK_SUBPASS_EXTERNAL,
+        srcStageMask: VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+        dstStageMask: VK_PIPELINE_STAGE_TRANSFER_BIT,
+        srcAccessMask: VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+        dstAccessMask: VK_ACCESS_TRANSFER_READ_BIT,
+        dependencyFlags: 0u32,
+    }
+    let ci = VkRenderPassCreateInfo {
+        sType: VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        attachmentCount: 2u32,
+        pAttachments: sc.put_slice(atts.view_of()),
+        subpassCount: 1u32,
+        pSubpasses: sc.put(subpass),
+        dependencyCount: 1u32,
+        pDependencies: sc.put(dep),
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateRenderPass(d.disp.vkCreateRenderPass, d.handle, sc.put(ci), 0u64, out_p), "vkCreateRenderPass")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_render_pass(h, color_fmt, depth_fmt, VK_SAMPLE_COUNT_1_BIT)
+    RenderPass { handle: h }
+}
+
+pub fn Device.create_framebuffer(mut d: Device, rp: RenderPass, attachments: [u64], width: u32, height: u32) -> Framebuffer needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let cv = if attachments.len() > 0u64 { attachments[0] } else { 0u64 }
+    let dv = if attachments.len() > 1u64 { attachments[1] } else { 0u64 }
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ci = VkFramebufferCreateInfo {
+        sType: VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+        pNext: 0u64,
+        flags: 0u32,
+        renderPass: rp.handle,
+        attachmentCount: attachments.len().to_u32(),
+        pAttachments: sc.put_slice(attachments),
+        width,
+        height,
+        layers: 1u32,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateFramebuffer(d.disp.vkCreateFramebuffer, d.handle, sc.put(ci), 0u64, out_p), "vkCreateFramebuffer")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.check_and_track_framebuffer(h, rp.handle, cv, dv, width, height)?
+    Framebuffer { handle: h }
+}
+
+pub fn Device.create_graphics_pipeline(
+    mut d: Device,
+    layout: PipelineLayout,
+    rp: RenderPass,
+    vert: ShaderModule,
+    frag: ShaderModule,
+    bindings: [VkVertexInputBindingDescription],
+    attrs: [VkVertexInputAttributeDescription],
+    width: u32,
+    height: u32,
+    depth_test: bool,
+    cull_mode: u32,
+) -> Pipeline needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    d.val.check_graphics_pipeline(layout.handle, vert.handle, frag.handle, "main", attrs)?
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ep = sc.put_cstr("main")
+    let stages = Vec.new<VkPipelineShaderStageCreateInfo>()
+    stages.push(VkPipelineShaderStageCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+        pNext: 0u64, flags: 0u32, stage: VK_SHADER_STAGE_VERTEX_BIT,
+        module: vert.handle, pName: ep, pSpecializationInfo: 0u64,
+    })
+    stages.push(VkPipelineShaderStageCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+        pNext: 0u64, flags: 0u32, stage: VK_SHADER_STAGE_FRAGMENT_BIT,
+        module: frag.handle, pName: ep, pSpecializationInfo: 0u64,
+    })
+    let vi = VkPipelineVertexInputStateCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+        pNext: 0u64, flags: 0u32,
+        vertexBindingDescriptionCount: bindings.len().to_u32(),
+        pVertexBindingDescriptions: sc.put_slice(bindings),
+        vertexAttributeDescriptionCount: attrs.len().to_u32(),
+        pVertexAttributeDescriptions: sc.put_slice(attrs),
+    }
+    let ia = VkPipelineInputAssemblyStateCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
+        pNext: 0u64, flags: 0u32,
+        topology: VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,
+        primitiveRestartEnable: 0u32,
+    }
+    let vp = VkViewport { x: 0.0f32, y: 0.0f32, width: width.to_f32(), height: height.to_f32(), minDepth: 0.0f32, maxDepth: 1.0f32 }
+    let scis = VkRect2D { offset: VkOffset2D { x: 0i32, y: 0i32 }, extent: VkExtent2D { width, height } }
+    let vps = VkPipelineViewportStateCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
+        pNext: 0u64, flags: 0u32,
+        viewportCount: 1u32, pViewports: sc.put(vp),
+        scissorCount: 1u32, pScissors: sc.put(scis),
+    }
+    let rast = VkPipelineRasterizationStateCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
+        pNext: 0u64, flags: 0u32, depthClampEnable: 0u32, rasterizerDiscardEnable: 0u32,
+        polygonMode: VK_POLYGON_MODE_FILL, cullMode: cull_mode,
+        frontFace: VK_FRONT_FACE_COUNTER_CLOCKWISE,
+        depthBiasEnable: 0u32, depthBiasConstantFactor: 0.0f32, depthBiasClamp: 0.0f32, depthBiasSlopeFactor: 0.0f32,
+        lineWidth: 1.0f32,
+    }
+    let ms = VkPipelineMultisampleStateCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
+        pNext: 0u64, flags: 0u32,
+        rasterizationSamples: VK_SAMPLE_COUNT_1_BIT,
+        sampleShadingEnable: 0u32, minSampleShading: 0.0f32, pSampleMask: 0u64,
+        alphaToCoverageEnable: 0u32, alphaToOneEnable: 0u32,
+    }
+    let ds = VkPipelineDepthStencilStateCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
+        pNext: 0u64, flags: 0u32,
+        depthTestEnable: if depth_test { 1u32 } else { 0u32 },
+        depthWriteEnable: if depth_test { 1u32 } else { 0u32 },
+        depthCompareOp: VK_COMPARE_OP_LESS,
+        depthBoundsTestEnable: 0u32, stencilTestEnable: 0u32,
+        front: VkStencilOpState.zero(), back: VkStencilOpState.zero(),
+        minDepthBounds: 0.0f32, maxDepthBounds: 1.0f32,
+    }
+    let cb_att = VkPipelineColorBlendAttachmentState {
+        blendEnable: 0u32,
+        srcColorBlendFactor: 0u32, dstColorBlendFactor: 0u32, colorBlendOp: 0u32,
+        srcAlphaBlendFactor: 0u32, dstAlphaBlendFactor: 0u32, alphaBlendOp: 0u32,
+        colorWriteMask: 0xFu32,
+    }
+    let cb = VkPipelineColorBlendStateCreateInfo {
+        sType: VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
+        pNext: 0u64, flags: 0u32, logicOpEnable: 0u32, logicOp: 0u32,
+        attachmentCount: 1u32, pAttachments: sc.put(cb_att),
+        blendConstants: [0.0f32; 4],
+    }
+    let gpci = VkGraphicsPipelineCreateInfo {
+        sType: VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
+        pNext: 0u64, flags: 0u32,
+        stageCount: 2u32, pStages: sc.put_slice(stages.view_of()),
+        pVertexInputState: sc.put(vi),
+        pInputAssemblyState: sc.put(ia),
+        pTessellationState: 0u64,
+        pViewportState: sc.put(vps),
+        pRasterizationState: sc.put(rast),
+        pMultisampleState: sc.put(ms),
+        pDepthStencilState: sc.put(ds),
+        pColorBlendState: sc.put(cb),
+        pDynamicState: 0u64,
+        layout: layout.handle,
+        renderPass: rp.handle,
+        subpass: 0u32,
+        basePipelineHandle: 0u64,
+        basePipelineIndex: -1i32,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateGraphicsPipelines(d.disp.vkCreateGraphicsPipelines, d.handle, 0u64, 1u32, sc.put(gpci), 0u64, out_p), "vkCreateGraphicsPipelines")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_pipeline(h, layout.handle)
+    Pipeline { handle: h }
+}
+
+pub fn Device.create_command_pool(mut d: Device, queue_family: u32) -> CommandPool needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    d.val.check_queue_family(queue_family)?
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ci = VkCommandPoolCreateInfo {
+        sType: VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
+        pNext: 0u64,
+        flags: VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
+        queueFamilyIndex: queue_family,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateCommandPool(d.disp.vkCreateCommandPool, d.handle, sc.put(ci), 0u64, out_p), "vkCreateCommandPool")?
+    CommandPool { handle: std.ffi.Ptr.from_raw<u64>(out_p).read() }
+}
+
+pub fn Device.alloc_command_buffer(mut d: Device, pool: CommandPool) -> CommandBuffer needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ai = VkCommandBufferAllocateInfo {
+        sType: VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+        pNext: 0u64,
+        commandPool: pool.handle,
+        level: VK_COMMAND_BUFFER_LEVEL_PRIMARY,
+        commandBufferCount: 1u32,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkAllocateCommandBuffers(d.disp.vkAllocateCommandBuffers, d.handle, sc.put(ai), out_p), "vkAllocateCommandBuffers")?
+    let h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    d.val.track_cmd_buffer(h, 0u8)
+    CommandBuffer { handle: h }
+}
+
+pub fn Device.create_fence(d: Device, signaled: bool) -> Fence needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ci = VkFenceCreateInfo {
+        sType: VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
+        pNext: 0u64,
+        flags: if signaled { VK_FENCE_CREATE_SIGNALED_BIT } else { 0u32 },
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateFence(d.disp.vkCreateFence, d.handle, sc.put(ci), 0u64, out_p), "vkCreateFence")?
+    Fence { handle: std.ffi.Ptr.from_raw<u64>(out_p).read() }
+}
+
+pub fn Device.reset_fence(d: Device, fence: Fence) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    check_vk(VkIcdDispatch.vkResetFences(d.disp.vkResetFences, d.handle, 1u32, sc.put<u64>(fence.handle)), "vkResetFences")?
+}
+
+pub fn Device.wait_fence(mut d: Device, fence: Fence, timeout_ns: u64) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    check_vk(VkIcdDispatch.vkWaitForFences(d.disp.vkWaitForFences, d.handle, 1u32, sc.put<u64>(fence.handle), 1u32, timeout_ns), "vkWaitForFences")?
+    d.val.mark_fence_signaled(fence.handle)
+}
+
+pub fn Device.create_timeline_semaphore(d: Device, initial: u64) -> Semaphore needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let type_info = VkSemaphoreTypeCreateInfo {
+        sType: VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO,
+        pNext: 0u64,
+        semaphoreType: VK_SEMAPHORE_TYPE_TIMELINE,
+        initialValue: initial,
+    }
+    let ci = VkSemaphoreCreateInfo {
+        sType: VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
+        pNext: sc.put(type_info),
+        flags: 0u32,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateSemaphore(d.disp.vkCreateSemaphore, d.handle, sc.put(ci), 0u64, out_p), "vkCreateSemaphore")?
+    Semaphore { handle: std.ffi.Ptr.from_raw<u64>(out_p).read() }
+}
+
+pub fn CommandBuffer.begin(cb: CommandBuffer, mut d: Device, flags: u32) -> CommandRecorder needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let bi = VkCommandBufferBeginInfo {
+        sType: VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
+        pNext: 0u64,
+        flags,
+        pInheritanceInfo: 0u64,
+    }
+    if d.val.is_full() { d.val.check_stateless(validate_VkCommandBufferBeginInfo(bi))? }
+    check_vk(VkIcdDispatch.vkBeginCommandBuffer(d.disp.vkBeginCommandBuffer, cb.handle, sc.put(bi)), "vkBeginCommandBuffer")?
+    let val = std.mem.replace(mut d.val, ValidationState.new(ValidationMode.Off, d.gpu.props.limits, d.gpu.mem_props.memoryTypeCount, d.gpu.queue_families.len().to_u32()))
+    CommandRecorder { cmd: cb.handle, disp: d.disp, val, used_resources: Vec.new<u64>() }
+}
+
+pub fn CommandRecorder.end(move r: CommandRecorder, mut d: Device) -> Vec<u64> needs { VkIcdDispatch } fails { VkError } {
+    d.val = r.val
+    check_vk(VkIcdDispatch.vkEndCommandBuffer(r.disp.vkEndCommandBuffer, r.cmd), "vkEndCommandBuffer")?
+    r.used_resources
+}
+
+pub fn CommandRecorder.bind_compute_pipeline(r: CommandRecorder, p: Pipeline) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkCmdBindPipeline(r.disp.vkCmdBindPipeline, r.cmd, VK_PIPELINE_BIND_POINT_COMPUTE, p.handle)
+}
+
+pub fn CommandRecorder.bind_compute_descriptor_set(r: CommandRecorder, layout: PipelineLayout, set: DescriptorSet, set_p: u64) needs { VkIcdDispatch } {
+    let _ = set
+    VkIcdDispatch.vkCmdBindDescriptorSets(r.disp.vkCmdBindDescriptorSets, r.cmd, VK_PIPELINE_BIND_POINT_COMPUTE, layout.handle, 0u32, 1u32, set_p, 0u32, 0u64)
+}
+
+pub fn CommandRecorder.dispatch(mut r: CommandRecorder, gx: u32, gy: u32, gz: u32) needs { VkIcdDispatch } fails { VkError } {
+    r.val.check_dispatch(gx, gy, gz)?
+    VkIcdDispatch.vkCmdDispatch(r.disp.vkCmdDispatch, r.cmd, gx, gy, gz)
+}
+
+pub fn CommandRecorder.memory_barrier(r: CommandRecorder, src_stage: u32, dst_stage: u32, src_access: u32, dst_access: u32) needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let mb = VkMemoryBarrier {
+        sType: VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+        pNext: 0u64,
+        srcAccessMask: src_access,
+        dstAccessMask: dst_access,
+    }
+    VkIcdDispatch.vkCmdPipelineBarrier(r.disp.vkCmdPipelineBarrier, r.cmd, src_stage, dst_stage, 0u32, 1u32, sc.put(mb), 0u32, 0u64, 0u32, 0u64)
+}
+
+pub fn CommandRecorder.image_barrier(
+    mut r: CommandRecorder,
+    img: Image,
+    aspect: u32,
+    old_layout: u32,
+    new_layout: u32,
+    src_stage: u32,
+    dst_stage: u32,
+    src_access: u32,
+    dst_access: u32,
+) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    r.val.transition_image_layout(img.handle, old_layout, new_layout)?
+    if r.val.check_enabled() { r.used_resources.push(img.handle) }
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ib = VkImageMemoryBarrier {
+        sType: VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+        pNext: 0u64,
+        srcAccessMask: src_access,
+        dstAccessMask: dst_access,
+        oldLayout: old_layout,
+        newLayout: new_layout,
+        srcQueueFamilyIndex: VK_QUEUE_FAMILY_IGNORED,
+        dstQueueFamilyIndex: VK_QUEUE_FAMILY_IGNORED,
+        image: img.handle,
+        subresourceRange: VkImageSubresourceRange {
+            aspectMask: aspect,
+            baseMipLevel: 0u32,
+            levelCount: 1u32,
+            baseArrayLayer: 0u32,
+            layerCount: 1u32,
+        },
+    }
+    VkIcdDispatch.vkCmdPipelineBarrier(r.disp.vkCmdPipelineBarrier, r.cmd, src_stage, dst_stage, 0u32, 0u32, 0u64, 0u32, 0u64, 1u32, sc.put(ib))
+}
+
+pub fn CommandRecorder.copy_image_to_buffer(mut r: CommandRecorder, img: Image, layout: u32, buf: Buffer, width: u32, height: u32) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    r.val.check_image_usage(img.handle, VK_IMAGE_USAGE_TRANSFER_SRC_BIT, "copy_image_to_buffer")?
+    r.val.check_buffer_usage(buf.handle, VK_BUFFER_USAGE_TRANSFER_DST_BIT, "copy_image_to_buffer")?
+    if r.val.check_enabled() {
+        r.used_resources.push(img.handle)
+        r.used_resources.push(buf.handle)
+    }
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let reg = VkBufferImageCopy {
+        bufferOffset: 0u64,
+        bufferRowLength: 0u32,
+        bufferImageHeight: 0u32,
+        imageSubresource: VkImageSubresourceLayers {
+            aspectMask: VK_IMAGE_ASPECT_COLOR_BIT,
+            mipLevel: 0u32,
+            baseArrayLayer: 0u32,
+            layerCount: 1u32,
+        },
+        imageOffset: VkOffset3D { x: 0i32, y: 0i32, z: 0i32 },
+        imageExtent: VkExtent3D { width, height, depth: 1u32 },
+    }
+    VkIcdDispatch.vkCmdCopyImageToBuffer(r.disp.vkCmdCopyImageToBuffer, r.cmd, img.handle, layout, buf.handle, 1u32, sc.put(reg))
+}
+
+pub fn CommandRecorder.begin_render_pass(
+    mut r: CommandRecorder,
+    rp: RenderPass,
+    fb: Framebuffer,
+    color_img: Image,
+    final_layout: u32,
+    width: u32,
+    height: u32,
+    clears: [VkClearValue],
+) -> RenderPassRecorder needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    r.val.check_image_usage(color_img.handle, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, "begin_render_pass")?
+    r.val.set_image_layout_unchecked(color_img.handle, final_layout)
+    if r.val.check_enabled() { r.used_resources.push(color_img.handle) }
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let bi = VkRenderPassBeginInfo {
+        sType: VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
+        pNext: 0u64,
+        renderPass: rp.handle,
+        framebuffer: fb.handle,
+        renderArea: VkRect2D { offset: VkOffset2D { x: 0i32, y: 0i32 }, extent: VkExtent2D { width, height } },
+        clearValueCount: clears.len().to_u32(),
+        pClearValues: sc.put_slice(clears),
+    }
+    VkIcdDispatch.vkCmdBeginRenderPass(r.disp.vkCmdBeginRenderPass, r.cmd, sc.put(bi), VK_SUBPASS_CONTENTS_INLINE)
+    RenderPassRecorder { cmd: r.cmd, disp: r.disp, dynamic: false }
+}
+
+pub fn RenderPassRecorder.bind_pipeline(r: RenderPassRecorder, p: Pipeline) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkCmdBindPipeline(r.disp.vkCmdBindPipeline, r.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p.handle)
+}
+
+pub fn RenderPassRecorder.bind_vertex_buffer_raw(r: RenderPassRecorder, buf_ptr: u64, off_ptr: u64) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkCmdBindVertexBuffers(r.disp.vkCmdBindVertexBuffers, r.cmd, 0u32, 1u32, buf_ptr, off_ptr)
+}
+
+pub fn RenderPassRecorder.bind_index_buffer(r: RenderPassRecorder, buf: Buffer, offset: u64) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkCmdBindIndexBuffer(r.disp.vkCmdBindIndexBuffer, r.cmd, buf.handle, offset, VK_INDEX_TYPE_UINT32)
+}
+
+pub fn RenderPassRecorder.bind_descriptor_set_raw(r: RenderPassRecorder, layout: PipelineLayout, set_ptr: u64) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkCmdBindDescriptorSets(r.disp.vkCmdBindDescriptorSets, r.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, layout.handle, 0u32, 1u32, set_ptr, 0u32, 0u64)
+}
+
+pub fn RenderPassRecorder.push_constants_raw(r: RenderPassRecorder, layout: PipelineLayout, stages: u32, offset: u32, size: u32, val_ptr: u64) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkCmdPushConstants(r.disp.vkCmdPushConstants, r.cmd, layout.handle, stages, offset, size, val_ptr)
+}
+
+pub fn RenderPassRecorder.draw_indexed(r: RenderPassRecorder, index_count: u32, instance_count: u32, first_index: u32, vertex_offset: i32, first_instance: u32) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkCmdDrawIndexed(r.disp.vkCmdDrawIndexed, r.cmd, index_count, instance_count, first_index, vertex_offset, first_instance)
+}
+
+pub fn RenderPassRecorder.end(move r: RenderPassRecorder) needs { VkIcdDispatch } {
+    if r.dynamic {
+        VkIcdDispatch.vkCmdEndRendering(r.disp.vkCmdEndRendering, r.cmd)
+    } else {
+        VkIcdDispatch.vkCmdEndRenderPass(r.disp.vkCmdEndRenderPass, r.cmd)
+    }
+}
+
+pub fn Queue.submit_one(q: Queue, mut d: Device, cb: CommandBuffer, fence: Fence, move used: Vec<u64>) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let si = VkSubmitInfo {
+        sType: VK_STRUCTURE_TYPE_SUBMIT_INFO,
+        pNext: 0u64,
+        waitSemaphoreCount: 0u32,
+        pWaitSemaphores: 0u64,
+        pWaitDstStageMask: 0u64,
+        commandBufferCount: 1u32,
+        pCommandBuffers: sc.put<u64>(cb.handle),
+        signalSemaphoreCount: 0u32,
+        pSignalSemaphores: 0u64,
+    }
+    check_vk(VkIcdDispatch.vkQueueSubmit(d.disp.vkQueueSubmit, q.handle, 1u32, sc.put(si), fence.handle), "vkQueueSubmit")?
+    d.val.record_submission(fence.handle, move used)
+}
+
+pub fn Device.create_binary_semaphore(d: Device) -> Semaphore needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ci = VkSemaphoreCreateInfo { sType: VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, pNext: 0u64, flags: 0u32 }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateSemaphore(d.disp.vkCreateSemaphore, d.handle, sc.put(ci), 0u64, out_p), "vkCreateSemaphore")?
+    Semaphore { handle: std.ffi.Ptr.from_raw<u64>(out_p).read() }
+}
+
+pub fn Device.destroy_semaphore(d: Device, sem: Semaphore) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkDestroySemaphore(d.disp.vkDestroySemaphore, d.handle, sem.handle, 0u64)
+}
+
+pub fn Device.destroy_fence(d: Device, fence: Fence) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkDestroyFence(d.disp.vkDestroyFence, d.handle, fence.handle, 0u64)
+}
+
+pub fn VkLoader.create_wayland_surface(loader: VkLoader, icd_index: u64, wl_display: u64, wl_surface: u64) -> Surface needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let icd = loader.icds[icd_index]
+    let fp = icd.inst_disp.vkCreateWaylandSurfaceKHR
+    if fp == 0u64 {
+        let sp = CLibMem.calloc(1u64, std.mem.size_of<VkIcdSurfaceWayland>())
+        if sp == 0u64 { fail VkError.LoaderError { msg: "oom VkIcdSurfaceWayland" } }
+        std.ffi.MutPtr.from_raw<VkIcdSurfaceWayland>(sp).write(VkIcdSurfaceWayland {
+            platform: 1u32, _pad: 0u32, display: wl_display, surface: wl_surface,
+        })
+        return Surface { handle: sp, icd_index }
+    }
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ci = VkWaylandSurfaceCreateInfoKHR {
+        sType: VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR,
+        pNext: 0u64, flags: 0u32,
+        display: wl_display, surface: wl_surface,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateWaylandSurfaceKHR(fp, icd.instance, sc.put(ci), 0u64, out_p), "vkCreateWaylandSurfaceKHR")?
+    Surface { handle: std.ffi.Ptr.from_raw<u64>(out_p).read(), icd_index }
+}
+
+pub fn VkLoader.destroy_surface(loader: VkLoader, surf: Surface) needs { CLibMem, VkIcdDispatch } {
+    let icd = loader.icds[surf.icd_index]
+    let fp = icd.inst_disp.vkDestroySurfaceKHR
+    if fp != 0u64 {
+        VkIcdDispatch.vkDestroySurfaceKHR(fp, icd.instance, surf.handle, 0u64)
+    } else if surf.handle != 0u64 {
+        CLibMem.free(surf.handle)
+    }
+}
+
+pub fn VkLoader.wayland_presentation_support(loader: VkLoader, gpu_idx: u64, queue_family: u32, wl_display: u64) -> bool needs { VkIcdDispatch } {
+    let gpu = loader.gpus[gpu_idx]
+    let icd = loader.icds[gpu.icd_index]
+    let fp = icd.inst_disp.vkGetPhysicalDeviceWaylandPresentationSupportKHR
+    if fp == 0u64 { return false }
+    VkIcdDispatch.vkGetPhysicalDeviceWaylandPresentationSupportKHR(fp, gpu.handle, queue_family, wl_display) != 0u32
+}
+
+pub fn VkLoader.surface_support(loader: VkLoader, gpu_idx: u64, queue_family: u32, surf: Surface) -> bool needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let gpu = loader.gpus[gpu_idx]
+    let icd = loader.icds[gpu.icd_index]
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let out_p = sc.alloc(4u64)
+    check_vk(VkIcdDispatch.vkGetPhysicalDeviceSurfaceSupportKHR(icd.inst_disp.vkGetPhysicalDeviceSurfaceSupportKHR, gpu.handle, queue_family, surf.handle, out_p), "vkGetPhysicalDeviceSurfaceSupportKHR")?
+    std.ffi.Ptr.from_raw<u32>(out_p).read() != 0u32
+}
+
+pub fn VkLoader.surface_capabilities(loader: VkLoader, gpu_idx: u64, surf: Surface) -> VkSurfaceCapabilitiesKHR needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let gpu = loader.gpus[gpu_idx]
+    let icd = loader.icds[gpu.icd_index]
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let p = sc.alloc(std.mem.size_of<VkSurfaceCapabilitiesKHR>())
+    check_vk(VkIcdDispatch.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(icd.inst_disp.vkGetPhysicalDeviceSurfaceCapabilitiesKHR, gpu.handle, surf.handle, p), "vkGetPhysicalDeviceSurfaceCapabilitiesKHR")?
+    std.ffi.Ptr.from_raw<VkSurfaceCapabilitiesKHR>(p).read()
+}
+
+pub fn VkLoader.surface_formats(loader: VkLoader, gpu_idx: u64, surf: Surface) -> Vec<VkSurfaceFormatKHR> needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let gpu = loader.gpus[gpu_idx]
+    let icd = loader.icds[gpu.icd_index]
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let cnt_p = sc.alloc(4u64)
+    check_vk(VkIcdDispatch.vkGetPhysicalDeviceSurfaceFormatsKHR(icd.inst_disp.vkGetPhysicalDeviceSurfaceFormatsKHR, gpu.handle, surf.handle, cnt_p, 0u64), "vkGetPhysicalDeviceSurfaceFormatsKHR(count)")?
+    let cnt = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+    let out = Vec.new<VkSurfaceFormatKHR>()
+    if cnt == 0u32 { return out }
+    let arr_p = sc.alloc(cnt.to_u64() * std.mem.size_of<VkSurfaceFormatKHR>())
+    let rc = VkIcdDispatch.vkGetPhysicalDeviceSurfaceFormatsKHR(icd.inst_disp.vkGetPhysicalDeviceSurfaceFormatsKHR, gpu.handle, surf.handle, cnt_p, arr_p)
+    if rc != VK_SUCCESS && rc != VK_INCOMPLETE { check_vk(rc, "vkGetPhysicalDeviceSurfaceFormatsKHR")? }
+    let actual = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+    let fp = std.ffi.Ptr.from_raw<VkSurfaceFormatKHR>(arr_p)
+    for i in 0u64..actual.to_u64() { out.push(fp.read_at(i)) }
+    out
+}
+
+pub fn VkLoader.surface_present_modes(loader: VkLoader, gpu_idx: u64, surf: Surface) -> Vec<u32> needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let gpu = loader.gpus[gpu_idx]
+    let icd = loader.icds[gpu.icd_index]
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let cnt_p = sc.alloc(4u64)
+    check_vk(VkIcdDispatch.vkGetPhysicalDeviceSurfacePresentModesKHR(icd.inst_disp.vkGetPhysicalDeviceSurfacePresentModesKHR, gpu.handle, surf.handle, cnt_p, 0u64), "vkGetPhysicalDeviceSurfacePresentModesKHR(count)")?
+    let cnt = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+    let out = Vec.new<u32>()
+    if cnt == 0u32 { return out }
+    let arr_p = sc.alloc(cnt.to_u64() * 4u64)
+    let rc = VkIcdDispatch.vkGetPhysicalDeviceSurfacePresentModesKHR(icd.inst_disp.vkGetPhysicalDeviceSurfacePresentModesKHR, gpu.handle, surf.handle, cnt_p, arr_p)
+    if rc != VK_SUCCESS && rc != VK_INCOMPLETE { check_vk(rc, "vkGetPhysicalDeviceSurfacePresentModesKHR")? }
+    let actual = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+    let mp = std.ffi.Ptr.from_raw<u32>(arr_p)
+    for i in 0u64..actual.to_u64() { out.push(mp.read_at(i)) }
+    out
+}
+
+pub fn Device.create_swapchain(
+    d: Device,
+    surf: Surface,
+    min_image_count: u32,
+    format: u32,
+    color_space: u32,
+    width: u32,
+    height: u32,
+    present_mode: u32,
+    pre_transform: u32,
+) -> Swapchain needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ci = VkSwapchainCreateInfoKHR {
+        sType: VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
+        pNext: 0u64, flags: 0u32,
+        surface: surf.handle,
+        minImageCount: min_image_count,
+        imageFormat: format,
+        imageColorSpace: color_space,
+        imageExtent: VkExtent2D { width, height },
+        imageArrayLayers: 1u32,
+        imageUsage: VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+        imageSharingMode: VK_SHARING_MODE_EXCLUSIVE,
+        queueFamilyIndexCount: 0u32,
+        pQueueFamilyIndices: 0u64,
+        preTransform: pre_transform,
+        compositeAlpha: VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+        presentMode: present_mode,
+        clipped: 1u32,
+        oldSwapchain: 0u64,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateSwapchainKHR(d.disp.vkCreateSwapchainKHR, d.handle, sc.put(ci), 0u64, out_p), "vkCreateSwapchainKHR")?
+    Swapchain { handle: std.ffi.Ptr.from_raw<u64>(out_p).read(), format, width, height }
+}
+
+pub fn Device.destroy_swapchain(d: Device, sw: Swapchain) needs { VkIcdDispatch } {
+    VkIcdDispatch.vkDestroySwapchainKHR(d.disp.vkDestroySwapchainKHR, d.handle, sw.handle, 0u64)
+}
+
+pub fn Device.swapchain_images(d: Device, sw: Swapchain) -> Vec<Image> needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let cnt_p = sc.alloc(4u64)
+    check_vk(VkIcdDispatch.vkGetSwapchainImagesKHR(d.disp.vkGetSwapchainImagesKHR, d.handle, sw.handle, cnt_p, 0u64), "vkGetSwapchainImagesKHR(count)")?
+    let cnt = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+    let out = Vec.new<Image>()
+    if cnt == 0u32 { return out }
+    let arr_p = sc.alloc(cnt.to_u64() * 8u64)
+    let rc = VkIcdDispatch.vkGetSwapchainImagesKHR(d.disp.vkGetSwapchainImagesKHR, d.handle, sw.handle, cnt_p, arr_p)
+    if rc != VK_SUCCESS && rc != VK_INCOMPLETE { check_vk(rc, "vkGetSwapchainImagesKHR")? }
+    let actual = std.ffi.Ptr.from_raw<u32>(cnt_p).read()
+    let ip = std.ffi.Ptr.from_raw<u64>(arr_p)
+    for i in 0u64..actual.to_u64() {
+        out.push(Image {
+            handle: ip.read_at(i),
+            width: sw.width, height: sw.height, format: sw.format,
+            usage: VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+        })
+    }
+    out
+}
+
+pub fn Device.acquire_next_image(d: Device, sw: Swapchain, timeout_ns: u64, sem: Semaphore, fence: Fence) -> u32 needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let idx_p = sc.alloc(4u64)
+    let rc = VkIcdDispatch.vkAcquireNextImageKHR(d.disp.vkAcquireNextImageKHR, d.handle, sw.handle, timeout_ns, sem.handle, fence.handle, idx_p)
+    if rc != VK_SUCCESS && rc != VK_SUBOPTIMAL_KHR {
+        check_vk(rc, "vkAcquireNextImageKHR")?
+    }
+    std.ffi.Ptr.from_raw<u32>(idx_p).read()
+}
+
+pub fn Queue.submit_with_sems(q: Queue, d: Device, cb: CommandBuffer, wait_sem: Semaphore, wait_stage: u32, sig_sem: Semaphore, fence: Fence) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ws_p = sc.put<u64>(wait_sem.handle)
+    let wst_p = sc.put<u32>(wait_stage)
+    let ss_p = sc.put<u64>(sig_sem.handle)
+    let cb_p = sc.put<u64>(cb.handle)
+    let si = VkSubmitInfo {
+        sType: VK_STRUCTURE_TYPE_SUBMIT_INFO, pNext: 0u64,
+        waitSemaphoreCount: if wait_sem.handle != 0u64 { 1u32 } else { 0u32 },
+        pWaitSemaphores: if wait_sem.handle != 0u64 { ws_p } else { 0u64 },
+        pWaitDstStageMask: if wait_sem.handle != 0u64 { wst_p } else { 0u64 },
+        commandBufferCount: 1u32, pCommandBuffers: cb_p,
+        signalSemaphoreCount: if sig_sem.handle != 0u64 { 1u32 } else { 0u32 },
+        pSignalSemaphores: if sig_sem.handle != 0u64 { ss_p } else { 0u64 },
+    }
+    check_vk(VkIcdDispatch.vkQueueSubmit(d.disp.vkQueueSubmit, q.handle, 1u32, sc.put(si), fence.handle), "vkQueueSubmit")?
+}
+
+pub fn Queue.present(q: Queue, d: Device, sw: Swapchain, image_index: u32, wait_sem: Semaphore) -> i32 needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ws_p = sc.put<u64>(wait_sem.handle)
+    let sw_p = sc.put<u64>(sw.handle)
+    let idx_p = sc.put<u32>(image_index)
+    let pi = VkPresentInfoKHR {
+        sType: VK_STRUCTURE_TYPE_PRESENT_INFO_KHR, pNext: 0u64,
+        waitSemaphoreCount: if wait_sem.handle != 0u64 { 1u32 } else { 0u32 },
+        pWaitSemaphores: if wait_sem.handle != 0u64 { ws_p } else { 0u64 },
+        swapchainCount: 1u32, pSwapchains: sw_p,
+        pImageIndices: idx_p, pResults: 0u64,
+    }
+    let rc = VkIcdDispatch.vkQueuePresentKHR(d.disp.vkQueuePresentKHR, q.handle, sc.put(pi))
+    if rc != VK_SUCCESS && rc != VK_SUBOPTIMAL_KHR && rc != VK_ERROR_OUT_OF_DATE_KHR {
+        check_vk(rc, "vkQueuePresentKHR")?
+    }
+    rc
+}
+
+// --- Vulkan 1.2 / 1.3 / 1.4 Ergonomic Wrappers ---
+
+pub fn Device.create_with_v13_features(loader: VkLoader, gpu_idx: u64, queue_family: u32, mode: ValidationMode) -> Device needs { CLibMem, VkIcdDispatch, std.mem.Arena, std.Unsafe } fails { VkError } {
+    let gpu = loader.gpus[gpu_idx].clone()
+    let icd = loader.icds[gpu.icd_index]
+    let val = ValidationState.new(mode, gpu.props.limits, gpu.mem_props.memoryTypeCount, gpu.queue_families.len().to_u32())
+    val.check_queue_family(queue_family)?
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let f13 = VkPhysicalDeviceVulkan13Features.zero()
+    f13.synchronization2 = 1u32
+    f13.dynamicRendering = 1u32
+    let f12 = VkPhysicalDeviceVulkan12Features.zero()
+    f12.pNext = sc.put(f13)
+    f12.timelineSemaphore = 1u32
+    f12.bufferDeviceAddress = 1u32
+    let prio = sc.put<f32>(1.0f32)
+    let qci = VkDeviceQueueCreateInfo {
+        sType: VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO, pNext: 0u64, flags: 0u32,
+        queueFamilyIndex: queue_family, queueCount: 1u32, pQueuePriorities: prio,
+    }
+    let dci = VkDeviceCreateInfo {
+        sType: VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, pNext: sc.put(f12), flags: 0u32,
+        queueCreateInfoCount: 1u32, pQueueCreateInfos: sc.put(qci),
+        enabledLayerCount: 0u32, ppEnabledLayerNames: 0u64,
+        enabledExtensionCount: 0u32, ppEnabledExtensionNames: 0u64, pEnabledFeatures: 0u64,
+    }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateDevice(icd.inst_disp.vkCreateDevice, gpu.handle, sc.put(dci), 0u64, out_p), "vkCreateDevice(v13)")?
+    let dev_h = std.ffi.Ptr.from_raw<u64>(out_p).read()
+    let gdpa = icd.inst_disp.vkGetDeviceProcAddr
+    let disp = VkDeviceDispatch.load(if gdpa != 0u64 { gdpa } else { icd.gipa_fp }, dev_h)
+    Device { handle: dev_h, gpu, disp, val }
+}
+
+pub fn Device.signal_semaphore(d: Device, sem: Semaphore, value: u64) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let si = VkSemaphoreSignalInfo { sType: VK_STRUCTURE_TYPE_SEMAPHORE_SIGNAL_INFO, pNext: 0u64, semaphore: sem.handle, value }
+    check_vk(VkIcdDispatch.vkSignalSemaphore(d.disp.vkSignalSemaphore, d.handle, sc.put(si)), "vkSignalSemaphore")?
+}
+
+pub fn Device.wait_semaphores(d: Device, sem: Semaphore, value: u64, timeout_ns: u64) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let wi = VkSemaphoreWaitInfo {
+        sType: VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO, pNext: 0u64, flags: 0u32,
+        semaphoreCount: 1u32, pSemaphores: sc.put<u64>(sem.handle), pValues: sc.put<u64>(value),
+    }
+    check_vk(VkIcdDispatch.vkWaitSemaphores(d.disp.vkWaitSemaphores, d.handle, sc.put(wi), timeout_ns), "vkWaitSemaphores")?
+}
+
+pub fn Device.semaphore_counter_value(d: Device, sem: Semaphore) -> u64 needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkGetSemaphoreCounterValue(d.disp.vkGetSemaphoreCounterValue, d.handle, sem.handle, out_p), "vkGetSemaphoreCounterValue")?
+    std.ffi.Ptr.from_raw<u64>(out_p).read()
+}
+
+pub fn Device.buffer_device_address(d: Device, buf: Buffer) -> u64 needs { CLibMem, VkIcdDispatch, std.Unsafe } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let info = VkBufferDeviceAddressInfo { sType: VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO, pNext: 0u64, buffer: buf.handle }
+    VkIcdDispatch.vkGetBufferDeviceAddress(d.disp.vkGetBufferDeviceAddress, d.handle, sc.put(info))
+}
+
+pub fn VkLoader.create_headless_surface(loader: VkLoader, icd_index: u64) -> Surface needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let icd = loader.icds[icd_index]
+    let fp = icd.inst_disp.vkCreateHeadlessSurfaceEXT
+    if fp == 0u64 {
+        let sp = CLibMem.calloc(1u64, std.mem.size_of<VkIcdSurfaceHeadless>())
+        if sp == 0u64 { fail VkError.LoaderError { msg: "oom VkIcdSurfaceHeadless" } }
+        std.ffi.MutPtr.from_raw<VkIcdSurfaceHeadless>(sp).write(VkIcdSurfaceHeadless { platform: 9u32, _pad: 0u32 })
+        return Surface { handle: sp, icd_index }
+    }
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let ci = VkHeadlessSurfaceCreateInfoEXT { sType: VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT, pNext: 0u64, flags: 0u32 }
+    let out_p = sc.alloc(8u64)
+    check_vk(VkIcdDispatch.vkCreateHeadlessSurfaceEXT(fp, icd.instance, sc.put(ci), 0u64, out_p), "vkCreateHeadlessSurfaceEXT")?
+    Surface { handle: std.ffi.Ptr.from_raw<u64>(out_p).read(), icd_index }
+}
+
+pub fn CommandRecorder.pipeline_barrier2(
+    mut r: CommandRecorder,
+    img: Image,
+    aspect: u32,
+    old_layout: u32,
+    new_layout: u32,
+    src_stage: u64,
+    dst_stage: u64,
+    src_access: u64,
+    dst_access: u64,
+) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    r.val.transition_image_layout(img.handle, old_layout, new_layout)?
+    r.val.record_barrier(src_stage, src_access, dst_stage, dst_access)
+    if r.val.check_enabled() { r.used_resources.push(img.handle) }
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let b = VkImageMemoryBarrier2 {
+        sType: VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2, pNext: 0u64,
+        srcStageMask: src_stage, srcAccessMask: src_access,
+        dstStageMask: dst_stage, dstAccessMask: dst_access,
+        oldLayout: old_layout, newLayout: new_layout,
+        srcQueueFamilyIndex: VK_QUEUE_FAMILY_IGNORED, dstQueueFamilyIndex: VK_QUEUE_FAMILY_IGNORED,
+        image: img.handle,
+        subresourceRange: VkImageSubresourceRange { aspectMask: aspect, baseMipLevel: 0u32, levelCount: 1u32, baseArrayLayer: 0u32, layerCount: 1u32 },
+    }
+    let dep = VkDependencyInfo {
+        sType: VK_STRUCTURE_TYPE_DEPENDENCY_INFO, pNext: 0u64, dependencyFlags: 0u32,
+        memoryBarrierCount: 0u32, pMemoryBarriers: 0u64,
+        bufferMemoryBarrierCount: 0u32, pBufferMemoryBarriers: 0u64,
+        imageMemoryBarrierCount: 1u32, pImageMemoryBarriers: sc.put(b),
+    }
+    VkIcdDispatch.vkCmdPipelineBarrier2(r.disp.vkCmdPipelineBarrier2, r.cmd, sc.put(dep))
+}
+
+pub fn CommandRecorder.begin_rendering(
+    mut r: CommandRecorder,
+    color_img: Image,
+    color_view: ImageView,
+    layout: u32,
+    width: u32,
+    height: u32,
+    clear_color: VkClearValue,
+) -> RenderPassRecorder needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    r.val.check_begin_rendering(color_img.handle, layout, width, height)?
+    r.val.record_resource_access(color_img.handle, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, true, "begin_rendering")?
+    if r.val.check_enabled() { r.used_resources.push(color_img.handle) }
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let att = VkRenderingAttachmentInfo {
+        sType: VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, pNext: 0u64,
+        imageView: color_view.handle, imageLayout: layout,
+        resolveMode: 0u32, resolveImageView: 0u64, resolveImageLayout: 0u32,
+        loadOp: VK_ATTACHMENT_LOAD_OP_CLEAR, storeOp: VK_ATTACHMENT_STORE_OP_STORE,
+        clearValue: clear_color,
+    }
+    let ri = VkRenderingInfo {
+        sType: VK_STRUCTURE_TYPE_RENDERING_INFO, pNext: 0u64, flags: 0u32,
+        renderArea: VkRect2D { offset: VkOffset2D { x: 0i32, y: 0i32 }, extent: VkExtent2D { width, height } },
+        layerCount: 1u32, viewMask: 0u32,
+        colorAttachmentCount: 1u32, pColorAttachments: sc.put(att),
+        pDepthAttachment: 0u64, pStencilAttachment: 0u64,
+    }
+    VkIcdDispatch.vkCmdBeginRendering(r.disp.vkCmdBeginRendering, r.cmd, sc.put(ri))
+    RenderPassRecorder { cmd: r.cmd, disp: r.disp, dynamic: true }
+}
+
+pub fn Queue.submit2(q: Queue, mut d: Device, cb: CommandBuffer, fence: Fence, move used: Vec<u64>) needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    let sc = CScratch.new()
+    defer sc.free_all()
+    let cbsi = VkCommandBufferSubmitInfo { sType: VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO, pNext: 0u64, commandBuffer: cb.handle, deviceMask: 0u32 }
+    let si2 = VkSubmitInfo2 {
+        sType: VK_STRUCTURE_TYPE_SUBMIT_INFO_2, pNext: 0u64, flags: 0u32,
+        waitSemaphoreInfoCount: 0u32, pWaitSemaphoreInfos: 0u64,
+        commandBufferInfoCount: 1u32, pCommandBufferInfos: sc.put(cbsi),
+        signalSemaphoreInfoCount: 0u32, pSignalSemaphoreInfos: 0u64,
+    }
+    check_vk(VkIcdDispatch.vkQueueSubmit2(d.disp.vkQueueSubmit2, q.handle, 1u32, sc.put(si2), fence.handle), "vkQueueSubmit2")?
+    d.val.record_submission(fence.handle, move used)
+}
+
+// --- Linear compile-time-owned resource handles (must be destroyed exactly once) ---
+
+pub linear struct LinearBuffer { pub inner: Buffer }
+pub linear struct LinearImage { pub inner: Image }
+pub linear struct LinearFence { pub inner: Fence }
+
+pub fn LinearBuffer.create(mut d: Device, size: u64, usage: u32) -> LinearBuffer needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    LinearBuffer { inner: d.create_buffer(size, usage)? }
+}
+
+pub fn LinearBuffer.destroy(move b: LinearBuffer, mut d: Device) needs { VkIcdDispatch } fails { VkError } {
+    let LinearBuffer { inner } = move b
+    d.destroy_buffer(inner)?
+}
+
+pub fn LinearBuffer.destroy_quiet(move b: LinearBuffer, mut d: Device) needs { VkIcdDispatch } {
+    let LinearBuffer { inner } = move b
+    let _ = try d.destroy_buffer(inner)
+}
+
+pub fn LinearImage.create_2d(mut d: Device, width: u32, height: u32, format: u32, tiling: u32, usage: u32) -> LinearImage needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    LinearImage { inner: d.create_image_2d(width, height, format, tiling, usage)? }
+}
+
+pub fn LinearImage.destroy(move img: LinearImage, mut d: Device) needs { VkIcdDispatch } fails { VkError } {
+    let LinearImage { inner } = move img
+    d.destroy_image(inner)?
+}
+
+pub fn LinearImage.destroy_quiet(move img: LinearImage, mut d: Device) needs { VkIcdDispatch } {
+    let LinearImage { inner } = move img
+    let _ = try d.destroy_image(inner)
+}
+
+pub fn LinearFence.create(d: Device, signaled: bool) -> LinearFence needs { CLibMem, VkIcdDispatch, std.Unsafe } fails { VkError } {
+    LinearFence { inner: d.create_fence(signaled)? }
+}
+
+pub fn LinearFence.destroy(move f: LinearFence, d: Device) needs { VkIcdDispatch } {
+    let LinearFence { inner } = move f
+    d.destroy_fence(inner)
+}

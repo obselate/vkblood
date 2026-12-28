@@ -1,0 +1,223 @@
+namespace blood_vulkan
+
+// Generated from custom_cabi_specs() by tools/gen_vk
+
+pub extern service SelfVkSyms {
+    @c_symbol("vkGetInstanceProcAddr")
+    fn sym_exp_0() -> std.ffi.Ptr<u8>
+    @c_symbol("vkCreateInstance")
+    fn sym_exp_1() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumerateInstanceVersion")
+    fn sym_exp_2() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumerateInstanceExtensionProperties")
+    fn sym_exp_3() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumerateInstanceLayerProperties")
+    fn sym_exp_4() -> std.ffi.Ptr<u8>
+    @c_symbol("vkDestroyInstance")
+    fn sym_exp_5() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumeratePhysicalDevices")
+    fn sym_exp_6() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumerateDeviceExtensionProperties")
+    fn sym_exp_7() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumeratePhysicalDeviceGroups")
+    fn sym_exp_8() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumeratePhysicalDeviceGroupsKHR")
+    fn sym_exp_9() -> std.ffi.Ptr<u8>
+    @c_symbol("vkCreateDevice")
+    fn sym_exp_10() -> std.ffi.Ptr<u8>
+    @c_symbol("vkCreateWaylandSurfaceKHR")
+    fn sym_exp_11() -> std.ffi.Ptr<u8>
+    @c_symbol("vkCreateXcbSurfaceKHR")
+    fn sym_exp_12() -> std.ffi.Ptr<u8>
+    @c_symbol("vkCreateXlibSurfaceKHR")
+    fn sym_exp_13() -> std.ffi.Ptr<u8>
+    @c_symbol("vkCreateHeadlessSurfaceEXT")
+    fn sym_exp_14() -> std.ffi.Ptr<u8>
+    @c_symbol("vkCreateDisplayPlaneSurfaceKHR")
+    fn sym_exp_15() -> std.ffi.Ptr<u8>
+    @c_symbol("vkDestroySurfaceKHR")
+    fn sym_exp_16() -> std.ffi.Ptr<u8>
+    @c_symbol("vkGetPhysicalDeviceSurfaceSupportKHR")
+    fn sym_exp_17() -> std.ffi.Ptr<u8>
+    @c_symbol("vkGetPhysicalDeviceSurfaceCapabilitiesKHR")
+    fn sym_exp_18() -> std.ffi.Ptr<u8>
+    @c_symbol("vkGetPhysicalDeviceSurfaceFormatsKHR")
+    fn sym_exp_19() -> std.ffi.Ptr<u8>
+    @c_symbol("vkGetPhysicalDeviceSurfacePresentModesKHR")
+    fn sym_exp_20() -> std.ffi.Ptr<u8>
+    @c_symbol("vkGetPhysicalDeviceSurfaceCapabilities2KHR")
+    fn sym_exp_21() -> std.ffi.Ptr<u8>
+    @c_symbol("vkGetPhysicalDeviceSurfaceCapabilities2EXT")
+    fn sym_exp_22() -> std.ffi.Ptr<u8>
+    @c_symbol("vkGetPhysicalDeviceSurfaceFormats2KHR")
+    fn sym_exp_23() -> std.ffi.Ptr<u8>
+    @c_symbol("vkCreateDebugUtilsMessengerEXT")
+    fn sym_exp_24() -> std.ffi.Ptr<u8>
+    @c_symbol("vkDestroyDebugUtilsMessengerEXT")
+    fn sym_exp_25() -> std.ffi.Ptr<u8>
+    @c_symbol("vkSubmitDebugUtilsMessageEXT")
+    fn sym_exp_26() -> std.ffi.Ptr<u8>
+    @c_symbol("vkCreateDebugReportCallbackEXT")
+    fn sym_exp_27() -> std.ffi.Ptr<u8>
+    @c_symbol("vkDestroyDebugReportCallbackEXT")
+    fn sym_exp_28() -> std.ffi.Ptr<u8>
+    @c_symbol("vkDebugReportMessageEXT")
+    fn sym_exp_29() -> std.ffi.Ptr<u8>
+    @c_symbol("vkGetDeviceProcAddr")
+    fn sym_exp_30() -> std.ffi.Ptr<u8>
+    @c_symbol("vkDestroyDevice")
+    fn sym_exp_31() -> std.ffi.Ptr<u8>
+    @c_symbol("vkGetDeviceQueue")
+    fn sym_exp_32() -> std.ffi.Ptr<u8>
+    @c_symbol("vkGetDeviceQueue2")
+    fn sym_exp_33() -> std.ffi.Ptr<u8>
+    @c_symbol("vkAllocateCommandBuffers")
+    fn sym_exp_34() -> std.ffi.Ptr<u8>
+    @c_symbol("vkCreateSwapchainKHR")
+    fn sym_exp_35() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_gipa")
+    fn sym_trm_0() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateInstance")
+    fn sym_trm_1() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumerateInstanceVersion")
+    fn sym_trm_2() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumerateInstanceExtensionProperties")
+    fn sym_trm_3() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumerateInstanceLayerProperties")
+    fn sym_trm_4() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkDestroyInstance")
+    fn sym_trm_5() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkEnumeratePhysicalDevices")
+    fn sym_trm_6() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumerateDeviceExtensionProperties")
+    fn sym_trm_7() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumeratePhysicalDeviceGroups")
+    fn sym_trm_8() -> std.ffi.Ptr<u8>
+    @c_symbol("vkEnumeratePhysicalDeviceGroupsKHR")
+    fn sym_trm_9() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateDevice")
+    fn sym_trm_10() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateWaylandSurfaceKHR")
+    fn sym_trm_11() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateXcbSurfaceKHR")
+    fn sym_trm_12() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateXlibSurfaceKHR")
+    fn sym_trm_13() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateHeadlessSurfaceEXT")
+    fn sym_trm_14() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateDisplayPlaneSurfaceKHR")
+    fn sym_trm_15() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkDestroySurfaceKHR")
+    fn sym_trm_16() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_pd_surf_support")
+    fn sym_trm_17() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_pd_surf_caps")
+    fn sym_trm_18() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_pd_surf_fmts")
+    fn sym_trm_19() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_pd_surf_pmodes")
+    fn sym_trm_20() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_pd_surf_caps2")
+    fn sym_trm_21() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_pd_surf_caps2_ext")
+    fn sym_trm_22() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_pd_surf_fmts2")
+    fn sym_trm_23() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_gdpa")
+    fn sym_trm_30() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_gipa")
+    fn sym_term_gipa() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_gdpa")
+    fn sym_term_gdpa() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_term_vkCreateSwapchainKHR")
+    fn sym_term_create_sw() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_set_instance_loader_data")
+    fn sym_set_inst_data() -> std.ffi.Ptr<u8>
+    @c_symbol("blood_set_device_loader_data")
+    fn sym_set_dev_data() -> std.ffi.Ptr<u8>
+}
+
+pub fn lookup_bootstrap_sym(name: str) -> u64 needs { SelfVkSyms } {
+    if name == "vkGetInstanceProcAddr" { return SelfVkSyms.sym_exp_0().raw() }
+    if name == "vkCreateInstance" { return SelfVkSyms.sym_exp_1().raw() }
+    if name == "vkEnumerateInstanceVersion" { return SelfVkSyms.sym_exp_2().raw() }
+    if name == "vkEnumerateInstanceExtensionProperties" { return SelfVkSyms.sym_exp_3().raw() }
+    if name == "vkEnumerateInstanceLayerProperties" { return SelfVkSyms.sym_exp_4().raw() }
+    0u64
+}
+
+pub fn lookup_instance_sym(name: str) -> u64 needs { SelfVkSyms } {
+    let b = lookup_bootstrap_sym(name)
+    if b != 0u64 { return b }
+    if name == "vkDestroyInstance" { return SelfVkSyms.sym_exp_5().raw() }
+    if name == "vkEnumeratePhysicalDevices" { return SelfVkSyms.sym_exp_6().raw() }
+    if name == "vkEnumerateDeviceExtensionProperties" { return SelfVkSyms.sym_exp_7().raw() }
+    if name == "vkEnumeratePhysicalDeviceGroups" { return SelfVkSyms.sym_exp_8().raw() }
+    if name == "vkEnumeratePhysicalDeviceGroupsKHR" { return SelfVkSyms.sym_exp_9().raw() }
+    if name == "vkCreateDevice" { return SelfVkSyms.sym_exp_10().raw() }
+    if name == "vkCreateWaylandSurfaceKHR" { return SelfVkSyms.sym_exp_11().raw() }
+    if name == "vkCreateXcbSurfaceKHR" { return SelfVkSyms.sym_exp_12().raw() }
+    if name == "vkCreateXlibSurfaceKHR" { return SelfVkSyms.sym_exp_13().raw() }
+    if name == "vkCreateHeadlessSurfaceEXT" { return SelfVkSyms.sym_exp_14().raw() }
+    if name == "vkCreateDisplayPlaneSurfaceKHR" { return SelfVkSyms.sym_exp_15().raw() }
+    if name == "vkDestroySurfaceKHR" { return SelfVkSyms.sym_exp_16().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceSupportKHR" { return SelfVkSyms.sym_exp_17().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceCapabilitiesKHR" { return SelfVkSyms.sym_exp_18().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceFormatsKHR" { return SelfVkSyms.sym_exp_19().raw() }
+    if name == "vkGetPhysicalDeviceSurfacePresentModesKHR" { return SelfVkSyms.sym_exp_20().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceCapabilities2KHR" { return SelfVkSyms.sym_exp_21().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceCapabilities2EXT" { return SelfVkSyms.sym_exp_22().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceFormats2KHR" { return SelfVkSyms.sym_exp_23().raw() }
+    if name == "vkCreateDebugUtilsMessengerEXT" { return SelfVkSyms.sym_exp_24().raw() }
+    if name == "vkDestroyDebugUtilsMessengerEXT" { return SelfVkSyms.sym_exp_25().raw() }
+    if name == "vkSubmitDebugUtilsMessageEXT" { return SelfVkSyms.sym_exp_26().raw() }
+    if name == "vkCreateDebugReportCallbackEXT" { return SelfVkSyms.sym_exp_27().raw() }
+    if name == "vkDestroyDebugReportCallbackEXT" { return SelfVkSyms.sym_exp_28().raw() }
+    if name == "vkDebugReportMessageEXT" { return SelfVkSyms.sym_exp_29().raw() }
+    if name == "vkGetDeviceProcAddr" { return SelfVkSyms.sym_exp_30().raw() }
+    if name == "vkDestroyDevice" { return SelfVkSyms.sym_exp_31().raw() }
+    if name == "vkGetDeviceQueue" { return SelfVkSyms.sym_exp_32().raw() }
+    if name == "vkGetDeviceQueue2" { return SelfVkSyms.sym_exp_33().raw() }
+    if name == "vkAllocateCommandBuffers" { return SelfVkSyms.sym_exp_34().raw() }
+    if name == "vkCreateSwapchainKHR" { return SelfVkSyms.sym_exp_35().raw() }
+    0u64
+}
+
+pub fn lookup_device_sym(name: str) -> u64 needs { SelfVkSyms } {
+    if name == "vkGetDeviceProcAddr" { return SelfVkSyms.sym_exp_30().raw() }
+    if name == "vkDestroyDevice" { return SelfVkSyms.sym_exp_31().raw() }
+    if name == "vkGetDeviceQueue" { return SelfVkSyms.sym_exp_32().raw() }
+    if name == "vkGetDeviceQueue2" { return SelfVkSyms.sym_exp_33().raw() }
+    if name == "vkAllocateCommandBuffers" { return SelfVkSyms.sym_exp_34().raw() }
+    if name == "vkCreateSwapchainKHR" { return SelfVkSyms.sym_exp_35().raw() }
+    0u64
+}
+
+pub fn lookup_term_sym(name: str) -> u64 needs { SelfVkSyms } {
+    if name == "vkGetInstanceProcAddr" { return SelfVkSyms.sym_trm_0().raw() }
+    if name == "vkCreateInstance" { return SelfVkSyms.sym_trm_1().raw() }
+    if name == "vkEnumerateInstanceVersion" { return SelfVkSyms.sym_trm_2().raw() }
+    if name == "vkEnumerateInstanceExtensionProperties" { return SelfVkSyms.sym_trm_3().raw() }
+    if name == "vkEnumerateInstanceLayerProperties" { return SelfVkSyms.sym_trm_4().raw() }
+    if name == "vkDestroyInstance" { return SelfVkSyms.sym_trm_5().raw() }
+    if name == "vkEnumeratePhysicalDevices" { return SelfVkSyms.sym_trm_6().raw() }
+    if name == "vkEnumerateDeviceExtensionProperties" { return SelfVkSyms.sym_trm_7().raw() }
+    if name == "vkEnumeratePhysicalDeviceGroups" { return SelfVkSyms.sym_trm_8().raw() }
+    if name == "vkEnumeratePhysicalDeviceGroupsKHR" { return SelfVkSyms.sym_trm_9().raw() }
+    if name == "vkCreateDevice" { return SelfVkSyms.sym_trm_10().raw() }
+    if name == "vkCreateWaylandSurfaceKHR" { return SelfVkSyms.sym_trm_11().raw() }
+    if name == "vkCreateXcbSurfaceKHR" { return SelfVkSyms.sym_trm_12().raw() }
+    if name == "vkCreateXlibSurfaceKHR" { return SelfVkSyms.sym_trm_13().raw() }
+    if name == "vkCreateHeadlessSurfaceEXT" { return SelfVkSyms.sym_trm_14().raw() }
+    if name == "vkCreateDisplayPlaneSurfaceKHR" { return SelfVkSyms.sym_trm_15().raw() }
+    if name == "vkDestroySurfaceKHR" { return SelfVkSyms.sym_trm_16().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceSupportKHR" { return SelfVkSyms.sym_trm_17().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceCapabilitiesKHR" { return SelfVkSyms.sym_trm_18().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceFormatsKHR" { return SelfVkSyms.sym_trm_19().raw() }
+    if name == "vkGetPhysicalDeviceSurfacePresentModesKHR" { return SelfVkSyms.sym_trm_20().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceCapabilities2KHR" { return SelfVkSyms.sym_trm_21().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceCapabilities2EXT" { return SelfVkSyms.sym_trm_22().raw() }
+    if name == "vkGetPhysicalDeviceSurfaceFormats2KHR" { return SelfVkSyms.sym_trm_23().raw() }
+    if name == "vkGetDeviceProcAddr" { return SelfVkSyms.sym_trm_30().raw() }
+    0u64
+}

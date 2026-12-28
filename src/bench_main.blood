@@ -1,0 +1,851 @@
+namespace blood_vulkan
+
+@repr(C) @derive(Copy)
+pub struct BenchVertex {
+    pub px: f32, pub py: f32, pub pz: f32,
+    pub nx: f32, pub ny: f32, pub nz: f32,
+    pub cr: f32, pub cg: f32, pub cb: f32,
+}
+
+@repr(C) @derive(Copy)
+pub struct SimPush {
+    pub t: f32
+    pub count: u32
+}
+
+@repr(C) @derive(Copy)
+pub struct DrawPush {
+    pub f0: f32, pub f1: f32, pub f2: f32, pub f3: f32,
+    pub f4: f32, pub f5: f32, pub f6: f32, pub f7: f32,
+    pub f8: f32, pub f9: f32, pub f10: f32, pub f11: f32,
+    pub f12: f32, pub f13: f32, pub f14: f32, pub f15: f32,
+}
+
+pub extern service HotVkDraw {
+    @indirect
+    fn push_draw(fp: u64, cmd: u64, layout: u64, stages: u32, offset: u32, size: u32, pc: DrawPush)
+}
+
+@overflow(wrap)
+priv fn build_fx_row() -> [f32; 50] {
+    let row = [0.0f32; 50]
+    for gx in 0u64..50u64 {
+        let fx = (gx.to_u32().to_f32() / 49.0f32) * 2.0f32 - 1.0f32
+        row[gx] = fx * 2.2f32
+    }
+    row
+}
+
+@inline(always) @overflow(wrap)
+priv fn make_draw_push_fast(fx_scaled: f32, fy_scaled: f32, d: u32, frame: u32, frame_f: f32, aspect: f32, m23: u32, m17_1: u32, m17_5: u32, m17_11: u32) -> DrawPush {
+    let df = (d + frame).to_f32()
+    DrawPush {
+        f0: fx_scaled, f1: fy_scaled, f2: m23.to_f32() * 0.12f32, f3: 0.065f32,
+        f4: df * 0.07f32, f5: (d * 3u32 + frame).to_f32() * 0.04f32, f6: 0.0f32, f7: frame_f,
+        f8: m17_1.to_f32() * 0.0625f32, f9: m17_5.to_f32() * 0.0625f32, f10: m17_11.to_f32() * 0.0625f32, f11: 0.45f32,
+        f12: aspect, f13: 3.0f32, f14: 1.4f32, f15: 0.0f32,
+    }
+}
+
+@inline(never) @overflow(wrap)
+priv fn record_draws_a_off(fp_push: u64, fp_draw: u64, cmd_h: u64, pl_a_h: u64, draws: u32, frame: u32, rden_f: f32, aspect: f32) needs { HotVkDraw, VkIcdDispatch } {
+    if fp_push == 0u64 || fp_draw == 0u64 { return }
+    let fx_row = build_fx_row()
+    let frame_f = frame.to_f32()
+    let m23: u32 = 0u32
+    let m17_1: u32 = 0u32
+    let m17_5: u32 = 0u32
+    let m17_11: u32 = 0u32
+    loop (d: u32 = 0u32, gy: u32 = 0u32) {
+        if d >= draws { break }
+        let fy_scaled = ((gy.to_f32() / rden_f) * 2.0f32 - 1.0f32) * 1.25f32
+        let row_end = if d + 50u32 < draws { d + 50u32 } else { draws }
+        loop (cur: u32 = d, gx: u64 = 0u64) {
+            if cur >= row_end { break }
+            let dp = make_draw_push_fast(fx_row[gx], fy_scaled, cur, frame, frame_f, aspect, m23, m17_1, m17_5, m17_11)
+            HotVkDraw.push_draw(fp_push, cmd_h, pl_a_h, VK_SHADER_STAGE_VERTEX_BIT, 0u32, 64u32, dp)
+            VkIcdDispatch.vkCmdDrawIndexed(fp_draw, cmd_h, 36u32, 1u32, 0u32, 0i32, 0u32)
+            let n23 = m23 + 7u32; m23 = if n23 >= 23u32 { n23 - 23u32 } else { n23 }
+            let n1 = m17_1 + 1u32; m17_1 = if n1 >= 17u32 { 0u32 } else { n1 }
+            let n5 = m17_5 + 5u32; m17_5 = if n5 >= 17u32 { n5 - 17u32 } else { n5 }
+            let n11 = m17_11 + 11u32; m17_11 = if n11 >= 17u32 { n11 - 17u32 } else { n11 }
+            continue(cur + 1u32, gx + 1u64)
+        }
+        continue(row_end, gy + 1u32)
+    }
+}
+
+@inline(never) @overflow(wrap)
+priv fn record_draws_a_compact(mut val: ValidationState, fp_push: u64, fp_draw: u64, cmd_h: u64, pl_a_h: u64, pipe_h: u64, vb_h: u64, ib_h: u64, ib_size: u64, draws: u32, frame: u32, rden_f: f32, aspect: f32) needs { HotVkDraw, VkIcdDispatch } fails { VkError } {
+    if fp_push == 0u64 || fp_draw == 0u64 { return }
+    let fx_row = build_fx_row()
+    let frame_f = frame.to_f32()
+    let m23: u32 = 0u32
+    let m17_1: u32 = 0u32
+    let m17_5: u32 = 0u32
+    let m17_11: u32 = 0u32
+    loop (d: u32 = 0u32, gy: u32 = 0u32) {
+        if d >= draws { break }
+        let fy_scaled = ((gy.to_f32() / rden_f) * 2.0f32 - 1.0f32) * 1.25f32
+        let row_end = if d + 50u32 < draws { d + 50u32 } else { draws }
+        loop (cur: u32 = d, gx: u64 = 0u64) {
+            if cur >= row_end { break }
+            let dp = make_draw_push_fast(fx_row[gx], fy_scaled, cur, frame, frame_f, aspect, m23, m17_1, m17_5, m17_11)
+            val.check_draw_indexed_hot(true, pipe_h, vb_h, ib_h, ib_size, 36u32, 1u32, 0u32, 64u32, 64u32)?
+            HotVkDraw.push_draw(fp_push, cmd_h, pl_a_h, VK_SHADER_STAGE_VERTEX_BIT, 0u32, 64u32, dp)
+            VkIcdDispatch.vkCmdDrawIndexed(fp_draw, cmd_h, 36u32, 1u32, 0u32, 0i32, 0u32)
+            let n23 = m23 + 7u32; m23 = if n23 >= 23u32 { n23 - 23u32 } else { n23 }
+            let n1 = m17_1 + 1u32; m17_1 = if n1 >= 17u32 { 0u32 } else { n1 }
+            let n5 = m17_5 + 5u32; m17_5 = if n5 >= 17u32 { n5 - 17u32 } else { n5 }
+            let n11 = m17_11 + 11u32; m17_11 = if n11 >= 17u32 { n11 - 17u32 } else { n11 }
+            continue(cur + 1u32, gx + 1u64)
+        }
+        continue(row_end, gy + 1u32)
+    }
+}
+
+@inline(never) @overflow(wrap)
+priv fn record_draws_a_full(mut val: ValidationState, fp_push: u64, fp_draw: u64, cmd_h: u64, pl_a_h: u64, pipe_h: u64, vb_h: u64, ib_h: u64, draws: u32, frame: u32, rden_f: f32, aspect: f32) needs { HotVkDraw, VkIcdDispatch } fails { VkError } {
+    if fp_push == 0u64 || fp_draw == 0u64 { return }
+    let fx_row = build_fx_row()
+    let frame_f = frame.to_f32()
+    let m23: u32 = 0u32
+    let m17_1: u32 = 0u32
+    let m17_5: u32 = 0u32
+    let m17_11: u32 = 0u32
+    loop (d: u32 = 0u32, gy: u32 = 0u32) {
+        if d >= draws { break }
+        let fy_scaled = ((gy.to_f32() / rden_f) * 2.0f32 - 1.0f32) * 1.25f32
+        let row_end = if d + 50u32 < draws { d + 50u32 } else { draws }
+        loop (cur: u32 = d, gx: u64 = 0u64) {
+            if cur >= row_end { break }
+            let dp = make_draw_push_fast(fx_row[gx], fy_scaled, cur, frame, frame_f, aspect, m23, m17_1, m17_5, m17_11)
+            val.check_draw_indexed_full(cmd_h, pl_a_h, pipe_h, vb_h, ib_h, 36u32, 1u32, 0u32, 64u32)?
+            HotVkDraw.push_draw(fp_push, cmd_h, pl_a_h, VK_SHADER_STAGE_VERTEX_BIT, 0u32, 64u32, dp)
+            VkIcdDispatch.vkCmdDrawIndexed(fp_draw, cmd_h, 36u32, 1u32, 0u32, 0i32, 0u32)
+            let n23 = m23 + 7u32; m23 = if n23 >= 23u32 { n23 - 23u32 } else { n23 }
+            let n1 = m17_1 + 1u32; m17_1 = if n1 >= 17u32 { 0u32 } else { n1 }
+            let n5 = m17_5 + 5u32; m17_5 = if n5 >= 17u32 { n5 - 17u32 } else { n5 }
+            let n11 = m17_11 + 11u32; m17_11 = if n11 >= 17u32 { n11 - 17u32 } else { n11 }
+            continue(cur + 1u32, gx + 1u64)
+        }
+        continue(row_end, gy + 1u32)
+    }
+}
+
+priv fn prove_validation_24_cases() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, DlSys, CLibMem, VkIcdDispatch, std.mem.Arena, std.Unsafe } fails { VkError } {
+    let loader = VkLoader.init(vk_make_api_version(0u32, 1u32, 3u32, 0u32), "blood_fault_proof")?
+    defer loader.destroy()
+    let gpu_idx = loader.pick_gpu(true, "")?
+    let gpu = loader.gpus[gpu_idx].clone()
+    let qf = find_queue_family(gpu, VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT)?
+    let dev = Device.create(loader, gpu_idx, qf, ValidationMode.Full)?
+    defer dev.destroy()
+    let queue = dev.get_queue(qf, 0u32)
+    let caught: u64 = 0u64
+    let out = std.bytes.Bytes.with_capacity(4096u64)
+
+    // --- Stateless Param (4) ---
+    // 1. Wrong sType on VkBufferCreateInfo
+    let bad_stype = VkBufferCreateInfo.zero()
+    bad_stype.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO
+    let r1 = try dev.val.check_stateless(validate_VkBufferCreateInfo(bad_stype))
+    if r1 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[1]: stateless_bad_stype -> CAUGHT ($e)\n") } else { out.push_str("CASE[1]: stateless_bad_stype -> MISSED\n") }
+    // 2. Invalid reserved flags on VkPipelineLayoutCreateInfo
+    let bad_flags = VkPipelineLayoutCreateInfo.zero()
+    bad_flags.flags = 0x80000000u32
+    let r2 = try dev.val.check_stateless(validate_VkPipelineLayoutCreateInfo(bad_flags))
+    if r2 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[2]: stateless_invalid_flags -> CAUGHT ($e)\n") } else { out.push_str("CASE[2]: stateless_invalid_flags -> MISSED\n") }
+    // 3. Buffer size = 0
+    let r3 = try dev.create_buffer(0u64, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT)
+    if r3 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[3]: buffer_size_zero -> CAUGHT ($e)\n") } else { out.push_str("CASE[3]: buffer_size_zero -> MISSED\n") }
+    // 4. Buffer usage = 0
+    let r4 = try dev.create_buffer(256u64, 0u32)
+    if r4 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[4]: buffer_usage_zero -> CAUGHT ($e)\n") } else { out.push_str("CASE[4]: buffer_usage_zero -> MISSED\n") }
+
+    // --- Core Limits & Memory (6) ---
+    // 5. Image extent > maxImageDimension2D
+    let r5 = try dev.create_image_2d(999999u32, 1080u32, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
+    if r5 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[5]: image_extent_oob -> CAUGHT ($e)\n") } else { out.push_str("CASE[5]: image_extent_oob -> MISSED\n") }
+    // 6. Invalid memoryTypeIndex = 99
+    let r6 = try dev.alloc_memory(256u64, 99u32)
+    if r6 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[6]: memory_type_invalid -> CAUGHT ($e)\n") } else { out.push_str("CASE[6]: memory_type_invalid -> MISSED\n") }
+    // 7. Bind buffer memory OOB
+    let vb = dev.create_buffer(256u64, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT)?
+    let vmr = dev.buffer_mem_reqs(vb)
+    let mem = dev.alloc_memory(vmr.size, find_memory_type(gpu, vmr.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)?)?
+    let r7 = try dev.bind_buffer_memory(vb, mem, vmr.size)
+    if r7 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[7]: bind_buffer_oob -> CAUGHT ($e)\n") } else { out.push_str("CASE[7]: bind_buffer_oob -> MISSED\n") }
+    // 8. Bind buffer memory misaligned offset
+    let vb_al = dev.create_buffer(256u64, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT)?
+    let r8 = try dev.bind_buffer_memory(vb_al, mem, 1u64)
+    if r8 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[8]: bind_buffer_misaligned -> CAUGHT ($e)\n") } else { out.push_str("CASE[8]: bind_buffer_misaligned -> MISSED\n") }
+    // 9. Push constant size > maxPushConstantsSize
+    let r9 = try dev.val.check_push_constants(0u32, 512u32)
+    if r9 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[9]: push_const_oob -> CAUGHT ($e)\n") } else { out.push_str("CASE[9]: push_const_oob -> MISSED\n") }
+    // 10. Push constant unaligned offset = 2
+    let r10 = try dev.val.check_push_constants(2u32, 4u32)
+    if r10 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[10]: push_const_unaligned -> CAUGHT ($e)\n") } else { out.push_str("CASE[10]: push_const_unaligned -> MISSED\n") }
+
+    // --- Core Commands & RenderPass (5) ---
+    // 11. Compute dispatch gx > maxComputeWorkGroupCount[0]
+    let r11 = try dev.val.check_dispatch(gpu.props.limits.maxComputeWorkGroupCount[0] + 1u32, 1u32, 1u32)
+    if r11 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[11]: dispatch_oob -> CAUGHT ($e)\n") } else { out.push_str("CASE[11]: dispatch_oob -> MISSED\n") }
+    // 12. Draw outside render pass
+    let r12 = try dev.val.check_draw_indexed_hot(false, 1u64, vb.handle, vb.handle, 256u64, 36u32, 1u32, 0u32, 64u32, 64u32)
+    if r12 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[12]: draw_outside_render_pass -> CAUGHT ($e)\n") } else { out.push_str("CASE[12]: draw_outside_render_pass -> MISSED\n") }
+    // 13. Draw with no graphics pipeline bound
+    let r13 = try dev.val.check_draw_indexed_hot(true, 0u64, vb.handle, vb.handle, 256u64, 36u32, 1u32, 0u32, 64u32, 64u32)
+    if r13 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[13]: draw_no_pipeline -> CAUGHT ($e)\n") } else { out.push_str("CASE[13]: draw_no_pipeline -> MISSED\n") }
+    // 14. Draw with missing index buffer
+    let r14 = try dev.val.check_draw_indexed_hot(true, 1u64, vb.handle, 0u64, 0u64, 36u32, 1u32, 0u32, 64u32, 64u32)
+    if r14 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[14]: draw_missing_index_buffer -> CAUGHT ($e)\n") } else { out.push_str("CASE[14]: draw_missing_index_buffer -> MISSED\n") }
+    // 15. Framebuffer attachment format mismatch
+    let img = dev.create_image_2d(64u32, 64u32, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT)?
+    let imr = dev.image_mem_reqs(img)
+    let imem = dev.alloc_memory(imr.size, find_memory_type(gpu, imr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)?)?
+    dev.bind_image_memory(img, imem, 0u64)?
+    let iv = dev.create_image_view_2d(img, VK_IMAGE_ASPECT_COLOR_BIT)?
+    dev.val.track_render_pass(9991u64, VK_FORMAT_B8G8R8A8_UNORM, 0u32, 1u32)
+    let r15 = try dev.val.check_and_track_framebuffer(9992u64, 9991u64, iv.handle, 0u64, 64u32, 64u32)
+    if r15 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[15]: framebuffer_format_mismatch -> CAUGHT ($e)\n") } else { out.push_str("CASE[15]: framebuffer_format_mismatch -> MISSED\n") }
+
+    // --- Descriptors & Object Lifetimes (4) ---
+    // 16. Storage buffer descriptor missing STORAGE_BUFFER_BIT
+    let dslbs = Vec.new<VkDescriptorSetLayoutBinding>()
+    dslbs.push(VkDescriptorSetLayoutBinding { binding: 0u32, descriptorType: VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, descriptorCount: 1u32, stageFlags: VK_SHADER_STAGE_COMPUTE_BIT, pImmutableSamplers: 0u64 })
+    let dsl = dev.create_descriptor_set_layout(dslbs.view_of())?
+    let dps = Vec.new<VkDescriptorPoolSize>()
+    dps.push(VkDescriptorPoolSize { r#type: VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, descriptorCount: 1u32 })
+    let dpool = dev.create_descriptor_pool(1u32, dps.view_of())?
+    let dset = dev.alloc_descriptor_set(dpool, dsl)?
+    let r16 = try dev.write_storage_buffer_descriptor(dset, 0u32, vb, 0u64, 256u64)
+    if r16 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[16]: descriptor_missing_usage -> CAUGHT ($e)\n") } else { out.push_str("CASE[16]: descriptor_missing_usage -> MISSED\n") }
+    // 17. Destroy buffer while in-flight
+    let cpool = dev.create_command_pool(qf)?
+    let cmd = dev.alloc_command_buffer(cpool)?
+    let fence = dev.create_fence(false)?
+    let used = Vec.new<u64>()
+    used.push(vb.handle)
+    dev.val.record_submission(fence.handle, move used)
+    let r17 = try dev.destroy_buffer(vb)
+    if r17 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[17]: destroy_in_flight_buffer -> CAUGHT ($e)\n") } else { out.push_str("CASE[17]: destroy_in_flight_buffer -> MISSED\n") }
+    dev.val.mark_fence_signaled(fence.handle)
+    // 18. Use descriptor set after destroying pool
+    dev.destroy_descriptor_pool(dpool)
+    let r18 = try dev.val.check_descriptor_set_valid(dset.handle)
+    if r18 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[18]: desc_pool_use_after_destroy -> CAUGHT ($e)\n") } else { out.push_str("CASE[18]: desc_pool_use_after_destroy -> MISSED\n") }
+    // 19. Image barrier wrong oldLayout
+    dev.val.transition_image_layout(img.handle, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)?
+    let r19 = try dev.val.transition_image_layout(img.handle, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_IMAGE_LAYOUT_GENERAL)
+    if r19 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[19]: image_layout_mismatch -> CAUGHT ($e)\n") } else { out.push_str("CASE[19]: image_layout_mismatch -> MISSED\n") }
+
+    // --- SPIR-V Shader Interface (3) ---
+    let spv_v = read_spv("shaders/scene.vert.spv")?
+    let spv_f = read_spv("shaders/scene.frag.spv")?
+    let spv_c = read_spv("shaders/sim.comp.spv")?
+    let sm_v = dev.create_shader_module(spv_v.view_of())?
+    let sm_f = dev.create_shader_module(spv_f.view_of())?
+    let sm_c = dev.create_shader_module(spv_c.view_of())?
+    let pcr_g = Vec.new<VkPushConstantRange>()
+    pcr_g.push(VkPushConstantRange { stageFlags: VK_SHADER_STAGE_VERTEX_BIT, offset: 0u32, size: 64u32 })
+    let no_sl = Vec.new<u64>()
+    let pl_g = dev.create_pipeline_layout(no_sl.view_of(), pcr_g.view_of())?
+    let rp = dev.create_render_pass_color_depth(VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_D32_SFLOAT, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL)?
+    let vbinds = Vec.new<VkVertexInputBindingDescription>()
+    vbinds.push(VkVertexInputBindingDescription { binding: 0u32, stride: 36u32, inputRate: VK_VERTEX_INPUT_RATE_VERTEX })
+    let short_attrs = Vec.new<VkVertexInputAttributeDescription>()
+    short_attrs.push(VkVertexInputAttributeDescription { location: 0u32, binding: 0u32, format: VK_FORMAT_R32G32B32_SFLOAT, offset: 0u32 })
+    // 20. Graphics pipeline missing SPIR-V vertex attr location 2
+    let r20 = try dev.create_graphics_pipeline(pl_g, rp, sm_v, sm_f, vbinds.view_of(), short_attrs.view_of(), 64u32, 64u32, true, VK_CULL_MODE_BACK_BIT)
+    if r20 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[20]: missing_spirv_vertex_attr -> CAUGHT ($e)\n") } else { out.push_str("CASE[20]: missing_spirv_vertex_attr -> MISSED\n") }
+    // 21. Compute pipeline descriptor type mismatch (UNIFORM vs STORAGE)
+    let bad_dslbs = Vec.new<VkDescriptorSetLayoutBinding>()
+    bad_dslbs.push(VkDescriptorSetLayoutBinding { binding: 0u32, descriptorType: VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, descriptorCount: 1u32, stageFlags: VK_SHADER_STAGE_COMPUTE_BIT, pImmutableSamplers: 0u64 })
+    let bad_dsl = dev.create_descriptor_set_layout(bad_dslbs.view_of())?
+    let bad_sl = Vec.new<u64>()
+    bad_sl.push(bad_dsl.handle)
+    let pcr_c = Vec.new<VkPushConstantRange>()
+    pcr_c.push(VkPushConstantRange { stageFlags: VK_SHADER_STAGE_COMPUTE_BIT, offset: 0u32, size: 8u32 })
+    let pl_c = dev.create_pipeline_layout(bad_sl.view_of(), pcr_c.view_of())?
+    let r21 = try dev.create_compute_pipeline(pl_c, sm_c, "main")
+    if r21 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[21]: spirv_descriptor_type_mismatch -> CAUGHT ($e)\n") } else { out.push_str("CASE[21]: spirv_descriptor_type_mismatch -> MISSED\n") }
+    // 22. Compute pipeline wrong entry point name
+    let good_sl = Vec.new<u64>()
+    good_sl.push(dsl.handle)
+    let pl_c_good = dev.create_pipeline_layout(good_sl.view_of(), pcr_c.view_of())?
+    let r22 = try dev.create_compute_pipeline(pl_c_good, sm_c, "wrong_entry")
+    if r22 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[22]: spirv_entry_mismatch -> CAUGHT ($e)\n") } else { out.push_str("CASE[22]: spirv_entry_mismatch -> MISSED\n") }
+
+    // --- Synchronization Validation (2) ---
+    // 23. Unbarriered RAW hazard
+    let _ = try dev.val.record_resource_access(vb.handle, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, true, "fill")
+    let r23 = try dev.val.record_resource_access(vb.handle, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_READ_BIT, false, "copy")
+    if r23 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[23]: sync_hazard_raw -> CAUGHT ($e)\n") } else { out.push_str("CASE[23]: sync_hazard_raw -> MISSED\n") }
+    // 24. Unbarriered WAW hazard
+    let r24 = try dev.val.record_resource_access(vb.handle, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, true, "fill2")
+    if r24 is .Err(e) { caught = caught + 1u64; out.push_str("CASE[24]: sync_hazard_waw -> CAUGHT ($e)\n") } else { out.push_str("CASE[24]: sync_hazard_waw -> MISSED\n") }
+
+    out.push_str("BLOOD_CAUGHT=$caught/24 checks_executed=${dev.val.checks_executed} errors_caught=${dev.val.errors_caught}\n")
+    let _ = try { std.sys.Stdio.write_out(out.view_of())? } catch { std.sys.IoError { .. } => () }
+    let _ = queue
+    let _ = cmd
+    dev.destroy_fence(fence)
+    VkIcdDispatch.vkDestroyCommandPool(dev.disp.vkDestroyCommandPool, dev.handle, cpool.handle, 0u64)
+    VkIcdDispatch.vkDestroyPipelineLayout(dev.disp.vkDestroyPipelineLayout, dev.handle, pl_c_good.handle, 0u64)
+    VkIcdDispatch.vkDestroyPipelineLayout(dev.disp.vkDestroyPipelineLayout, dev.handle, pl_c.handle, 0u64)
+    VkIcdDispatch.vkDestroyDescriptorSetLayout(dev.disp.vkDestroyDescriptorSetLayout, dev.handle, bad_dsl.handle, 0u64)
+    VkIcdDispatch.vkDestroyRenderPass(dev.disp.vkDestroyRenderPass, dev.handle, rp.handle, 0u64)
+    VkIcdDispatch.vkDestroyPipelineLayout(dev.disp.vkDestroyPipelineLayout, dev.handle, pl_g.handle, 0u64)
+    dev.destroy_shader_module(sm_c)
+    dev.destroy_shader_module(sm_f)
+    dev.destroy_shader_module(sm_v)
+    dev.destroy_image_view(iv)
+    dev.destroy_image(img)?
+    dev.free_memory(imem)
+    VkIcdDispatch.vkDestroyDescriptorSetLayout(dev.disp.vkDestroyDescriptorSetLayout, dev.handle, dsl.handle, 0u64)
+    dev.destroy_buffer(vb_al)?
+    dev.destroy_buffer(vb)?
+    dev.free_memory(mem)
+    0u8
+}
+
+priv fn cube_vertices() -> Vec<BenchVertex> {
+    let v = Vec.new<BenchVertex>()
+    // +Z
+    v.push(BenchVertex { px: -0.5f32, py: -0.5f32, pz:  0.5f32, nx:  0.0f32, ny:  0.0f32, nz:  1.0f32, cr: 1.0f32, cg: 0.2f32, cb: 0.2f32 })
+    v.push(BenchVertex { px:  0.5f32, py: -0.5f32, pz:  0.5f32, nx:  0.0f32, ny:  0.0f32, nz:  1.0f32, cr: 0.9f32, cg: 0.4f32, cb: 0.2f32 })
+    v.push(BenchVertex { px:  0.5f32, py:  0.5f32, pz:  0.5f32, nx:  0.0f32, ny:  0.0f32, nz:  1.0f32, cr: 0.9f32, cg: 0.8f32, cb: 0.2f32 })
+    v.push(BenchVertex { px: -0.5f32, py:  0.5f32, pz:  0.5f32, nx:  0.0f32, ny:  0.0f32, nz:  1.0f32, cr: 0.6f32, cg: 0.9f32, cb: 0.2f32 })
+    // -Z
+    v.push(BenchVertex { px:  0.5f32, py: -0.5f32, pz: -0.5f32, nx:  0.0f32, ny:  0.0f32, nz: -1.0f32, cr: 0.2f32, cg: 0.8f32, cb: 0.9f32 })
+    v.push(BenchVertex { px: -0.5f32, py: -0.5f32, pz: -0.5f32, nx:  0.0f32, ny:  0.0f32, nz: -1.0f32, cr: 0.2f32, cg: 0.5f32, cb: 0.9f32 })
+    v.push(BenchVertex { px: -0.5f32, py:  0.5f32, pz: -0.5f32, nx:  0.0f32, ny:  0.0f32, nz: -1.0f32, cr: 0.4f32, cg: 0.2f32, cb: 0.9f32 })
+    v.push(BenchVertex { px:  0.5f32, py:  0.5f32, pz: -0.5f32, nx:  0.0f32, ny:  0.0f32, nz: -1.0f32, cr: 0.8f32, cg: 0.2f32, cb: 0.9f32 })
+    // +X
+    v.push(BenchVertex { px:  0.5f32, py: -0.5f32, pz:  0.5f32, nx:  1.0f32, ny:  0.0f32, nz:  0.0f32, cr: 0.9f32, cg: 0.3f32, cb: 0.3f32 })
+    v.push(BenchVertex { px:  0.5f32, py: -0.5f32, pz: -0.5f32, nx:  1.0f32, ny:  0.0f32, nz:  0.0f32, cr: 0.9f32, cg: 0.6f32, cb: 0.3f32 })
+    v.push(BenchVertex { px:  0.5f32, py:  0.5f32, pz: -0.5f32, nx:  1.0f32, ny:  0.0f32, nz:  0.0f32, cr: 0.9f32, cg: 0.9f32, cb: 0.3f32 })
+    v.push(BenchVertex { px:  0.5f32, py:  0.5f32, pz:  0.5f32, nx:  1.0f32, ny:  0.0f32, nz:  0.0f32, cr: 0.9f32, cg: 0.5f32, cb: 0.5f32 })
+    // -X
+    v.push(BenchVertex { px: -0.5f32, py: -0.5f32, pz: -0.5f32, nx: -1.0f32, ny:  0.0f32, nz:  0.0f32, cr: 0.3f32, cg: 0.9f32, cb: 0.6f32 })
+    v.push(BenchVertex { px: -0.5f32, py: -0.5f32, pz:  0.5f32, nx: -1.0f32, ny:  0.0f32, nz:  0.0f32, cr: 0.3f32, cg: 0.9f32, cb: 0.9f32 })
+    v.push(BenchVertex { px: -0.5f32, py:  0.5f32, pz:  0.5f32, nx: -1.0f32, ny:  0.0f32, nz:  0.0f32, cr: 0.3f32, cg: 0.6f32, cb: 0.9f32 })
+    v.push(BenchVertex { px: -0.5f32, py:  0.5f32, pz: -0.5f32, nx: -1.0f32, ny:  0.0f32, nz:  0.0f32, cr: 0.3f32, cg: 0.3f32, cb: 0.9f32 })
+    // +Y
+    v.push(BenchVertex { px: -0.5f32, py:  0.5f32, pz:  0.5f32, nx:  0.0f32, ny:  1.0f32, nz:  0.0f32, cr: 0.4f32, cg: 0.9f32, cb: 0.3f32 })
+    v.push(BenchVertex { px:  0.5f32, py:  0.5f32, pz:  0.5f32, nx:  0.0f32, ny:  1.0f32, nz:  0.0f32, cr: 0.8f32, cg: 0.9f32, cb: 0.3f32 })
+    v.push(BenchVertex { px:  0.5f32, py:  0.5f32, pz: -0.5f32, nx:  0.0f32, ny:  1.0f32, nz:  0.0f32, cr: 0.9f32, cg: 0.7f32, cb: 0.3f32 })
+    v.push(BenchVertex { px: -0.5f32, py:  0.5f32, pz: -0.5f32, nx:  0.0f32, ny:  1.0f32, nz:  0.0f32, cr: 0.5f32, cg: 0.9f32, cb: 0.5f32 })
+    // -Y
+    v.push(BenchVertex { px: -0.5f32, py: -0.5f32, pz: -0.5f32, nx:  0.0f32, ny: -1.0f32, nz:  0.0f32, cr: 0.9f32, cg: 0.3f32, cb: 0.7f32 })
+    v.push(BenchVertex { px:  0.5f32, py: -0.5f32, pz: -0.5f32, nx:  0.0f32, ny: -1.0f32, nz:  0.0f32, cr: 0.7f32, cg: 0.3f32, cb: 0.9f32 })
+    v.push(BenchVertex { px:  0.5f32, py: -0.5f32, pz:  0.5f32, nx:  0.0f32, ny: -1.0f32, nz:  0.0f32, cr: 0.5f32, cg: 0.3f32, cb: 0.9f32 })
+    v.push(BenchVertex { px: -0.5f32, py: -0.5f32, pz:  0.5f32, nx:  0.0f32, ny: -1.0f32, nz:  0.0f32, cr: 0.9f32, cg: 0.3f32, cb: 0.5f32 })
+    v
+}
+
+priv fn cube_indices() -> [u32; 36] {
+    [
+        0u32,1u32,2u32, 2u32,3u32,0u32,  4u32,5u32,6u32, 6u32,7u32,4u32,  8u32,9u32,10u32, 10u32,11u32,8u32,
+        12u32,13u32,14u32, 14u32,15u32,12u32,  16u32,17u32,18u32, 18u32,19u32,16u32,  20u32,21u32,22u32, 22u32,23u32,20u32
+    ]
+}
+
+@overflow(wrap)
+priv fn fnv1a_64_raw(ptr: u64, len: u64) -> u64 needs { std.Unsafe } {
+    let prime: u64 = 1099511628211u64
+    let words = len >> 3u64
+    let wp = std.ffi.Ptr.from_raw<u64>(ptr)
+    let h: u64 = loop (wi: u64 = 0u64, acc: u64 = 14695981039346656037u64) {
+        if wi >= words { break acc }
+        let w = wp.read_at(wi)
+        let a0 = (acc ^ (w & 0xFFu64)) * prime
+        let a1 = (a0 ^ ((w >> 8u64) & 0xFFu64)) * prime
+        let a2 = (a1 ^ ((w >> 16u64) & 0xFFu64)) * prime
+        let a3 = (a2 ^ ((w >> 24u64) & 0xFFu64)) * prime
+        let a4 = (a3 ^ ((w >> 32u64) & 0xFFu64)) * prime
+        let a5 = (a4 ^ ((w >> 40u64) & 0xFFu64)) * prime
+        let a6 = (a5 ^ ((w >> 48u64) & 0xFFu64)) * prime
+        let a7 = (a6 ^ (w >> 56u64)) * prime
+        continue(wi + 1u64, a7)
+    }
+    let bp = std.ffi.Ptr.from_raw<u8>(ptr)
+    loop (i: u64 = words << 3u64, acc: u64 = h) {
+        if i >= len { break acc }
+        continue(i + 1u64, (acc ^ bp.read_at(i).to_u64()) * prime)
+    }
+}
+
+priv fn write_hex64(mut out: std.bytes.Bytes, v: u64) {
+    let digits = "0123456789abcdef"
+    out.push_str("0x")
+    loop (shift: u64 = 60u64) {
+        let nib = (v >> shift) & 0xFu64
+        out.push_byte(digits.byte(nib))
+        if shift == 0u64 { break }
+        continue(shift - 4u64)
+    }
+}
+
+priv fn write_fixed(mut out: std.bytes.Bytes, val: f64, decimals: u64) {
+    let scale = match decimals {
+        1u64 => 10.0,
+        3u64 => 1000.0,
+        _ => 1.0,
+    }
+    let scaled = (val * scale + 0.5).to_u64()
+    let sc_u = scale.to_u64()
+    if decimals == 0u64 {
+        out.push_u64(scaled)
+        return
+    }
+    out.push_u64(scaled / sc_u)
+    out.push_byte(46u8)
+    let frac = scaled % sc_u
+    if decimals == 3u64 {
+        if frac < 100u64 { out.push_byte(48u8) }
+        if frac < 10u64 { out.push_byte(48u8) }
+    }
+    out.push_u64(frac)
+}
+
+priv fn write_push(pc_p: u64, d: u32, draws: u32, frame: u32) needs { std.Unsafe } {
+    let cols: u32 = 50u32
+    let gx = d % cols
+    let gy = d / cols
+    let rows = (draws + cols - 1u32) / cols
+    let rden = if rows > 1u32 { rows - 1u32 } else { 1u32 }
+    let fx = (gx.to_f32() / (cols - 1u32).to_f32()) * 2.0f32 - 1.0f32
+    let fy = (gy.to_f32() / rden.to_f32()) * 2.0f32 - 1.0f32
+    let fz = ((d * 7u32) % 23u32).to_f32() * 0.12f32
+    let mp = std.ffi.MutPtr.from_raw<f32>(pc_p)
+    mp.write_at(0u64, fx * 2.2f32)
+    mp.write_at(1u64, fy * 1.25f32)
+    mp.write_at(2u64, fz)
+    mp.write_at(3u64, 0.065f32)
+    mp.write_at(4u64, (d + frame).to_f32() * 0.07f32)
+    mp.write_at(5u64, (d * 3u32 + frame).to_f32() * 0.04f32)
+    mp.write_at(6u64, 0.0f32)
+    mp.write_at(7u64, frame.to_f32())
+    mp.write_at(8u64, (d % 17u32).to_f32() / 16.0f32)
+    mp.write_at(9u64, ((d * 5u32) % 17u32).to_f32() / 16.0f32)
+    mp.write_at(10u64, ((d * 11u32) % 17u32).to_f32() / 16.0f32)
+    mp.write_at(11u64, 0.45f32)
+    mp.write_at(12u64, 1920.0f32 / 1080.0f32)
+    mp.write_at(13u64, 3.0f32)
+    mp.write_at(14u64, 1.4f32)
+    mp.write_at(15u64, 0.0f32)
+}
+
+priv fn read_spv(path: str) -> Vec<u8> needs { std.sys.Fs } fails { VkError } {
+    try { std.sys.Fs.read(path)? } catch { std.sys.IoError { .. } => fail VkError.LoaderError { msg: "failed reading $path" } }
+}
+
+priv fn run_bench() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, DlSys, CLibMem, WlCalls, WlSelfSyms, HotVkDraw, VkIcdDispatch, std.mem.Arena, std.Unsafe } fails { VkError } {
+    let args = std.os.args()
+    let mode = ValidationMode.Off
+    let gpu_filter = ""
+    let frames: u32 = 60u32
+    let warmup: u32 = 5u32
+    let draws: u32 = 2000u32
+    let wayland_mode = false
+    let prove_mode = false
+    loop (i: u64 = 0u64) {
+        if i >= args.len() { break }
+        let a = args[i]
+        if a == "--wayland" {
+            wayland_mode = true
+        } else if a == "--prove-validation" {
+            prove_mode = true
+        } else if a == "--validate" {
+            if i + 1u64 < args.len() && args[i + 1u64] == "full" {
+                mode = ValidationMode.Full
+                continue(i + 2u64)
+            } else if i + 1u64 < args.len() && args[i + 1u64] == "off" {
+                mode = ValidationMode.Off
+                continue(i + 2u64)
+            } else if i + 1u64 < args.len() && args[i + 1u64] == "compact" {
+                mode = ValidationMode.Compact
+                continue(i + 2u64)
+            } else {
+                mode = ValidationMode.Compact
+            }
+        } else if a == "--gpu" && i + 1u64 < args.len() {
+            gpu_filter = args[i + 1u64].clone()
+            continue(i + 2u64)
+        } else if a == "--frames" && i + 1u64 < args.len() {
+            frames = (try { std.num.parse_u64(args[i + 1u64])? } catch { _ => 60u64 }).to_u32()
+            continue(i + 2u64)
+        } else if a == "--warmup" && i + 1u64 < args.len() {
+            warmup = (try { std.num.parse_u64(args[i + 1u64])? } catch { _ => 5u64 }).to_u32()
+            continue(i + 2u64)
+        } else if a == "--draws" && i + 1u64 < args.len() {
+            draws = (try { std.num.parse_u64(args[i + 1u64])? } catch { _ => 2000u64 }).to_u32()
+            continue(i + 2u64)
+        }
+        continue(i + 1u64)
+    }
+    if wayland_mode {
+        return run_wayland_demo()?
+    }
+    if prove_mode {
+        return prove_validation_24_cases()?
+    }
+
+    let w: u32 = 1920u32
+    let h: u32 = 1080u32
+    let inst_count: u32 = 4096u32
+    let loader = VkLoader.init(vk_make_api_version(0u32, 1u32, 3u32, 0u32), "blood_vk_bench")?
+    defer loader.destroy()
+    let gpu_idx = loader.pick_gpu(true, gpu_filter)?
+    let gpu = loader.gpus[gpu_idx].clone()
+    let qf = find_queue_family(gpu, VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT)?
+    let dev = Device.create(loader, gpu_idx, qf, mode)?
+    defer dev.destroy()
+    let queue = dev.get_queue(qf, 0u32)
+
+    let color_img = dev.create_image_2d(w, h, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT)?
+    let cmr = dev.image_mem_reqs(color_img)
+    let color_mem = dev.alloc_memory(cmr.size, find_memory_type(gpu, cmr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)?)?
+    dev.bind_image_memory(color_img, color_mem, 0u64)?
+
+    let depth_img = dev.create_image_2d(w, h, VK_FORMAT_D32_SFLOAT, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT)?
+    let dmr = dev.image_mem_reqs(depth_img)
+    let depth_mem = dev.alloc_memory(dmr.size, find_memory_type(gpu, dmr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)?)?
+    dev.bind_image_memory(depth_img, depth_mem, 0u64)?
+
+    let color_view = dev.create_image_view_2d(color_img, VK_IMAGE_ASPECT_COLOR_BIT)?
+    let depth_view = dev.create_image_view_2d(depth_img, VK_IMAGE_ASPECT_DEPTH_BIT)?
+
+    let rb_size = w.to_u64() * h.to_u64() * 4u64
+    let rb_buf = dev.create_buffer(rb_size, VK_BUFFER_USAGE_TRANSFER_DST_BIT)?
+    let rmr = dev.buffer_mem_reqs(rb_buf)
+    let host_flags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
+    let rb_mem = dev.alloc_memory(rmr.size, find_memory_type(gpu, rmr.memoryTypeBits, host_flags)?)?
+    dev.bind_buffer_memory(rb_buf, rb_mem, 0u64)?
+    let rb_ptr = dev.map_memory(rb_mem, 0u64, rb_size)?
+
+    let verts = cube_vertices()
+    let vb_size = verts.len() * std.mem.size_of<BenchVertex>()
+    let vb = dev.create_buffer(vb_size, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT)?
+    let vmr = dev.buffer_mem_reqs(vb)
+    let vmem = dev.alloc_memory(vmr.size, find_memory_type(gpu, vmr.memoryTypeBits, host_flags)?)?
+    dev.bind_buffer_memory(vb, vmem, 0u64)?
+    let vp = dev.map_memory(vmem, 0u64, vb_size)?
+    let vmp = std.ffi.MutPtr.from_raw<BenchVertex>(vp)
+    for i in 0u64..verts.len() { vmp.write_at(i, verts[i]) }
+    dev.unmap_memory(vmem)
+
+    let idxs = cube_indices()
+    let ib_size = 36u64 * 4u64
+    let ib = dev.create_buffer(ib_size, VK_BUFFER_USAGE_INDEX_BUFFER_BIT)?
+    let imr = dev.buffer_mem_reqs(ib)
+    let imem = dev.alloc_memory(imr.size, find_memory_type(gpu, imr.memoryTypeBits, host_flags)?)?
+    dev.bind_buffer_memory(ib, imem, 0u64)?
+    let ip = dev.map_memory(imem, 0u64, ib_size)?
+    let imp = std.ffi.MutPtr.from_raw<u32>(ip)
+    for i in 0u64..36u64 { imp.write_at(i, idxs[i]) }
+    dev.unmap_memory(imem)
+
+    let ssbo_size = inst_count.to_u64() * 32u64
+    let ssbo = dev.create_buffer(ssbo_size, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT)?
+    let smr = dev.buffer_mem_reqs(ssbo)
+    let smem = dev.alloc_memory(smr.size, find_memory_type(gpu, smr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)?)?
+    dev.bind_buffer_memory(ssbo, smem, 0u64)?
+
+    let rp = dev.create_render_pass_color_depth(VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_D32_SFLOAT, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL)?
+    let fb_atts = Vec.new<u64>()
+    fb_atts.push(color_view.handle)
+    fb_atts.push(depth_view.handle)
+    let fb = dev.create_framebuffer(rp, fb_atts.view_of(), w, h)?
+
+    let spv_vert = read_spv("shaders/scene.vert.spv")?
+    let spv_frag = read_spv("shaders/scene.frag.spv")?
+    let spv_comp = read_spv("shaders/sim.comp.spv")?
+    let spv_inst = read_spv("shaders/inst.vert.spv")?
+    let sm_vert = dev.create_shader_module(spv_vert.view_of())?
+    let sm_frag = dev.create_shader_module(spv_frag.view_of())?
+    let sm_comp = dev.create_shader_module(spv_comp.view_of())?
+    let sm_inst = dev.create_shader_module(spv_inst.view_of())?
+
+    // Pipeline A
+    let pcr_a = Vec.new<VkPushConstantRange>()
+    pcr_a.push(VkPushConstantRange { stageFlags: VK_SHADER_STAGE_VERTEX_BIT, offset: 0u32, size: 64u32 })
+    let no_sl = Vec.new<u64>()
+    let pl_a = dev.create_pipeline_layout(no_sl.view_of(), pcr_a.view_of())?
+    let vbinds = Vec.new<VkVertexInputBindingDescription>()
+    vbinds.push(VkVertexInputBindingDescription { binding: 0u32, stride: std.mem.size_of<BenchVertex>().to_u32(), inputRate: VK_VERTEX_INPUT_RATE_VERTEX })
+    let vattrs = Vec.new<VkVertexInputAttributeDescription>()
+    vattrs.push(VkVertexInputAttributeDescription { location: 0u32, binding: 0u32, format: VK_FORMAT_R32G32B32_SFLOAT, offset: 0u32 })
+    vattrs.push(VkVertexInputAttributeDescription { location: 1u32, binding: 0u32, format: VK_FORMAT_R32G32B32_SFLOAT, offset: 12u32 })
+    vattrs.push(VkVertexInputAttributeDescription { location: 2u32, binding: 0u32, format: VK_FORMAT_R32G32B32_SFLOAT, offset: 24u32 })
+    let pipe_a = dev.create_graphics_pipeline(pl_a, rp, sm_vert, sm_frag, vbinds.view_of(), vattrs.view_of(), w, h, true, VK_CULL_MODE_BACK_BIT)?
+
+    // Descriptors & Pipeline B
+    let dslbs = Vec.new<VkDescriptorSetLayoutBinding>()
+    dslbs.push(VkDescriptorSetLayoutBinding {
+        binding: 0u32, descriptorType: VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+        descriptorCount: 1u32, stageFlags: VK_SHADER_STAGE_COMPUTE_BIT | VK_SHADER_STAGE_VERTEX_BIT, pImmutableSamplers: 0u64,
+    })
+    let dsl = dev.create_descriptor_set_layout(dslbs.view_of())?
+    let dps = Vec.new<VkDescriptorPoolSize>()
+    dps.push(VkDescriptorPoolSize { r#type: VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, descriptorCount: 1u32 })
+    let dpool = dev.create_descriptor_pool(1u32, dps.view_of())?
+    let dset = dev.alloc_descriptor_set(dpool, dsl)?
+    dev.write_storage_buffer_descriptor(dset, 0u32, ssbo, 0u64, ssbo_size)?
+
+    let sls_b = Vec.new<u64>()
+    sls_b.push(dsl.handle)
+    let pcr_b = Vec.new<VkPushConstantRange>()
+    pcr_b.push(VkPushConstantRange { stageFlags: VK_SHADER_STAGE_COMPUTE_BIT, offset: 0u32, size: 8u32 })
+    let pl_b = dev.create_pipeline_layout(sls_b.view_of(), pcr_b.view_of())?
+    let pipe_comp = dev.create_compute_pipeline(pl_b, sm_comp, "main")?
+    let empty_vb = Vec.new<VkVertexInputBindingDescription>()
+    let empty_va = Vec.new<VkVertexInputAttributeDescription>()
+    let pipe_inst = dev.create_graphics_pipeline(pl_b, rp, sm_inst, sm_frag, empty_vb.view_of(), empty_va.view_of(), w, h, true, VK_CULL_MODE_NONE)?
+
+    let cpool = dev.create_command_pool(qf)?
+    let cmd = dev.alloc_command_buffer(cpool)?
+    let fence = dev.create_fence(false)?
+
+    let sc_hot = CScratch.new()
+    defer sc_hot.free_all()
+    let pc_p = sc_hot.alloc(64u64)
+    let sim_pc_p = sc_hot.alloc(8u64)
+    let vb_p = sc_hot.put<u64>(vb.handle)
+    let off0_p = sc_hot.put<u64>(0u64)
+    let dset_p = sc_hot.put<u64>(dset.handle)
+    let rbi_p = sc_hot.alloc(std.mem.size_of<VkRenderPassBeginInfo>())
+    let clears_v = Vec.new<VkClearValue>()
+    clears_v.push(vk_clear_color_f32(0.04f32, 0.05f32, 0.08f32, 1.0f32))
+    clears_v.push(vk_clear_depth_stencil(1.0f32, 0u32))
+    let clears_p = sc_hot.put_slice(clears_v.view_of())
+    let rbi = VkRenderPassBeginInfo {
+        sType: VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO, pNext: 0u64,
+        renderPass: rp.handle, framebuffer: fb.handle,
+        renderArea: VkRect2D { offset: VkOffset2D { x: 0i32, y: 0i32 }, extent: VkExtent2D { width: w, height: h } },
+        clearValueCount: 2u32, pClearValues: clears_p,
+    }
+    std.ffi.MutPtr.from_raw<VkRenderPassBeginInfo>(rbi_p).write(rbi)
+    let cbi_p = sc_hot.put(VkCommandBufferBeginInfo {
+        sType: VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, pNext: 0u64,
+        flags: VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT, pInheritanceInfo: 0u64,
+    })
+    let reg_p = sc_hot.put(VkBufferImageCopy {
+        bufferOffset: 0u64, bufferRowLength: 0u32, bufferImageHeight: 0u32,
+        imageSubresource: VkImageSubresourceLayers { aspectMask: VK_IMAGE_ASPECT_COLOR_BIT, mipLevel: 0u32, baseArrayLayer: 0u32, layerCount: 1u32 },
+        imageOffset: VkOffset3D { x: 0i32, y: 0i32, z: 0i32 },
+        imageExtent: VkExtent3D { width: w, height: h, depth: 1u32 },
+    })
+    let mb_p = sc_hot.put(VkMemoryBarrier {
+        sType: VK_STRUCTURE_TYPE_MEMORY_BARRIER, pNext: 0u64,
+        srcAccessMask: VK_ACCESS_SHADER_WRITE_BIT, dstAccessMask: VK_ACCESS_SHADER_READ_BIT,
+    })
+    let cmd_arr_p = sc_hot.put<u64>(cmd.handle)
+    let si_p = sc_hot.put(VkSubmitInfo {
+        sType: VK_STRUCTURE_TYPE_SUBMIT_INFO, pNext: 0u64,
+        waitSemaphoreCount: 0u32, pWaitSemaphores: 0u64, pWaitDstStageMask: 0u64,
+        commandBufferCount: 1u32, pCommandBuffers: cmd_arr_p,
+        signalSemaphoreCount: 0u32, pSignalSemaphores: 0u64,
+    })
+    let fence_p = sc_hot.put<u64>(fence.handle)
+
+    // Pre-cache function pointers and loop invariants for zero-indirection hot loops
+    let disp = dev.disp
+    let cmd_h = cmd.handle
+    let q_h = queue.handle
+    let d_h = dev.handle
+    let pl_a_h = pl_a.handle
+    let fp_push = disp.vkCmdPushConstants
+    let fp_draw = disp.vkCmdDrawIndexed
+    let cols_u: u32 = 50u32
+    let rows_u = (draws + cols_u - 1u32) / cols_u
+    let rden_u = if rows_u > 1u32 { rows_u - 1u32 } else { 1u32 }
+    let rden_f = rden_u.to_f32()
+    let aspect = 1920.0f32 / 1080.0f32
+    let validate_on = mode != ValidationMode.Off
+    let validate_full = mode == ValidationMode.Full
+    let _ = pc_p
+
+    // --- Benchmark A: Multi-draw 1080p 3D ---
+    let rec_ns_a: u64 = 0u64
+    let tot_ns_a: u64 = 0u64
+    let total_f = warmup + frames
+    for f in 0u32..total_f {
+        let t0 = std.perf.now_ns()
+        check_vk(VkIcdDispatch.vkBeginCommandBuffer(disp.vkBeginCommandBuffer, cmd_h, cbi_p), "begin_a")?
+        VkIcdDispatch.vkCmdBeginRenderPass(disp.vkCmdBeginRenderPass, cmd_h, rbi_p, VK_SUBPASS_CONTENTS_INLINE)
+        VkIcdDispatch.vkCmdBindPipeline(disp.vkCmdBindPipeline, cmd_h, VK_PIPELINE_BIND_POINT_GRAPHICS, pipe_a.handle)
+        VkIcdDispatch.vkCmdBindVertexBuffers(disp.vkCmdBindVertexBuffers, cmd_h, 0u32, 1u32, vb_p, off0_p)
+        VkIcdDispatch.vkCmdBindIndexBuffer(disp.vkCmdBindIndexBuffer, cmd_h, ib.handle, 0u64, VK_INDEX_TYPE_UINT32)
+        if validate_on {
+            dev.val.check_image_usage(color_img.handle, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, "begin_rp_a")?
+            dev.val.check_buffer_usage(vb.handle, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, "bind_vb")?
+            dev.val.check_buffer_usage(ib.handle, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, "bind_ib")?
+            if validate_full {
+                dev.val.set_cmd_state(cmd_h, 3u8)
+                record_draws_a_full(mut dev.val, fp_push, fp_draw, cmd_h, pl_a_h, pipe_a.handle, vb.handle, ib.handle, draws, f, rden_f, aspect)?
+            } else {
+                record_draws_a_compact(mut dev.val, fp_push, fp_draw, cmd_h, pl_a_h, pipe_a.handle, vb.handle, ib.handle, ib_size, draws, f, rden_f, aspect)?
+            }
+        } else {
+            record_draws_a_off(fp_push, fp_draw, cmd_h, pl_a_h, draws, f, rden_f, aspect)
+        }
+        VkIcdDispatch.vkCmdEndRenderPass(disp.vkCmdEndRenderPass, cmd_h)
+        if validate_on {
+            if validate_full { dev.val.set_cmd_state(cmd_h, 1u8) }
+            dev.val.set_image_layout_unchecked(color_img.handle, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL)
+            dev.val.check_image_usage(color_img.handle, VK_IMAGE_USAGE_TRANSFER_SRC_BIT, "copy_a")?
+            dev.val.check_buffer_usage(rb_buf.handle, VK_BUFFER_USAGE_TRANSFER_DST_BIT, "copy_a")?
+        }
+        VkIcdDispatch.vkCmdCopyImageToBuffer(disp.vkCmdCopyImageToBuffer, cmd_h, color_img.handle, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, rb_buf.handle, 1u32, reg_p)
+        check_vk(VkIcdDispatch.vkEndCommandBuffer(disp.vkEndCommandBuffer, cmd_h), "end_a")?
+        let t1 = std.perf.now_ns()
+        check_vk(VkIcdDispatch.vkQueueSubmit(disp.vkQueueSubmit, q_h, 1u32, si_p, fence.handle), "submit_a")?
+        if validate_on {
+            dev.val.record_submission_4(fence.handle, color_img.handle, rb_buf.handle, vb.handle, ib.handle)
+        }
+        check_vk(VkIcdDispatch.vkWaitForFences(disp.vkWaitForFences, d_h, 1u32, fence_p, 1u32, 0xFFFFFFFFFFFFFFFFu64), "wait_a")?
+        if validate_on {
+            dev.val.mark_fence_signaled(fence.handle)
+        }
+        check_vk(VkIcdDispatch.vkResetFences(disp.vkResetFences, d_h, 1u32, fence_p), "reset_a")?
+        let t2 = std.perf.now_ns()
+        if f >= warmup {
+            rec_ns_a = rec_ns_a + (t1 - t0)
+            tot_ns_a = tot_ns_a + (t2 - t0)
+        }
+    }
+    let hash_a = fnv1a_64_raw(rb_ptr, rb_size)
+
+    // --- Benchmark B: Compute + Barrier + 1080p Instanced Render ---
+    let rec_ns_b: u64 = 0u64
+    let tot_ns_b: u64 = 0u64
+    for f in 0u32..total_f {
+        let t0 = std.perf.now_ns()
+        check_vk(VkIcdDispatch.vkBeginCommandBuffer(disp.vkBeginCommandBuffer, cmd_h, cbi_p), "begin_b")?
+        VkIcdDispatch.vkCmdBindPipeline(disp.vkCmdBindPipeline, cmd_h, VK_PIPELINE_BIND_POINT_COMPUTE, pipe_comp.handle)
+        VkIcdDispatch.vkCmdBindDescriptorSets(disp.vkCmdBindDescriptorSets, cmd_h, VK_PIPELINE_BIND_POINT_COMPUTE, pl_b.handle, 0u32, 1u32, dset_p, 0u32, 0u64)
+        std.ffi.MutPtr.from_raw<SimPush>(sim_pc_p).write(SimPush { t: f.to_f32() * 0.1f32, count: inst_count })
+        if validate_on {
+            dev.val.check_push_constants(0u32, 8u32)?
+            dev.val.check_dispatch(inst_count / 256u32, 1u32, 1u32)?
+        }
+        VkIcdDispatch.vkCmdPushConstants(disp.vkCmdPushConstants, cmd_h, pl_b.handle, VK_SHADER_STAGE_COMPUTE_BIT, 0u32, 8u32, sim_pc_p)
+        VkIcdDispatch.vkCmdDispatch(disp.vkCmdDispatch, cmd_h, inst_count / 256u32, 1u32, 1u32)
+        VkIcdDispatch.vkCmdPipelineBarrier(disp.vkCmdPipelineBarrier, cmd_h, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_VERTEX_SHADER_BIT, 0u32, 1u32, mb_p, 0u32, 0u64, 0u32, 0u64)
+        VkIcdDispatch.vkCmdBeginRenderPass(disp.vkCmdBeginRenderPass, cmd_h, rbi_p, VK_SUBPASS_CONTENTS_INLINE)
+        VkIcdDispatch.vkCmdBindPipeline(disp.vkCmdBindPipeline, cmd_h, VK_PIPELINE_BIND_POINT_GRAPHICS, pipe_inst.handle)
+        VkIcdDispatch.vkCmdBindDescriptorSets(disp.vkCmdBindDescriptorSets, cmd_h, VK_PIPELINE_BIND_POINT_GRAPHICS, pl_b.handle, 0u32, 1u32, dset_p, 0u32, 0u64)
+        VkIcdDispatch.vkCmdDraw(disp.vkCmdDraw, cmd_h, 6u32, inst_count, 0u32, 0u32)
+        VkIcdDispatch.vkCmdEndRenderPass(disp.vkCmdEndRenderPass, cmd_h)
+        if validate_on {
+            dev.val.set_image_layout_unchecked(color_img.handle, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL)
+        }
+        VkIcdDispatch.vkCmdCopyImageToBuffer(disp.vkCmdCopyImageToBuffer, cmd_h, color_img.handle, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, rb_buf.handle, 1u32, reg_p)
+        check_vk(VkIcdDispatch.vkEndCommandBuffer(disp.vkEndCommandBuffer, cmd_h), "end_b")?
+        let t1 = std.perf.now_ns()
+        check_vk(VkIcdDispatch.vkQueueSubmit(disp.vkQueueSubmit, q_h, 1u32, si_p, fence.handle), "submit_b")?
+        check_vk(VkIcdDispatch.vkWaitForFences(disp.vkWaitForFences, d_h, 1u32, fence_p, 1u32, 0xFFFFFFFFFFFFFFFFu64), "wait_b")?
+        check_vk(VkIcdDispatch.vkResetFences(disp.vkResetFences, d_h, 1u32, fence_p), "reset_b")?
+        let t2 = std.perf.now_ns()
+        if f >= warmup {
+            rec_ns_b = rec_ns_b + (t1 - t0)
+            tot_ns_b = tot_ns_b + (t2 - t0)
+        }
+    }
+    let hash_b = fnv1a_64_raw(rb_ptr, rb_size)
+
+    let avg_rec_a_us = rec_ns_a.to_f64() / frames.to_f64() / 1000.0
+    let avg_tot_a_ms = tot_ns_a.to_f64() / frames.to_f64() / 1000000.0
+    let fps_a = 1000.0 / avg_tot_a_ms
+    let avg_rec_b_us = rec_ns_b.to_f64() / frames.to_f64() / 1000.0
+    let avg_tot_b_ms = tot_ns_b.to_f64() / frames.to_f64() / 1000000.0
+    let fps_b = 1000.0 / avg_tot_b_ms
+
+    let out = std.bytes.Bytes.with_capacity(512u64)
+    out.push_str("GPU: ${gpu.name}\nMODE: $mode\n")
+    out.push_str("BENCH_A: draws=$draws frames=$frames rec_us=")
+    write_fixed(mut out, avg_rec_a_us, 1u64)
+    out.push_str(" frame_ms=")
+    write_fixed(mut out, avg_tot_a_ms, 3u64)
+    out.push_str(" fps=")
+    write_fixed(mut out, fps_a, 1u64)
+    out.push_str(" draws_per_sec=")
+    write_fixed(mut out, draws.to_f64() * fps_a, 0u64)
+    out.push_str(" hash=")
+    write_hex64(mut out, hash_a)
+    out.push_str("\nBENCH_B: inst=$inst_count frames=$frames rec_us=")
+    write_fixed(mut out, avg_rec_b_us, 1u64)
+    out.push_str(" frame_ms=")
+    write_fixed(mut out, avg_tot_b_ms, 3u64)
+    out.push_str(" fps=")
+    write_fixed(mut out, fps_b, 1u64)
+    out.push_str(" hash=")
+    write_hex64(mut out, hash_b)
+    out.push_str("\n")
+    if validate_on {
+        out.push_str("VALIDATION: checks_executed=${dev.val.checks_executed} errors_caught=${dev.val.errors_caught}\n")
+    }
+    let _ = try { std.sys.Stdio.write_out(out.view_of())? } catch { std.sys.IoError { .. } => () }
+
+    // Cleanup
+    dev.wait_idle()?
+    VkIcdDispatch.vkDestroyFence(disp.vkDestroyFence, d_h, fence.handle, 0u64)
+    VkIcdDispatch.vkDestroyCommandPool(disp.vkDestroyCommandPool, d_h, cpool.handle, 0u64)
+    VkIcdDispatch.vkDestroyPipeline(disp.vkDestroyPipeline, d_h, pipe_inst.handle, 0u64)
+    VkIcdDispatch.vkDestroyPipeline(disp.vkDestroyPipeline, d_h, pipe_comp.handle, 0u64)
+    VkIcdDispatch.vkDestroyPipelineLayout(disp.vkDestroyPipelineLayout, d_h, pl_b.handle, 0u64)
+    VkIcdDispatch.vkDestroyDescriptorPool(disp.vkDestroyDescriptorPool, d_h, dpool.handle, 0u64)
+    VkIcdDispatch.vkDestroyDescriptorSetLayout(disp.vkDestroyDescriptorSetLayout, d_h, dsl.handle, 0u64)
+    VkIcdDispatch.vkDestroyPipeline(disp.vkDestroyPipeline, d_h, pipe_a.handle, 0u64)
+    VkIcdDispatch.vkDestroyPipelineLayout(disp.vkDestroyPipelineLayout, d_h, pl_a.handle, 0u64)
+    dev.destroy_shader_module(sm_inst)
+    dev.destroy_shader_module(sm_comp)
+    dev.destroy_shader_module(sm_frag)
+    dev.destroy_shader_module(sm_vert)
+    VkIcdDispatch.vkDestroyFramebuffer(disp.vkDestroyFramebuffer, d_h, fb.handle, 0u64)
+    VkIcdDispatch.vkDestroyRenderPass(disp.vkDestroyRenderPass, d_h, rp.handle, 0u64)
+    dev.destroy_buffer(ssbo)?
+    dev.free_memory(smem)
+    dev.destroy_buffer(ib)?
+    dev.free_memory(imem)
+    dev.destroy_buffer(vb)?
+    dev.free_memory(vmem)
+    dev.unmap_memory(rb_mem)
+    dev.destroy_buffer(rb_buf)?
+    dev.free_memory(rb_mem)
+    dev.destroy_image_view(depth_view)
+    dev.destroy_image_view(color_view)
+    dev.destroy_image(depth_img)?
+    dev.free_memory(depth_mem)
+    dev.destroy_image(color_img)?
+    dev.free_memory(color_mem)
+    0u8
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    provide { std.mem.Arena } {
+        provide { DlSys } {
+            provide { CLibMem } {
+                provide { WlSelfSyms } {
+                    provide { std.Unsafe } {
+                        provide { HotVkDraw } {
+                            provide { WlCalls } {
+                                provide { VkIcdDispatch } {
+                                    try { run_bench()? } catch {
+                                        e => {
+                                            std.sys.Stdio.eprintln("blood_vulkan error: $e")
+                                            1u8
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
