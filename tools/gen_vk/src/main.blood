@@ -401,7 +401,7 @@ priv fn compute_ext_enum_val(doc: XmlDoc, eid: u32, default_extnum: i64) -> Opti
 
 priv fn enum_group_set(mut groups: Vec<EnumGroup>, group_idx: Map<str, u64>, gname: str, ename: str, val: i64) {
     let gi = match group_idx.get_view(gname) {
-        .Some(i) => i.to_owned(),
+        .Some(i) => i,
         .None => return,
     }
     match groups[gi].index.lookup(ename) {
@@ -418,7 +418,7 @@ priv fn enum_group_set(mut groups: Vec<EnumGroup>, group_idx: Map<str, u64>, gna
 
 priv fn enum_group_get(groups: Vec<EnumGroup>, group_idx: Map<str, u64>, gname: str, ename: str) -> Option<i64> {
     let gi = match group_idx.get_view(gname) {
-        .Some(i) => i.to_owned(),
+        .Some(i) => i,
         .None => return .None,
     }
     match groups[gi].index.lookup(ename) {
@@ -591,7 +591,7 @@ priv fn enum_blood_type(groups: Vec<EnumGroup>, group_idx: Map<str, u64>, type_a
     let r = resolve_alias(type_aliases, name)
     if r == "VkResult" { return "i32" }
     let gi = match group_idx.get_view(r) {
-        .Some(i) => i.to_owned(),
+        .Some(i) => i,
         .None => return "u32",
     }
     let g = groups[gi]
@@ -706,7 +706,7 @@ priv fn collect_struct_deps(
     if !is_struct_or_union(doc, type_elems, type_aliases, r) { return }
     let _ = visited.insert(r.clone())
     let te_id = match type_elems.get_view(r) {
-        .Some(id) => id.to_owned(),
+        .Some(id) => id,
         .None => return,
     }
     if doc.attr_or(te_id, "category", "") == "struct" {
@@ -946,8 +946,8 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
             if rapi != "" && !api_has_vulkan(rapi) { continue }
             for e_id in doc.children_named(req_id, "enum") {
                 if doc.attr(e_id, "extends") is .Some(ext) {
-                    if all_flagbits.get_view(ext) is .Some(cur_m) {
-                        let m = cur_m.to_owned()
+                    if all_flagbits.lookup(ext) is .Some(cur_m) {
+                        let m = cur_m
                         if doc.attr(e_id, "value") is .Some(vs) {
                             if parse_int(vs) is .Some(iv) { m = m | iv.to_u64() }
                         } else if doc.attr(e_id, "bitpos") is .Some(bps) {
@@ -996,8 +996,8 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
                 if rapi != "" && !api_has_vulkan(rapi) { continue }
                 for e_id in doc.children_named(req_id, "enum") {
                     if doc.attr(e_id, "extends") is .Some(ext) {
-                        if all_flagbits.get_view(ext) is .Some(cur_m) {
-                            let m = cur_m.to_owned()
+                        if all_flagbits.lookup(ext) is .Some(cur_m) {
+                            let m = cur_m
                             if doc.attr(e_id, "value") is .Some(vs) {
                                 if parse_int(vs) is .Some(iv) { m = m | iv.to_u64() }
                             } else if doc.attr(e_id, "bitpos") is .Some(bps) {
@@ -1319,9 +1319,9 @@ priv fn run_gen() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails {
                 .None => break,
             }
         }
-        if cmd_def_idx.get_view(target) is .Some(di) {
+        if cmd_def_idx.lookup(target) is .Some(di) {
             dispatch_names.push(cname.clone())
-            dispatch_def_idx.insert(cname.clone(), di.to_owned())
+            dispatch_def_idx.insert(cname.clone(), di)
         }
     }
 

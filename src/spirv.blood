@@ -159,8 +159,8 @@ priv fn spv_type_size(
             let running: u32 = 0u32
             for mi in 0u32..member_count {
                 let m_sz = spv_type_size(mems[mi.to_u64()], types, consts, struct_members, member_offsets, depth + 1u32)
-                let off = match member_offsets.get_view(member_key(type_id, mi)) {
-                    .Some(o) => o.to_owned(),
+                let off = match member_offsets.lookup(member_key(type_id, mi)) {
+                    .Some(o) => o,
                     .None => running,
                 }
                 let end = off + m_sz
